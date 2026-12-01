@@ -3,6 +3,7 @@ using PrevisaoFaturamento.Domain.Faturamentos;
 using PrevisaoFaturamento.Infrastructure.Persistence;
 using PrevisaoFaturamento.Domain.Identidade;
 using PrevisaoFaturamento.Domain.Unidades;
+using PrevisaoFaturamento.Domain.Shared;
 
 
 namespace PrevisaoFaturamento.Infrastructure.Faturamentos;
@@ -45,9 +46,34 @@ public class FaturamentoDiarioRepository : IFaturamentoDiarioRepository
         await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task AtualizarAsync(FaturamentoDiario faturamento, CancellationToken cancellationToken = default)
+public async Task AtualizarAsync(FaturamentoDiario faturamento, CancellationToken cancellationToken = default)
     {
-        _context.Set<FaturamentoDiario>().Update(faturamento);
         await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<Dictionary<Guid, Dinheiro>> ObterTotaisMensaisPorUnidadesAsync(
+        IEnumerable<Guid> unidadeIds, 
+        int ano, 
+        int mes, 
+        CancellationToken cancellationToken = default)
+    {
+        var ids = unidadeIds.ToList();
+        if (ids.Count == 0) return new Dictionary<Guid, Dinheiro>();
+
+        var inicioMes = new DateOnly(ano, mes, 1);
+        var fimMes = inicioMes.AddMonths(1).AddDays(-1);
+
+        var faturamentos = await _context.Set<FaturamentoDiario>()
+            .AsNoTracking()
+            .Include(f => f.FaturamentosParciais)
+            .Where(f => ids.Contains(f.UnidadeId) && f.Data >= inicioMes && f.Data <= fimMes)
+            .ToListAsync(cancellationToken);
+
+        return faturamentos
+            .GroupBy(f => f.UnidadeId)
+            .ToDictionary(
+                g => g.Key,
+                g => Dinheiro.DeCentavos(g.Sum(f => f.CalcularTotalParciaisAtivos().Centavos))
+            );
     }
 }

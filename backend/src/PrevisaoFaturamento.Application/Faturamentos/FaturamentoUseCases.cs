@@ -40,14 +40,20 @@ public class FaturamentoUseCases
         return Result<FaturamentoDiarioResponse>.Success(Mapear(abrirResult.Data!));
     }
 
-    public async Task<Result<FaturamentoDiarioResponse>> AdicionarParcialAsync(Guid unidadeId, DateOnly data, Guid gestorId, AdicionarParcialRequest request, CancellationToken ct = default)
+public async Task<Result<FaturamentoDiarioResponse>> AdicionarParcialAsync(Guid unidadeId, DateOnly data, Guid gestorId, AdicionarParcialRequest request, CancellationToken ct = default)
     {
         var acessoResult = await ValidarAcessoUnidade(unidadeId, gestorId, ct);
         if (acessoResult.IsFailure) return Result<FaturamentoDiarioResponse>.Failure(acessoResult.ErrorMessage!, acessoResult.TipoErro);
 
         var faturamento = await _faturamentoRepo.ObterPorDataAsync(unidadeId, data, ct);
+        
+        // SIMPLIFICAÇÃO: Se não existe caixa para hoje, o sistema abre automaticamente
         if (faturamento is null)
-            return Result<FaturamentoDiarioResponse>.Failure("Caixa não encontrado para a data informada.", TipoErro.NaoEncontrado);
+        {
+            var abrirResult = FaturamentoDiario.Abrir(unidadeId, data, 0m, "Aberto automaticamente pelo sistema");
+            faturamento = abrirResult.Data!;
+            await _faturamentoRepo.AdicionarAsync(faturamento, ct);
+        }
 
         var addResult = faturamento.AdicionarParcial(request.Valor, request.HoraInicio, request.HoraFim, request.Origem);
         if (addResult.IsFailure)

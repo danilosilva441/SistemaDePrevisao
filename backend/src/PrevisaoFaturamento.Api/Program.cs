@@ -97,6 +97,13 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+// Cria o banco SQLite e aplica todas as migrations pendentes automaticamente ao iniciar
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
+
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())

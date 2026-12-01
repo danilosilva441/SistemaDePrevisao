@@ -1,3 +1,4 @@
+using PrevisaoFaturamento.Domain.Faturamentos;
 using PrevisaoFaturamento.Domain.Shared;
 using PrevisaoFaturamento.Domain.Unidades;
 
@@ -38,27 +39,37 @@ public class CriarUnidadeUseCase
         return Result<UnidadeResponse>.Success(MapearParaResponse(unidade));
     }
 
-    public static UnidadeResponse MapearParaResponse(Unidade u) => new(
-        u.Id, 
-        u.Nome, 
-        u.Descricao, 
-        u.Endereco, 
-        u.MetaMensal.ValorReais, 
-        u.ProjecaoFaturamento.ValorReais,
-        0m, // TODO Fase 3: Somar faturamentos do mês vigente
-        0m, // TODO Fase 3: Calcular (Acumulado / Meta) * 100
-        u.DataInicio, 
-        u.DataFim, 
-        u.IsAtivo);
+    public static UnidadeResponse MapearParaResponse(Unidade u, Dinheiro? acumuladoMes = null)
+    {
+        var acumulado = acumuladoMes ?? Dinheiro.Zero;
+        var percentual = acumulado.CalcularPercentual(u.MetaMensal);
+
+        return new UnidadeResponse(
+            u.Id,
+            u.Nome,
+            u.Descricao,
+            u.Endereco,
+            u.MetaMensal.ValorReais,
+            u.ProjecaoFaturamento.ValorReais,
+            acumulado.ValorReais,
+            percentual,
+            u.DataInicio,
+            u.DataFim,
+            u.IsAtivo);
+    }
 }
 
 public class ListarUnidadesUseCase
 {
     private readonly IUnidadeRepository _repository;
+    private readonly IFaturamentoDiarioRepository _faturamentoRepository;
 
-    public ListarUnidadesUseCase(IUnidadeRepository repository)
+    public ListarUnidadesUseCase(
+        IUnidadeRepository repository,
+        IFaturamentoDiarioRepository faturamentoRepository)
     {
         _repository = repository;
+        _faturamentoRepository = faturamentoRepository;
     }
 
     public async Task<Result<IReadOnlyList<UnidadeResponse>>> ExecutarAsync(
@@ -66,7 +77,19 @@ public class ListarUnidadesUseCase
         CancellationToken cancellationToken = default)
     {
         var unidades = await _repository.ListarPorGestorAsync(gestorId, cancellationToken);
-        var response = unidades.Select(CriarUnidadeUseCase.MapearParaResponse).ToList();
+        
+        var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+        var totaisMensais = await _faturamentoRepository.ObterTotaisMensaisPorUnidadesAsync(
+            unidades.Select(u => u.Id), 
+            hoje.Year, 
+            hoje.Month, 
+            cancellationToken);
+
+        var response = unidades
+            .Select(u => CriarUnidadeUseCase.MapearParaResponse(
+                u, 
+                totaisMensais.GetValueOrDefault(u.Id, Dinheiro.Zero)))
+            .ToList();
         
         return Result<IReadOnlyList<UnidadeResponse>>.Success(response);
     }

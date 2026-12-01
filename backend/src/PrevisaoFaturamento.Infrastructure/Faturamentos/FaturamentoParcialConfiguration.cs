@@ -10,6 +10,7 @@ public class FaturamentoParcialConfiguration : IEntityTypeConfiguration<Faturame
     {
         builder.ToTable("FaturamentosParciais");
         builder.HasKey(p => p.Id);
+        builder.Property(p => p.Id).ValueGeneratedNever();
 
         builder.Property(p => p.FaturamentoDiarioId).IsRequired();
 
