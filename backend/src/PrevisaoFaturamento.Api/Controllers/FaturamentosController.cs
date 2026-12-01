@@ -62,4 +62,11 @@ public class FaturamentosController : ControllerBase
         };
         return Problem(title: "Falha na requisição", detail: result.ErrorMessage, statusCode: statusCode);
     }
+
+    [HttpGet]
+    public async Task<IActionResult> Listar(Guid unidadeId, CancellationToken ct)
+    {
+        var result = await _useCases.ListarPorUnidadeAsync(unidadeId, ObterGestorId(), ct);
+        return result.IsSuccess ? Ok(result.Data) : ToProblemResult(result);
+    }
 }

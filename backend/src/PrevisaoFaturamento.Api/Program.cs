@@ -13,6 +13,10 @@ using PrevisaoFaturamento.Infrastructure.Faturamentos;
 using PrevisaoFaturamento.Infrastructure.Identidade;
 using PrevisaoFaturamento.Infrastructure.Persistence;
 using PrevisaoFaturamento.Infrastructure.Unidades;
+using PrevisaoFaturamento.Domain.Escalas;
+using PrevisaoFaturamento.Infrastructure.Escalas;
+using PrevisaoFaturamento.Application.Escalas;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,13 +69,17 @@ builder.Services.AddScoped<RegistrarUsuarioUseCase>();
 builder.Services.AddScoped<AutenticarUseCase>();
 builder.Services.AddScoped<ObterUsuarioLogadoUseCase>();
 
-// Módulo Unidades (ADICIONE ESTAS 4 LINHAS)
+// Módulo Unidades
 builder.Services.AddScoped<IUnidadeRepository, UnidadeRepository>();
 builder.Services.AddScoped<CriarUnidadeUseCase>();
 builder.Services.AddScoped<ListarUnidadesUseCase>();
 builder.Services.AddScoped<DesativarUnidadeUseCase>();
 builder.Services.AddScoped<IFaturamentoDiarioRepository, FaturamentoDiarioRepository>();
 builder.Services.AddScoped<FaturamentoUseCases>();
+
+// Escalas
+builder.Services.AddScoped<IFuncionarioRepository, FuncionarioRepository>();
+builder.Services.AddScoped<EscalaUseCases>();
 
 // 5. Autenticação JWT Bearer
 var jwtKey = builder.Configuration["Jwt:Key"]

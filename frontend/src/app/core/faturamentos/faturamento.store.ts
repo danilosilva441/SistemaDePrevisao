@@ -96,4 +96,24 @@ export class FaturamentoStore {
     this._erro.set(mensagem);
     return throwError(() => err);
   }
+
+  // Adicione junto aos outros signals privados:
+  private readonly _historico = signal<FaturamentoDiarioResponse[]>([]);
+
+  // Adicione junto aos signals públicos:
+  readonly historico = this._historico.asReadonly();
+
+  // Adicione este método na classe:
+  listarPorUnidade(unidadeId: string): Observable<FaturamentoDiarioResponse[]> {
+    this._carregando.set(true);
+    this._erro.set(null);
+
+    return this.http.get<FaturamentoDiarioResponse[]>(`/api/unidades/${unidadeId}/faturamentos`).pipe(
+      tap(res => {
+        this._historico.set(res);
+        this._carregando.set(false);
+      }),
+      catchError(err => this.tratarErro(err))
+    );
+  }
 }

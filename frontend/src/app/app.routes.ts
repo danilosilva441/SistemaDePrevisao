@@ -25,12 +25,26 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () =>
           import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent)
-      }
+      },
+      {
+        path: 'unidades/:id',
+        loadComponent: () =>
+          import('./features/unidades/unidade-detalhes.component').then(m => m.UnidadeDetalhesComponent)
+      },
+      {
+        path: 'unidades/:id/escalas',
+        loadComponent: () =>
+          import('./features/escalas/unidade-escalas.component').then((m) => m.UnidadeEscalasComponent),
+      },
     ]
   },
+
+
   {
     path: '**',
     loadComponent: () =>
       import('./shared/pages/nao-encontrado.component').then((m) => m.NaoEncontradoComponent)
-  }
+  },
+
+
 ];

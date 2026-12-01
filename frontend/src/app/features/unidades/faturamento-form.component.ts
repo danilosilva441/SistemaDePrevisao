@@ -1,0 +1,33 @@
+import { Component, inject, input, output } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
+export interface NovoFaturamentoEvent {
+  valor: number;
+  data: string; // yyyy-MM-dd
+}
+
+@Component({
+  selector: 'app-faturamento-form',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  templateUrl: './faturamento-form.component.html',
+  styleUrls: ['./faturamento-form.component.css'],
+})
+export class FaturamentoFormComponent {
+  private readonly fb = inject(FormBuilder);
+
+  readonly errorMessage = input<string | null>(null);
+  readonly carregando = input<boolean>(false);
+  readonly submitFaturamento = output<NovoFaturamentoEvent>();
+
+  readonly form = this.fb.nonNullable.group({
+    valor: [0, [Validators.required, Validators.min(0.01)]],
+    data: [new Date().toLocaleDateString('en-CA'), Validators.required]
+  });
+
+  onSubmit(): void {
+    if (this.form.invalid) return;
+    this.submitFaturamento.emit(this.form.getRawValue());
+    this.form.patchValue({ valor: 0 });
+  }
+}

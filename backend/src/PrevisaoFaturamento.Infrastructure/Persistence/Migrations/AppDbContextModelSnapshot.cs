@@ -15,7 +15,86 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "8.0.33");
+            modelBuilder.HasAnnotation("ProductVersion", "8.0.34");
+
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Escalas.Ausencia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("DataFim")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("DataInicio")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("FuncionarioId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FuncionarioId");
+
+                    b.ToTable("Ausencias", (string)null);
+                });
+
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Escalas.Funcionario", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Cargo")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("DataInicioCiclo")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DiasFolgaSemana")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("HorarioEntrada")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("HorarioSaida")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsAtivo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TipoEscala")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("UnidadeId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnidadeId");
+
+                    b.ToTable("Funcionarios", (string)null);
+                });
 
             modelBuilder.Entity("PrevisaoFaturamento.Domain.Faturamentos.FaturamentoDiario", b =>
                 {
@@ -62,7 +141,6 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PrevisaoFaturamento.Domain.Faturamentos.FaturamentoParcial", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CriadoEm")
@@ -173,6 +251,15 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
                     b.ToTable("Unidades", (string)null);
                 });
 
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Escalas.Ausencia", b =>
+                {
+                    b.HasOne("PrevisaoFaturamento.Domain.Escalas.Funcionario", null)
+                        .WithMany("Ausencias")
+                        .HasForeignKey("FuncionarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PrevisaoFaturamento.Domain.Faturamentos.FaturamentoParcial", b =>
                 {
                     b.HasOne("PrevisaoFaturamento.Domain.Faturamentos.FaturamentoDiario", null)
@@ -180,6 +267,11 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
                         .HasForeignKey("FaturamentoDiarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Escalas.Funcionario", b =>
+                {
+                    b.Navigation("Ausencias");
                 });
 
             modelBuilder.Entity("PrevisaoFaturamento.Domain.Faturamentos.FaturamentoDiario", b =>

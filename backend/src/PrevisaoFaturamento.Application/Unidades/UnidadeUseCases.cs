@@ -39,9 +39,13 @@ public class CriarUnidadeUseCase
         return Result<UnidadeResponse>.Success(MapearParaResponse(unidade));
     }
 
-    public static UnidadeResponse MapearParaResponse(Unidade u, Dinheiro? acumuladoMes = null)
+    public static UnidadeResponse MapearParaResponse(
+        Unidade u, 
+        Dinheiro? acumuladoMes = null, 
+        Dinheiro? projecaoMes = null)
     {
         var acumulado = acumuladoMes ?? Dinheiro.Zero;
+        var projecao = projecaoMes ?? u.ProjecaoFaturamento;
         var percentual = acumulado.CalcularPercentual(u.MetaMensal);
 
         return new UnidadeResponse(
@@ -50,7 +54,7 @@ public class CriarUnidadeUseCase
             u.Descricao,
             u.Endereco,
             u.MetaMensal.ValorReais,
-            u.ProjecaoFaturamento.ValorReais,
+            projecao.ValorReais,
             acumulado.ValorReais,
             percentual,
             u.DataInicio,
@@ -78,7 +82,10 @@ public class ListarUnidadesUseCase
     {
         var unidades = await _repository.ListarPorGestorAsync(gestorId, cancellationToken);
         
-        var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+        var hoje = DateOnly.FromDateTime(DateTime.Now);
+        var diasNoMes = DateTime.DaysInMonth(hoje.Year, hoje.Month);
+        var diasDecorridos = Math.Max(1, hoje.Day);
+
         var totaisMensais = await _faturamentoRepository.ObterTotaisMensaisPorUnidadesAsync(
             unidades.Select(u => u.Id), 
             hoje.Year, 
@@ -86,9 +93,14 @@ public class ListarUnidadesUseCase
             cancellationToken);
 
         var response = unidades
-            .Select(u => CriarUnidadeUseCase.MapearParaResponse(
-                u, 
-                totaisMensais.GetValueOrDefault(u.Id, Dinheiro.Zero)))
+            .Select(u =>
+            {
+                var acumulado = totaisMensais.GetValueOrDefault(u.Id, Dinheiro.Zero);
+                var projecaoCentavos = (long)Math.Round((decimal)acumulado.Centavos / diasDecorridos * diasNoMes);
+                var projecao = Dinheiro.DeCentavos(projecaoCentavos);
+
+                return CriarUnidadeUseCase.MapearParaResponse(u, acumulado, projecao);
+            })
             .ToList();
         
         return Result<IReadOnlyList<UnidadeResponse>>.Success(response);

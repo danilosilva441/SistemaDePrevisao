@@ -1,140 +1,115 @@
+import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { UnidadeResponse } from '../../core/unidades/unidade.models';
 import { UnidadeStore } from '../../core/unidades/unidade.store';
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
-import { PainelCaixaComponent } from '../caixa/painel-caixa.component'; // <-- Importe aqui
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [ReactiveFormsModule, CurrencyPipe, DecimalPipe, PainelCaixaComponent], // <-- Adicione no array
-  template: `
-<div class="space-y-6">
-      <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-bold text-slate-900">Minhas Unidades</h2>
-        <button
-          (click)="mostrarFormulario.set(!mostrarFormulario())"
-          class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
-          {{ mostrarFormulario() ? 'Cancelar' : '+ Nova Unidade' }}
-        </button>
-      </div>
-
-      <!-- Formulário Inline de Criação -->
-      @if (mostrarFormulario()) {
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="text-lg font-semibold text-slate-900 mb-4">Cadastrar Nova Unidade</h3>
-
-          @if (unidadeStore.erro()) {
-            <div class="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
-              {{ unidadeStore.erro() }}
-            </div>
-          }
-
-          <form [formGroup]="form" (ngSubmit)="salvar()" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Nome da Unidade *</label>
-              <input type="text" formControlName="nome" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none" placeholder="Ex: Estacionamento Centro" />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Meta Mensal (R$) *</label>
-              <input type="number" formControlName="metaMensal" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none" placeholder="50000" />
-            </div>
-            <div class="md:col-span-2">
-              <label class="block text-sm font-medium text-slate-700 mb-1">Endereço</label>
-              <input type="text" formControlName="endereco" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none" placeholder="Rua exemplo, 123" />
-            </div>
-
-            <div class="md:col-span-2 flex justify-end mt-2">
-              <button
-                type="submit"
-                [disabled]="form.invalid || unidadeStore.carregando()"
-                class="px-6 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-800 disabled:opacity-50 transition-colors">
-                {{ unidadeStore.carregando() ? 'Salvando...' : 'Salvar Unidade' }}
-              </button>
-            </div>
-          </form>
-        </div>
-      }
-
-      <!-- Grid de Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        @for (u of unidadeStore.unidades(); track u.id) {
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:shadow-md transition-shadow relative overflow-hidden"
-               [class.border-blue-500]="u.id === unidadeStore.unidadeAtiva()?.id">
-
-            @if (u.id === unidadeStore.unidadeAtiva()?.id) {
-              <div class="absolute top-0 right-0 bg-blue-500 text-white text-[10px] font-bold px-2 py-1 rounded-bl-lg">
-                SELECIONADA
-              </div>
-            }
-
-            <h3 class="text-lg font-bold text-slate-900 truncate pr-12">{{ u.nome }}</h3>
-            <p class="text-sm text-slate-500 truncate mb-4">{{ u.endereco || 'Sem endereço cadastrado' }}</p>
-
-            <div class="space-y-3">
-              <div>
-                <div class="flex justify-between text-sm mb-1">
-                  <span class="text-slate-600">Atingimento da Meta</span>
-                  <span class="font-medium text-slate-900">{{ u.percentualAtingido | number:'1.0-1' }}%</span>
-                </div>
-                <div class="w-full bg-slate-100 rounded-full h-2">
-                  <div class="bg-blue-600 h-2 rounded-full transition-all duration-500"
-                       [style.width.%]="u.percentualAtingido > 100 ? 100 : u.percentualAtingido"></div>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100">
-                <div>
-                  <p class="text-xs text-slate-500">Acumulado Mês</p>
-                  <p class="font-bold text-slate-900">{{ u.faturamentoAcumuladoMes | currency:'BRL':'symbol' }}</p>
-                </div>
-                <div>
-                  <p class="text-xs text-slate-500">Meta Mensal</p>
-                  <p class="font-bold text-slate-900">{{ u.metaMensal | currency:'BRL':'symbol' }}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        }
-
-        @if (unidadeStore.unidades().length === 0 && !unidadeStore.carregando()) {
-          <div class="col-span-full text-center py-12 bg-white rounded-xl border border-slate-200 border-dashed">
-            <p class="text-slate-500">Nenhuma unidade cadastrada. Comece clicando no botão acima.</p>
-          </div>
-        }
-      </div>
-      <app-painel-caixa />
-    </div>
-
-  `
+  imports: [ReactiveFormsModule, CurrencyPipe],
+  templateUrl: './dashboard.component.html',
+  styleUrls: ['./dashboard.component.css'],
 })
 export class DashboardComponent implements OnInit {
+  private readonly router = inject(Router);
   readonly unidadeStore = inject(UnidadeStore);
   private readonly fb = inject(FormBuilder);
+  readonly Math = Math;
 
-  readonly mostrarFormulario = signal(false);
+  readonly modalAberto = signal(false);
 
-  readonly form = this.fb.nonNullable.group({
-    nome: ['', [Validators.required, Validators.minLength(2)]],
-    metaMensal: [0, [Validators.required, Validators.min(0)]],
-    endereco: ['']
+  readonly formUnidade = this.fb.nonNullable.group({
+    nome: ['', Validators.required],
+    descricao: [''],
+    endereco: [''],
+    metaMensal: [0, [Validators.required, Validators.min(1)]]
   });
 
   ngOnInit(): void {
-    this.unidadeStore.limparErro();
+    this.unidadeStore.listar().subscribe();
   }
 
-  salvar(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
+selecionar(op: UnidadeResponse): void {
+  this.unidadeStore.selecionarUnidade(op.id);
+  this.router.navigate(['/unidades', op.id]);
+}
 
-    this.unidadeStore.criar(this.form.getRawValue()).subscribe({
+  criarUnidade(): void {
+    if (this.formUnidade.invalid) return;
+    const raw = this.formUnidade.getRawValue();
+    this.unidadeStore.criar({
+      ...raw,
+      dataInicio: new Date().toLocaleDateString('en-CA')
+    }).subscribe({
       next: () => {
-        this.form.reset();
-        this.mostrarFormulario.set(false);
+        this.formUnidade.reset({ nome: '', descricao: '', endereco: '', metaMensal: 0 });
+        this.modalAberto.set(false);
       }
     });
+  }
+
+  calcularProgresso(op: UnidadeResponse): number {
+    if (!op.metaMensal || op.metaMensal <= 0) return 0;
+    return ((op.projecaoFaturamento || 0) / op.metaMensal) * 100;
+  }
+
+  getCorProgresso(percentual: number): string {
+    if (percentual >= 150) return 'bg-purple-600';
+    if (percentual >= 120) return 'bg-indigo-600';
+    if (percentual >= 100) return 'bg-green-600';
+    if (percentual >= 80) return 'bg-green-500';
+    if (percentual >= 60) return 'bg-yellow-500';
+    if (percentual >= 40) return 'bg-orange-500';
+    if (percentual >= 20) return 'bg-red-500';
+    return 'bg-red-600';
+  }
+
+  getCorTextoPercentual(percentual: number): string {
+    if (percentual >= 150) return 'text-purple-700';
+    if (percentual >= 120) return 'text-indigo-700';
+    if (percentual >= 100) return 'text-green-700';
+    if (percentual >= 80) return 'text-green-600';
+    if (percentual >= 60) return 'text-yellow-600';
+    if (percentual >= 40) return 'text-orange-600';
+    if (percentual >= 20) return 'text-red-600';
+    return 'text-red-700';
+  }
+
+  getTextoPercentual(percentual: number): string {
+    if (percentual > 100) return `${Math.round(percentual)}% (Ultrapassou)`;
+    return `${Math.round(percentual)}%`;
+  }
+
+  getCorStatus(op: UnidadeResponse): string {
+    const percentual = this.calcularProgresso(op);
+    if (percentual >= 100) return 'bg-green-100 text-green-800';
+    if (percentual >= 80) return 'bg-blue-100 text-blue-800';
+    if (percentual >= 60) return 'bg-yellow-100 text-yellow-800';
+    if (percentual >= 40) return 'bg-orange-100 text-orange-800';
+    return 'bg-red-100 text-red-800';
+  }
+
+  getCorPontoStatus(op: UnidadeResponse): string {
+    const percentual = this.calcularProgresso(op);
+    if (percentual >= 100) return 'bg-green-400';
+    if (percentual >= 80) return 'bg-blue-400';
+    if (percentual >= 60) return 'bg-yellow-400';
+    if (percentual >= 40) return 'bg-orange-400';
+    return 'bg-red-400';
+  }
+
+  getTextoStatus(op: UnidadeResponse): string {
+    if (!op.isAtivo) return 'Inativa';
+    const percentual = this.calcularProgresso(op);
+    if (percentual >= 150) return 'Excelente';
+    if (percentual >= 120) return 'Ótimo';
+    if (percentual >= 100) return 'Meta Batida';
+    if (percentual >= 80) return 'Quase Lá';
+    if (percentual >= 60) return 'Em Andamento';
+    if (percentual >= 40) return 'Atenção';
+    if (percentual >= 20) return 'Crítico';
+    return 'Muito Crítico';
   }
 }

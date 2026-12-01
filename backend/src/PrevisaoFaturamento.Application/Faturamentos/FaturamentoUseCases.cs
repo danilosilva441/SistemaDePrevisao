@@ -99,4 +99,23 @@ public async Task<Result<FaturamentoDiarioResponse>> AdicionarParcialAsync(Guid 
         f.Observacoes, f.DataFechamento,
         f.FaturamentosParciais.Select(p => new FaturamentoParcialResponse(
             p.Id, p.Valor.ValorReais, p.HoraInicio, p.HoraFim, p.Origem, p.IsAtivo)).ToList());
+
+
+    public async Task<Result<IReadOnlyList<FaturamentoDiarioResponse>>> ListarPorUnidadeAsync(
+        Guid unidadeId, 
+        Guid gestorId, 
+        CancellationToken ct = default)
+    {
+        var acessoResult = await ValidarAcessoUnidade(unidadeId, gestorId, ct);
+        if (acessoResult.IsFailure)
+            return Result<IReadOnlyList<FaturamentoDiarioResponse>>.Failure(acessoResult.ErrorMessage!, acessoResult.TipoErro);
+
+        var lista = await _faturamentoRepo.ListarPorUnidadeAsync(unidadeId, ct);
+        var response = lista
+            .OrderByDescending(f => f.Data)
+            .Select(Mapear)
+            .ToList();
+
+        return Result<IReadOnlyList<FaturamentoDiarioResponse>>.Success(response);
+    }
 }
