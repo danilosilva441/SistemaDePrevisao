@@ -116,4 +116,16 @@ export class FaturamentoStore {
       catchError(err => this.tratarErro(err))
     );
   }
+
+  removerParcial(unidadeId: string, data: string, parcialId: string): Observable<void> {
+    this._carregando.set(true);
+    this._erro.set(null);
+
+    return this.http
+      .delete<void>(`/api/unidades/${unidadeId}/faturamentos/${data}/parciais/${parcialId}`)
+      .pipe(
+        tap(() => this._carregando.set(false)),
+        catchError((err) => this.tratarErro(err))
+      );
+  }
 }

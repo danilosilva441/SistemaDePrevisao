@@ -204,6 +204,35 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
                     b.ToTable("Usuarios", (string)null);
                 });
 
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Unidades.MetaMensalUnidade", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Ano")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Mes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("UnidadeId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Valor")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("ValorCentavos");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnidadeId", "Ano", "Mes")
+                        .IsUnique();
+
+                    b.ToTable("MetasMensaisUnidades", (string)null);
+                });
+
             modelBuilder.Entity("PrevisaoFaturamento.Domain.Unidades.Unidade", b =>
                 {
                     b.Property<Guid>("Id")
@@ -269,6 +298,15 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Unidades.MetaMensalUnidade", b =>
+                {
+                    b.HasOne("PrevisaoFaturamento.Domain.Unidades.Unidade", null)
+                        .WithMany("MetasMensais")
+                        .HasForeignKey("UnidadeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PrevisaoFaturamento.Domain.Escalas.Funcionario", b =>
                 {
                     b.Navigation("Ausencias");
@@ -277,6 +315,11 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PrevisaoFaturamento.Domain.Faturamentos.FaturamentoDiario", b =>
                 {
                     b.Navigation("FaturamentosParciais");
+                });
+
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Unidades.Unidade", b =>
+                {
+                    b.Navigation("MetasMensais");
                 });
 #pragma warning restore 612, 618
         }

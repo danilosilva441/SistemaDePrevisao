@@ -14,12 +14,18 @@ public class FaturamentoDiario : Entity
     public DateTime? DataFechamento { get; private set; }
 
     private readonly List<FaturamentoParcial> _faturamentosParciais = [];
-    public IReadOnlyCollection<FaturamentoParcial> FaturamentosParciais => _faturamentosParciais.AsReadOnly();
+    public IReadOnlyCollection<FaturamentoParcial> FaturamentosParciais =>
+        _faturamentosParciais.AsReadOnly();
 
     // Construtor vazio para o EF Core
     private FaturamentoDiario() { }
 
-    private FaturamentoDiario(Guid unidadeId, DateOnly data, Dinheiro fundoDeCaixa, string? observacoes)
+    private FaturamentoDiario(
+        Guid unidadeId,
+        DateOnly data,
+        Dinheiro fundoDeCaixa,
+        string? observacoes
+    )
     {
         UnidadeId = unidadeId;
         Data = data;
@@ -28,19 +34,33 @@ public class FaturamentoDiario : Entity
         Observacoes = string.IsNullOrWhiteSpace(observacoes) ? null : observacoes.Trim();
     }
 
-    public static Result<FaturamentoDiario> Abrir(Guid unidadeId, DateOnly data, decimal fundoDeCaixaReais, string? observacoes = null)
+    public static Result<FaturamentoDiario> Abrir(
+        Guid unidadeId,
+        DateOnly data,
+        decimal fundoDeCaixaReais,
+        string? observacoes = null
+    )
     {
         var fundoResult = Dinheiro.DeReais(fundoDeCaixaReais);
         if (fundoResult.IsFailure)
             return Result<FaturamentoDiario>.Failure("O fundo de caixa não pode ser negativo.");
 
-        return Result<FaturamentoDiario>.Success(new FaturamentoDiario(unidadeId, data, fundoResult.Data, observacoes));
+        return Result<FaturamentoDiario>.Success(
+            new FaturamentoDiario(unidadeId, data, fundoResult.Data, observacoes)
+        );
     }
 
-    public Result AdicionarParcial(decimal valorReais, DateTime horaInicio, DateTime horaFim, string origem)
+    public Result AdicionarParcial(
+        decimal valorReais,
+        DateTime horaInicio,
+        DateTime horaFim,
+        string origem
+    )
     {
         if (StatusCaixa != StatusCaixa.Aberto)
-            return Result.Failure("Não é possível adicionar lançamentos parciais em um caixa que não está aberto.");
+            return Result.Failure(
+                "Não é possível adicionar lançamentos parciais em um caixa que não está aberto."
+            );
 
         if (horaInicio >= horaFim)
             return Result.Failure("A hora de início deve ser anterior à hora de fim.");
@@ -55,7 +75,9 @@ public class FaturamentoDiario : Entity
             .Any(f => horaInicio < f.HoraFim && horaFim > f.HoraInicio);
 
         if (temSobreposicao)
-            return Result.Failure("Já existe um faturamento parcial cadastrado neste intervalo de tempo.");
+            return Result.Failure(
+                "Já existe um faturamento parcial cadastrado neste intervalo de tempo."
+            );
 
         var parcial = new FaturamentoParcial(Id, valorResult.Data, horaInicio, horaFim, origem);
         _faturamentosParciais.Add(parcial);
@@ -65,14 +87,16 @@ public class FaturamentoDiario : Entity
 
     public Dinheiro CalcularTotalParciaisAtivos()
     {
-        long totalCentavos = _faturamentosParciais
-            .Where(f => f.IsAtivo)
-            .Sum(f => f.Valor.Centavos);
-        
+        long totalCentavos = _faturamentosParciais.Where(f => f.IsAtivo).Sum(f => f.Valor.Centavos);
+
         return Dinheiro.DeCentavos(totalCentavos);
     }
 
-    public Result FecharCaixa(Guid usuarioId, decimal valorConferidoReais, string? observacoes = null)
+    public Result FecharCaixa(
+        Guid usuarioId,
+        decimal valorConferidoReais,
+        string? observacoes = null
+    )
     {
         if (StatusCaixa != StatusCaixa.Aberto)
             return Result.Failure("Este caixa já está fechado ou conferido.");
@@ -85,9 +109,11 @@ public class FaturamentoDiario : Entity
         StatusCaixa = StatusCaixa.Fechado;
         FechadoPorUsuarioId = usuarioId;
         DataFechamento = DateTime.UtcNow;
-        
+
         if (!string.IsNullOrWhiteSpace(observacoes))
-            Observacoes = string.IsNullOrWhiteSpace(Observacoes) ? observacoes.Trim() : $"{Observacoes} | Fechamento: {observacoes.Trim()}";
+            Observacoes = string.IsNullOrWhiteSpace(Observacoes)
+                ? observacoes.Trim()
+                : $"{Observacoes} | Fechamento: {observacoes.Trim()}";
 
         return Result.Success();
     }
@@ -100,5 +126,15 @@ public class FaturamentoDiario : Entity
 
         long totalParciais = CalcularTotalParciaisAtivos().Centavos;
         return Dinheiro.DeCentavos(ValorConferido.Value.Centavos - totalParciais);
+    }
+
+    public Result RemoverParcial(Guid parcialId)
+    {
+        var parcial = _faturamentosParciais.FirstOrDefault(p => p.Id == parcialId && p.IsAtivo);
+        if (parcial is null)
+            return Result.Failure("Lançamento não encontrado.");
+
+        _faturamentosParciais.Remove(parcial);
+        return Result.Success();
     }
 }

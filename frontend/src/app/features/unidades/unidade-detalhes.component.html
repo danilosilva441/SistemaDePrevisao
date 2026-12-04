@@ -1,72 +1,94 @@
 <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+  @if (unidadeStore.detalhes(); as op) {
   <!-- Cabeçalho -->
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
     <div>
-      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
-        {{ unidade()?.nome || 'Detalhes da Operação' }}
-      </h1>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">{{ op.nome }}</h1>
       <p class="text-slate-500 text-sm mt-1">
-        {{ unidade()?.descricao || unidade()?.endereco || 'Acompanhamento de metas e faturamentos' }}
+        {{ op.descricao || op.endereco || 'Acompanhamento de metas e faturamentos' }}
       </p>
     </div>
 
-    <button (click)="voltar()"
-      class="flex items-center text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors cursor-pointer">
-      <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-      </svg>
-      Voltar para Operações
-    </button>
+    <div class="flex items-center gap-3">
+      <button (click)="irParaEscalas()"
+        class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer">
+        Gerenciar Escalas
+      </button>
 
-    <button (click)="irParaEscalas()"
-      class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer">
-      Gerenciar Escalas
-    </button>
+      <input
+  type="month"
+  [value]="mesSelecionado()"
+  (change)="mudarMes($event)"
+  class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm font-medium text-slate-700"
+/>
+
+      <button (click)="voltar()"
+        class="flex items-center text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors cursor-pointer">
+        &larr; Voltar para Operações
+      </button>
+    </div>
   </div>
 
-  @if (unidade(); as op) {
   <div class="space-y-6">
-    <!-- 4 Cards de KPI -->
+    <!-- 4 Cards de KPI (valores vindos prontos do Backend) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Meta Atingida -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-500">
         <p class="text-sm text-slate-500 mb-1">Meta Atingida</p>
-        <p class="text-2xl font-bold" [class.text-emerald-600]="percentualMeta() >= 100"
-          [class.text-amber-500]="percentualMeta() >= 70 && percentualMeta() < 100"
-          [class.text-rose-600]="percentualMeta() < 70">
-          {{ percentualMeta() | number:'1.1-1' }}%
+        <p class="text-2xl font-bold" [class.text-emerald-600]="op.percentualMeta >= 100"
+          [class.text-amber-500]="op.percentualMeta >= 70 && op.percentualMeta < 100"
+          [class.text-rose-600]="op.percentualMeta < 70">
+          {{ op.percentualMeta | number:'1.1-1' }}%
         </p>
         <p class="text-xs text-slate-500 mt-1">
-          {{ totalFaturado() | currency:'BRL':'symbol' }} / {{ op.metaMensal | currency:'BRL':'symbol' }}
+          {{ op.totalFaturadoMes | currency:'BRL':'symbol' }} / {{ op.metaMensal | currency:'BRL':'symbol' }}
         </p>
       </div>
 
-      <!-- Saldo Restante -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-blue-500">
         <p class="text-sm text-slate-500 mb-1">Saldo Restante</p>
         <p class="text-2xl font-bold text-blue-600">
-          {{ saldoRestante() | currency:'BRL':'symbol' }}
+          {{ op.saldoRestante | currency:'BRL':'symbol' }}
         </p>
         <p class="text-xs text-slate-500 mt-1">para bater a meta</p>
       </div>
 
-      <!-- Média Diária Necessária -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-orange-500">
         <p class="text-sm text-slate-500 mb-1">Média Diária</p>
         <p class="text-2xl font-bold text-orange-600">
-          {{ mediaDiariaNecessaria() | currency:'BRL':'symbol' }}
+          {{ op.mediaDiariaNecessaria | currency:'BRL':'symbol' }}
         </p>
         <p class="text-xs text-slate-500 mt-1">necessária por dia restante</p>
       </div>
 
-      <!-- Total de Registros -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-purple-500">
         <p class="text-sm text-slate-500 mb-1">Registros</p>
         <p class="text-2xl font-bold text-purple-600">
-          {{ todosLancamentos().length }}
+          {{ op.totalRegistros }}
         </p>
         <p class="text-xs text-slate-500 mt-1">faturamentos lançados</p>
       </div>
+    </div>
+
+    <!-- Gráfico de Linha -->
+    <div class="relative h-60 w-full">
+      @if (op.serieGrafico.length > 0) {
+      <canvas #lineCanvas></canvas>
+      } @else {
+      <div class="h-full flex items-center justify-center text-slate-400 text-sm">
+        Nenhum dado no mês atual para exibir
+      </div>
+      }
+    </div>
+
+    <!-- Gráfico de Barras -->
+    <div class="relative h-60 w-full">
+      @if (op.serieGrafico.length > 0) {
+      <canvas #barCanvas></canvas>
+      } @else {
+      <div class="h-full flex items-center justify-center text-slate-400 text-sm">
+        Nenhum dado no mês atual para exibir
+      </div>
+      }
     </div>
 
     <!-- Conteúdo Principal -->
@@ -83,12 +105,19 @@
           </div>
           <div class="flex justify-between">
             <span class="text-slate-500">Acumulado (Mês):</span>
-            <span class="font-bold text-blue-600">{{ op.faturamentoAcumuladoMes | currency:'BRL':'symbol' }}</span>
+            <span class="font-bold text-blue-600">{{ op.totalFaturadoMes | currency:'BRL':'symbol' }}</span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-500">Projeção Fim do Mês:</span>
             <span class="font-bold text-slate-900">{{ op.projecaoFaturamento | currency:'BRL':'symbol' }}</span>
           </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200">
+          <button (click)="excluirUnidade()"
+            class="w-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium py-2 px-4 rounded-lg transition-colors cursor-pointer">
+            Desativar Operação
+          </button>
         </div>
       </div>
 
@@ -97,11 +126,11 @@
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-bold text-slate-900">Faturamentos Registrados</h2>
           <span class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
-            {{ todosLancamentos().length }} registros
+            {{ op.totalRegistros }} registros
           </span>
         </div>
 
-        @if (todosLancamentos().length > 0) {
+        @if (op.lancamentos.length > 0) {
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-xs">
@@ -109,10 +138,11 @@
                 <th class="px-4 py-3 font-semibold">Data</th>
                 <th class="px-4 py-3 font-semibold">Valor</th>
                 <th class="px-4 py-3 font-semibold">Origem</th>
+                <th class="px-4 py-3 font-semibold">Ações</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-200">
-              @for (item of todosLancamentos(); track item.id) {
+              @for (item of op.lancamentos; track item.id) {
               <tr class="hover:bg-slate-50">
                 <td class="px-4 py-3 text-slate-700">{{ item.data | date:'dd/MM/yyyy' }}</td>
                 <td class="px-4 py-3 font-semibold text-emerald-600">{{ item.valor | currency:'BRL':'symbol' }}</td>
@@ -120,6 +150,12 @@
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                     {{ item.origem }}
                   </span>
+                </td>
+                <td class="px-4 py-3">
+                  <button (click)="excluirFaturamento(item.data, item.id)"
+                    class="text-rose-600 hover:text-rose-800 text-xs font-medium cursor-pointer">
+                    Excluir
+                  </button>
                 </td>
               </tr>
               }

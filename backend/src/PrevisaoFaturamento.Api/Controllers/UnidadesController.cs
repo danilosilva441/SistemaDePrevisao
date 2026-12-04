@@ -14,15 +14,18 @@ public class UnidadesController : ControllerBase
     private readonly CriarUnidadeUseCase _criarUnidade;
     private readonly ListarUnidadesUseCase _listarUnidades;
     private readonly DesativarUnidadeUseCase _desativarUnidade;
+    private readonly ObterDetalhesUnidadeUseCase _obterDetalhesUnidade;
 
     public UnidadesController(
         CriarUnidadeUseCase criarUnidade,
         ListarUnidadesUseCase listarUnidades,
-        DesativarUnidadeUseCase desativarUnidade)
+        DesativarUnidadeUseCase desativarUnidade,
+        ObterDetalhesUnidadeUseCase obterDetalhesUnidade)
     {
         _criarUnidade = criarUnidade;
         _listarUnidades = listarUnidades;
         _desativarUnidade = desativarUnidade;
+        _obterDetalhesUnidade = obterDetalhesUnidade;
     }
 
     private Guid ObterGestorId()
@@ -51,6 +54,19 @@ public class UnidadesController : ControllerBase
     {
         var result = await _listarUnidades.ExecutarAsync(ObterGestorId(), cancellationToken);
         return Ok(result.Data);
+    }
+
+[HttpGet("{id:guid}/detalhes")]
+    [ProducesResponseType(typeof(UnidadeDetalhesResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ObterDetalhes(
+        Guid id,
+        [FromQuery] int? ano,
+        [FromQuery] int? mes,
+        CancellationToken ct)
+    {
+        var result = await _obterDetalhesUnidade.ExecutarAsync(id, ObterGestorId(), ano, mes, ct);
+        return result.IsSuccess ? Ok(result.Data) : ToProblemResult(result);
     }
 
     [HttpPatch("{id:guid}/desativar")]

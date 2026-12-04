@@ -4,6 +4,8 @@ namespace PrevisaoFaturamento.Domain.Unidades;
 
 public class Unidade : Entity
 {
+    private readonly List<MetaMensalUnidade> _metasMensais = new();
+
     public Guid UsuarioId { get; private set; }
     public string Nome { get; private set; } = null!;
     public string? Descricao { get; private set; }
@@ -13,6 +15,8 @@ public class Unidade : Entity
     public DateOnly DataInicio { get; private set; }
     public DateOnly? DataFim { get; private set; }
     public DateTime? AtualizadoEm { get; private set; }
+
+    public IReadOnlyCollection<MetaMensalUnidade> MetasMensais => _metasMensais.AsReadOnly();
 
     public bool IsAtivo => DataFim is null || DataFim.Value > DateOnly.FromDateTime(DateTime.UtcNow);
 
@@ -100,6 +104,34 @@ public class Unidade : Entity
         return Result.Success();
     }
 
+    public Dinheiro ObterMetaDoMes(int ano, int mes)
+    {
+        var metaEspecifica = _metasMensais.FirstOrDefault(m => m.Ano == ano && m.Mes == mes);
+        return metaEspecifica?.Valor ?? MetaMensal;
+    }
+
+    public Result DefinirMetaDoMes(int ano, int mes, Dinheiro valor)
+    {
+        if (mes < 1 || mes > 12)
+            return Result.Failure("Mês inválido.");
+
+        if (valor.Centavos <= 0)
+            return Result.Failure("A meta deve ser maior que zero.");
+
+        var existente = _metasMensais.FirstOrDefault(m => m.Ano == ano && m.Mes == mes);
+        if (existente is not null)
+        {
+            existente.AtualizarValor(valor);
+        }
+        else
+        {
+            _metasMensais.Add(new MetaMensalUnidade(Id, ano, mes, valor));
+        }
+
+        AtualizadoEm = DateTime.UtcNow;
+        return Result.Success();
+    }
+
     public Result AtualizarProjecao(decimal projecaoReais)
     {
         var projecaoResult = Dinheiro.DeReais(projecaoReais);
@@ -126,4 +158,24 @@ public class Unidade : Entity
         DataFim = null;
         AtualizadoEm = DateTime.UtcNow;
     }
+}
+
+public class MetaMensalUnidade : Entity
+{
+    public Guid UnidadeId { get; private set; }
+    public int Ano { get; private set; }
+    public int Mes { get; private set; }
+    public Dinheiro Valor { get; private set; } = Dinheiro.Zero;
+
+    private MetaMensalUnidade() { }
+
+    public MetaMensalUnidade(Guid unidadeId, int ano, int mes, Dinheiro valor)
+    {
+        UnidadeId = unidadeId;
+        Ano = ano;
+        Mes = mes;
+        Valor = valor;
+    }
+
+    public void AtualizarValor(Dinheiro novoValor) => Valor = novoValor;
 }

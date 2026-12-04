@@ -76,6 +76,7 @@ builder.Services.AddScoped<ListarUnidadesUseCase>();
 builder.Services.AddScoped<DesativarUnidadeUseCase>();
 builder.Services.AddScoped<IFaturamentoDiarioRepository, FaturamentoDiarioRepository>();
 builder.Services.AddScoped<FaturamentoUseCases>();
+builder.Services.AddScoped<ObterDetalhesUnidadeUseCase>();
 
 // Escalas
 builder.Services.AddScoped<IFuncionarioRepository, FuncionarioRepository>();

@@ -1,7 +1,7 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, tap, throwError } from 'rxjs';
-import { CriarUnidadeRequest, UnidadeResponse } from './unidade.models';
+import { CriarUnidadeRequest, UnidadeDetalhesResponse, UnidadeResponse } from './unidade.models';
 
 const UNIDADE_ATIVA_KEY = 'pf_unidade_ativa';
 
@@ -14,11 +14,13 @@ export class UnidadeStore {
   private readonly _unidadeAtivaId = signal<string | null>(localStorage.getItem(UNIDADE_ATIVA_KEY));
   private readonly _carregando = signal<boolean>(false);
   private readonly _erro = signal<string | null>(null);
+  private readonly _detalhes = signal<UnidadeDetalhesResponse | null>(null);
 
   // Signals Públicos Somente-Leitura
   readonly unidades = this._unidades.asReadonly();
   readonly carregando = this._carregando.asReadonly();
   readonly erro = this._erro.asReadonly();
+  readonly detalhes = this._detalhes.asReadonly();
 
   // Computed Signal: Encontra o objeto completo da unidade ativa selecionada
   readonly unidadeAtiva = computed(() => {
@@ -80,5 +82,34 @@ export class UnidadeStore {
     const mensagem = problem?.detail || 'Erro ao processar a requisição.';
     this._erro.set(mensagem);
     return throwError(() => err);
+  }
+
+obterDetalhes(id: string, ano?: number, mes?: number): Observable<UnidadeDetalhesResponse> {
+    this._carregando.set(true);
+    const params: Record<string, string> = {};
+    if (ano) params['ano'] = String(ano);
+    if (mes) params['mes'] = String(mes);
+
+    return this.http.get<UnidadeDetalhesResponse>(`/api/unidades/${id}/detalhes`, { params }).pipe(
+      tap((res) => {
+        this._detalhes.set(res);
+        this._carregando.set(false);
+      })
+    );
+  }
+
+  limparDetalhes(): void {
+    this._detalhes.set(null);
+  }
+
+  desativar(id: string): Observable<void> {
+    this._carregando.set(true);
+    return this.http.patch<void>(`/api/unidades/${id}/desativar`, {}).pipe(
+      tap(() => {
+        this._unidades.update((lista) => lista.filter((u) => u.id !== id));
+        this._detalhes.set(null);
+        this._carregando.set(false);
+      })
+    );
   }
 }
