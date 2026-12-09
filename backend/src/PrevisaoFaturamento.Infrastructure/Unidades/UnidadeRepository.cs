@@ -13,25 +13,42 @@ public class UnidadeRepository : IUnidadeRepository
         _context = context;
     }
 
-    public async Task<IReadOnlyList<Unidade>> ListarPorGestorAsync(Guid usuarioId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Unidade>> ListarPorGestorAsync(
+        Guid usuarioId,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.Set<Unidade>()
+        return await _context
+            .Set<Unidade>()
+            .Include(u => u.MetasMensais)
             .AsNoTracking()
             .Where(u => u.UsuarioId == usuarioId)
             .OrderBy(u => u.Nome)
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<Unidade?> ObterPorIdAsync(Guid id, Guid usuarioId, CancellationToken cancellationToken = default)
+    public async Task<Unidade?> ObterPorIdAsync(
+        Guid id,
+        Guid usuarioId,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.Set<Unidade>()
+        return await _context
+            .Set<Unidade>()
+            .Include(u => u.MetasMensais)
             .FirstOrDefaultAsync(u => u.Id == id && u.UsuarioId == usuarioId, cancellationToken);
     }
 
-    public async Task<bool> NomeJaExisteAsync(Guid usuarioId, string nome, Guid? ignorarId = null, CancellationToken cancellationToken = default)
+    public async Task<bool> NomeJaExisteAsync(
+        Guid usuarioId,
+        string nome,
+        Guid? ignorarId = null,
+        CancellationToken cancellationToken = default
+    )
     {
         var nomeNormalizado = nome.Trim().ToLowerInvariant();
-        var query = _context.Set<Unidade>()
+        var query = _context
+            .Set<Unidade>()
             .AsNoTracking()
             .Where(u => u.UsuarioId == usuarioId && u.Nome.ToLower() == nomeNormalizado);
 

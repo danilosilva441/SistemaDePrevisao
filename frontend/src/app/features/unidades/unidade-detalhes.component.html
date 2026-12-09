@@ -15,12 +15,8 @@
         Gerenciar Escalas
       </button>
 
-      <input
-  type="month"
-  [value]="mesSelecionado()"
-  (change)="mudarMes($event)"
-  class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm font-medium text-slate-700"
-/>
+      <input type="month" [value]="mesSelecionado()" (change)="mudarMes($event)"
+        class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm font-medium text-slate-700" />
 
       <button (click)="voltar()"
         class="flex items-center text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors cursor-pointer">
@@ -53,9 +49,12 @@
       </div>
 
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-orange-500">
-        <p class="text-sm text-slate-500 mb-1">Média Diária</p>
+        <p class="text-xs text-slate-500 mt-1">
+          {{ op.diasOperacionaisRestantes }} dias úteis restantes • Atual:
+        </p>
         <p class="text-2xl font-bold text-orange-600">
-          {{ op.mediaDiariaNecessaria | currency:'BRL':'symbol' }}
+          {{ op.mediaDiariaRealizada |
+          currency:'BRL':'symbol' }}/dia
         </p>
         <p class="text-xs text-slate-500 mt-1">necessária por dia restante</p>
       </div>
@@ -99,24 +98,69 @@
         <p class="text-sm text-slate-600">{{ op.descricao || 'Sem descrição.' }}</p>
 
         <div class="pt-4 border-t border-slate-200 space-y-2.5 text-sm">
-          <div class="flex justify-between">
-            <span class="text-slate-500">Meta Mensal:</span>
-            <span class="font-bold text-emerald-600">{{ op.metaMensal | currency:'BRL':'symbol' }}</span>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-500">Meta Mensal ({{ mesSelecionado() }}):</span>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-emerald-600">{{ op.metaMensal | currency:'BRL':'symbol' }}</span>
+              <button type="button" (click)="abrirModalMeta()"
+                class="text-xs font-medium text-blue-600 hover:text-blue-800 underline cursor-pointer">
+                Editar
+              </button>
+            </div>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-500">Acumulado (Mês):</span>
             <span class="font-bold text-blue-600">{{ op.totalFaturadoMes | currency:'BRL':'symbol' }}</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Projeção Fim do Mês:</span>
-            <span class="font-bold text-slate-900">{{ op.projecaoFaturamento | currency:'BRL':'symbol' }}</span>
+
+        </div>
+        <div class="flex justify-between items-start gap-2">
+          <span class="text-slate-500">Funcionamento:</span>
+          <div class="text-right">
+            <div class="font-medium text-slate-800 text-xs">
+              {{ formatarDiasFuncionamento(op.diasFuncionamento) }}
+            </div>
+            <div class="flex items-center justify-end gap-2 text-xs text-slate-500">
+              <span>{{ op.horarioAbertura.slice(0, 5) }} às {{ op.horarioFechamento.slice(0, 5) }}</span>
+              <button type="button" (click)="abrirModalFuncionamento()"
+                class="text-blue-600 hover:text-blue-800 underline cursor-pointer">
+                Editar
+              </button>
+            </div>
           </div>
         </div>
 
+        <div class="flex justify-between items-center">
+          <span class="text-slate-500">Projeção para fim do Mês:</span>
+          <div class="text-right">
+            <span class="font-bold text-slate-900">{{ op.projecaoFaturamento | currency:'BRL':'symbol' }}</span>
+            <span class="ml-1 text-xs font-semibold text-indigo-600">({{ op.percentualProjetado }}%)</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 text-xs">
+          <span class="px-2 py-0.5 rounded-full font-semibold" [class]="op.tendencia === 'SUBINDO'
+      ? 'bg-emerald-100 text-emerald-700'
+      : op.tendencia === 'CAINDO'
+        ? 'bg-rose-100 text-rose-700'
+        : 'bg-slate-100 text-slate-600'">
+            Tendência: {{ op.tendencia }}
+            @if (op.variacaoTendenciaPercentual !== 0) {
+            ({{ op.variacaoTendenciaPercentual > 0 ? '+' : '' }}{{ op.variacaoTendenciaPercentual }}%)
+            }
+          </span>
+
+          <span class="text-slate-500">
+            Confiança: <strong class="text-slate-700">{{ op.nivelConfiancaPrevisao }}</strong>
+          </span>
+        </div>
+
+
         <div class="pt-4 border-t border-slate-200">
-          <button (click)="excluirUnidade()"
-            class="w-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium py-2 px-4 rounded-lg transition-colors cursor-pointer">
-            Desativar Operação
+          <button type="button" (click)="alternarStatusUnidade()"
+            [class]="op.isAtivo ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'"
+            class="w-full text-white text-sm font-medium py-2 px-4 rounded-lg transition-colors cursor-pointer">
+            {{ op.isAtivo ? 'Desativar Operação' : 'Reativar Operação' }}
           </button>
         </div>
       </div>
@@ -175,5 +219,92 @@
   </div>
   } @else {
   <div class="text-center py-12 text-slate-500">Carregando operação...</div>
+  }
+  @if (modalMetaAberto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">Meta de {{ mesSelecionado() }}</h2>
+        <button (click)="modalMetaAberto.set(false)"
+          class="text-slate-400 hover:text-slate-600 text-xl cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Valor da Meta (R$) *</label>
+          <input type="number" step="0.01" min="1" [value]="valorNovaMeta()"
+            (input)="valorNovaMeta.set($any($event.target).valueAsNumber)"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" (click)="modalMetaAberto.set(false)"
+            class="px-4 py-2 text-sm bg-slate-100 rounded-lg cursor-pointer">
+            Cancelar
+          </button>
+          <button type="button" (click)="salvarMetaDoMes()"
+            class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer">
+            Salvar Meta
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (modalFuncionamentoAberto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">Dias e Horário de Funcionamento</h2>
+        <button type="button" (click)="modalFuncionamentoAberto.set(false)"
+          class="text-slate-400 hover:text-slate-600 text-xl cursor-pointer">
+          &times;
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-2">Dias de Operação *</label>
+          <div class="grid grid-cols-7 gap-1.5">
+            @for (dia of diasSemanaOpcoes; track dia.valor) {
+            <button type="button" (click)="toggleDiaFuncionamento(dia.valor)"
+              class="py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer" [class]="diasSelecionados().includes(dia.valor)
+                  ? 'bg-blue-600 border-blue-600 text-white'
+                  : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'">
+              {{ dia.label }}
+            </button>
+            }
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Abertura *</label>
+            <input type="time" [value]="horarioAberturaEdit()"
+              (input)="horarioAberturaEdit.set($any($event.target).value)"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Fechamento *</label>
+            <input type="time" [value]="horarioFechamentoEdit()"
+              (input)="horarioFechamentoEdit.set($any($event.target).value)"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" (click)="modalFuncionamentoAberto.set(false)"
+            class="px-4 py-2 text-sm bg-slate-100 rounded-lg cursor-pointer">
+            Cancelar
+          </button>
+          <button type="button" [disabled]="diasSelecionados().length === 0" (click)="salvarFuncionamento()"
+            class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50 cursor-pointer">
+            Salvar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
   }
 </div>

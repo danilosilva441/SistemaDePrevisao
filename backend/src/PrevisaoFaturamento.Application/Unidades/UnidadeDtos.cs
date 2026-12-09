@@ -28,3 +28,12 @@ public record UnidadeResponse(
     DateOnly DataInicio, 
     DateOnly? DataFim, 
     bool IsAtivo);
+
+    public record ResumoGeralResponse(
+    int TotalOperacoesAtivas,
+    decimal MetaTotalMes,
+    decimal AcumuladoTotalMes,
+    decimal SaldoRestanteTotal,
+    decimal ProjecaoTotalMes,
+    decimal PercentualMetaGeral,
+    decimal PercentualProjetadoGeral);

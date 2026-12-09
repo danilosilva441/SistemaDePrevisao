@@ -16,9 +16,15 @@ public class Unidade : Entity
     public DateOnly? DataFim { get; private set; }
     public DateTime? AtualizadoEm { get; private set; }
 
+    // Propriedades na classe Unidade:
+    public string DiasFuncionamento { get; private set; } = "1,2,3,4,5,6"; // 0=Dom..6=Sáb
+    public TimeOnly HorarioAbertura { get; private set; } = new(8, 0);
+    public TimeOnly HorarioFechamento { get; private set; } = new(18, 0);
+
     public IReadOnlyCollection<MetaMensalUnidade> MetasMensais => _metasMensais.AsReadOnly();
 
-    public bool IsAtivo => DataFim is null || DataFim.Value > DateOnly.FromDateTime(DateTime.UtcNow);
+    public bool IsAtivo =>
+        DataFim is null || DataFim.Value > DateOnly.FromDateTime(DateTime.UtcNow);
 
     // Construtor vazio para o EF Core
     private Unidade() { }
@@ -30,7 +36,8 @@ public class Unidade : Entity
         string? endereco,
         Dinheiro metaMensal,
         DateOnly dataInicio,
-        DateOnly? dataFim)
+        DateOnly? dataFim
+    )
     {
         UsuarioId = usuarioId;
         Nome = nome.Trim();
@@ -49,7 +56,8 @@ public class Unidade : Entity
         string? endereco,
         decimal metaMensalReais,
         DateOnly? dataInicio = null,
-        DateOnly? dataFim = null)
+        DateOnly? dataFim = null
+    )
     {
         if (usuarioId == Guid.Empty)
             return Result<Unidade>.Failure("O Gestor responsável pela unidade é obrigatório.");
@@ -63,16 +71,13 @@ public class Unidade : Entity
 
         var inicio = dataInicio ?? DateOnly.FromDateTime(DateTime.UtcNow);
         if (dataFim.HasValue && dataFim.Value < inicio)
-            return Result<Unidade>.Failure("A data de encerramento não pode ser anterior à data de início.");
+            return Result<Unidade>.Failure(
+                "A data de encerramento não pode ser anterior à data de início."
+            );
 
-        return Result<Unidade>.Success(new Unidade(
-            usuarioId,
-            nome,
-            descricao,
-            endereco,
-            metaResult.Data,
-            inicio,
-            dataFim));
+        return Result<Unidade>.Success(
+            new Unidade(usuarioId, nome, descricao, endereco, metaResult.Data, inicio, dataFim)
+        );
     }
 
     public Result Atualizar(
@@ -81,7 +86,8 @@ public class Unidade : Entity
         string? endereco,
         decimal metaMensalReais,
         DateOnly dataInicio,
-        DateOnly? dataFim)
+        DateOnly? dataFim
+    )
     {
         if (string.IsNullOrWhiteSpace(nome) || nome.Trim().Length < 2)
             return Result.Failure("O nome da unidade deve ter no mínimo 2 caracteres.");
@@ -157,6 +163,61 @@ public class Unidade : Entity
     {
         DataFim = null;
         AtualizadoEm = DateTime.UtcNow;
+    }
+
+    public object ObterMetaDoMes(object year, object month)
+    {
+        throw new NotImplementedException();
+    }
+
+    // Métodos na classe Unidade:
+    public Result AtualizarFuncionamento(
+        string diasFuncionamento,
+        TimeOnly abertura,
+        TimeOnly fechamento
+    )
+    {
+        if (string.IsNullOrWhiteSpace(diasFuncionamento))
+            return Result.Failure("Informe ao menos um dia de funcionamento.");
+
+        if (fechamento <= abertura)
+            return Result.Failure("O horário de fechamento deve ser maior que o de abertura.");
+
+        DiasFuncionamento = diasFuncionamento.Trim();
+        HorarioAbertura = abertura;
+        HorarioFechamento = fechamento;
+        AtualizadoEm = DateTime.UtcNow;
+        return Result.Success();
+    }
+
+    public HashSet<int> ObterConjuntoDiasFuncionamento()
+    {
+        var dias = DiasFuncionamento
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(d => int.TryParse(d, out var n) ? n : -1)
+            .Where(n => n is >= 0 and <= 6)
+            .ToHashSet();
+
+        return dias.Count > 0 ? dias : new HashSet<int> { 0, 1, 2, 3, 4, 5, 6 };
+    }
+
+    public int ContarDiasOperacionais(int ano, int mes, int diaInicio = 1, int? diaFim = null)
+    {
+        var ultimoDia = diaFim ?? DateTime.DaysInMonth(ano, mes);
+        if (diaInicio > ultimoDia)
+            return 0;
+
+        var diasAtivos = ObterConjuntoDiasFuncionamento();
+        var total = 0;
+
+        for (var dia = diaInicio; dia <= ultimoDia; dia++)
+        {
+            var diaSemana = (int)new DateOnly(ano, mes, dia).DayOfWeek;
+            if (diasAtivos.Contains(diaSemana))
+                total++;
+        }
+
+        return total;
     }
 }
 

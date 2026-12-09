@@ -18,6 +18,7 @@ import { FaturamentoStore } from '../../core/faturamentos/faturamento.store';
 import { PontoGraficoDiarioDto } from '../../core/unidades/unidade.models';
 import { UnidadeStore } from '../../core/unidades/unidade.store';
 import { FaturamentoFormComponent, NovoFaturamentoEvent } from './faturamento-form.component';
+import { Subscription } from 'rxjs';
 
 Chart.register(
   BarController,
@@ -52,6 +53,8 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
   private barChart?: Chart;
   private unidadeId = '';
 
+  private routeSub?: Subscription;
+
   constructor() {
     effect(() => {
       const detalhes = this.unidadeStore.detalhes();
@@ -65,19 +68,22 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.unidadeId = this.route.snapshot.paramMap.get('id') ?? '';
-    if (!this.unidadeId) {
-      this.voltar();
-      return;
-    }
-
-    this.carregarDetalhes();
+    this.routeSub = this.route.paramMap.subscribe((params) => {
+      const id = params.get('id') ?? '';
+      if (!id) {
+        this.voltar();
+        return;
+      }
+      this.unidadeId = id;
+      this.carregarDetalhes();
+    });
   }
 
   ngOnDestroy(): void {
     this.lineChart?.destroy();
     this.barChart?.destroy();
     this.unidadeStore.limparDetalhes();
+    this.routeSub?.unsubscribe();
   }
 
   private carregarDetalhes(): void {
@@ -223,5 +229,112 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
     }
   }
 
+  readonly modalMetaAberto = signal(false);
+  readonly valorNovaMeta = signal<number>(0);
 
+  abrirModalMeta(): void {
+    const op = this.unidadeStore.detalhes();
+    if (!op) return;
+    this.valorNovaMeta.set(op.metaMensal);
+    this.modalMetaAberto.set(true);
+  }
+
+  salvarMetaDoMes(): void {
+    const valor = Number(this.valorNovaMeta());
+    if (Number.isNaN(valor) || valor <= 0) return;
+
+    const [ano, mes] = this.mesSelecionado().split('-').map(Number);
+    this.unidadeStore.definirMetaMensal(this.unidadeId, ano, mes, valor).subscribe({
+      next: () => {
+        this.modalMetaAberto.set(false);
+        this.carregarDetalhes();
+        this.unidadeStore.listar().subscribe();
+      },
+    });
+  }
+
+  alternarStatusUnidade(): void {
+    const op = this.unidadeStore.detalhes();
+    if (!op) return;
+
+    if (op.isAtivo) {
+      if (!confirm(`Deseja desativar a operação "${op.nome}"?`)) return;
+      this.unidadeStore.desativar(op.id).subscribe({
+        next: () => this.carregarDetalhes(),
+      });
+    } else {
+      this.unidadeStore.reativar(op.id).subscribe({
+        next: () => this.carregarDetalhes(),
+      });
+    }
+  }
+
+  readonly diasSemanaOpcoes = [
+    { valor: 0, label: 'Dom' },
+    { valor: 1, label: 'Seg' },
+    { valor: 2, label: 'Ter' },
+    { valor: 3, label: 'Qua' },
+    { valor: 4, label: 'Qui' },
+    { valor: 5, label: 'Sex' },
+    { valor: 6, label: 'Sáb' },
+  ];
+
+  readonly modalFuncionamentoAberto = signal(false);
+  readonly diasSelecionados = signal<number[]>([1, 2, 3, 4, 5, 6]);
+  readonly horarioAberturaEdit = signal('08:00');
+  readonly horarioFechamentoEdit = signal('18:00');
+
+  abrirModalFuncionamento(): void {
+    const op = this.unidadeStore.detalhes();
+    if (!op) return;
+
+    const dias = (op.diasFuncionamento || '1,2,3,4,5,6')
+      .split(',')
+      .map((d) => Number(d.trim()))
+      .filter((n) => !Number.isNaN(n) && n >= 0 && n <= 6);
+
+    this.diasSelecionados.set(dias);
+    this.horarioAberturaEdit.set((op.horarioAbertura || '08:00').slice(0, 5));
+    this.horarioFechamentoEdit.set((op.horarioFechamento || '18:00').slice(0, 5));
+    this.modalFuncionamentoAberto.set(true);
+  }
+
+  toggleDiaFuncionamento(dia: number): void {
+    this.diasSelecionados.update((atual) =>
+      atual.includes(dia)
+        ? atual.filter((d) => d !== dia)
+        : [...atual, dia].sort((a, b) => a - b)
+    );
+  }
+
+  salvarFuncionamento(): void {
+    const dias = this.diasSelecionados();
+    if (dias.length === 0) return;
+
+    const normalizarHora = (h: string) => (h.length === 5 ? `${h}:00` : h);
+
+    this.unidadeStore
+      .atualizarFuncionamento(this.unidadeId, {
+        diasFuncionamento: dias.join(','),
+        horarioAbertura: normalizarHora(this.horarioAberturaEdit()),
+        horarioFechamento: normalizarHora(this.horarioFechamentoEdit()),
+      })
+      .subscribe({
+        next: () => {
+          this.modalFuncionamentoAberto.set(false);
+          this.carregarDetalhes();
+          this.unidadeStore.listar().subscribe();
+          this.unidadeStore.obterResumoGeral().subscribe();
+        },
+      });
+  }
+
+  formatarDiasFuncionamento(diasStr: string): string {
+    const nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    return (diasStr || '')
+      .split(',')
+      .map((d) => nomes[Number(d.trim())])
+      .filter(Boolean)
+      .join(', ');
+  }
 }

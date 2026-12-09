@@ -20,7 +20,8 @@ public class UnidadesController : ControllerBase
         CriarUnidadeUseCase criarUnidade,
         ListarUnidadesUseCase listarUnidades,
         DesativarUnidadeUseCase desativarUnidade,
-        ObterDetalhesUnidadeUseCase obterDetalhesUnidade)
+        ObterDetalhesUnidadeUseCase obterDetalhesUnidade
+    )
     {
         _criarUnidade = criarUnidade;
         _listarUnidades = listarUnidades;
@@ -38,11 +39,14 @@ public class UnidadesController : ControllerBase
     [ProducesResponseType(typeof(UnidadeResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Criar([FromBody] CriarUnidadeRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Criar(
+        [FromBody] CriarUnidadeRequest request,
+        CancellationToken cancellationToken
+    )
     {
         var result = await _criarUnidade.ExecutarAsync(ObterGestorId(), request, cancellationToken);
-        
-        if (result.IsFailure) 
+
+        if (result.IsFailure)
             return ToProblemResult(result);
 
         return CreatedAtAction(nameof(Listar), new { id = result.Data!.Id }, result.Data);
@@ -56,14 +60,15 @@ public class UnidadesController : ControllerBase
         return Ok(result.Data);
     }
 
-[HttpGet("{id:guid}/detalhes")]
+    [HttpGet("{id:guid}/detalhes")]
     [ProducesResponseType(typeof(UnidadeDetalhesResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ObterDetalhes(
         Guid id,
         [FromQuery] int? ano,
         [FromQuery] int? mes,
-        CancellationToken ct)
+        CancellationToken ct
+    )
     {
         var result = await _obterDetalhesUnidade.ExecutarAsync(id, ObterGestorId(), ano, mes, ct);
         return result.IsSuccess ? Ok(result.Data) : ToProblemResult(result);
@@ -76,8 +81,8 @@ public class UnidadesController : ControllerBase
     public async Task<IActionResult> Desativar(Guid id, CancellationToken cancellationToken)
     {
         var result = await _desativarUnidade.ExecutarAsync(id, ObterGestorId(), cancellationToken);
-        
-        if (result.IsFailure) 
+
+        if (result.IsFailure)
             return ToProblemResult(result);
 
         return NoContent();
@@ -90,9 +95,72 @@ public class UnidadesController : ControllerBase
             TipoErro.NaoEncontrado => StatusCodes.Status404NotFound,
             TipoErro.Conflito => StatusCodes.Status409Conflict,
             TipoErro.Validacao => StatusCodes.Status400BadRequest,
-            _ => StatusCodes.Status400BadRequest
+            _ => StatusCodes.Status400BadRequest,
         };
 
-        return Problem(title: "Falha na requisição", detail: result.ErrorMessage, statusCode: statusCode);
+        return Problem(
+            title: "Falha na requisição",
+            detail: result.ErrorMessage,
+            statusCode: statusCode
+        );
+    }
+
+    [HttpPut("{id:guid}/meta-mensal")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DefinirMetaMensal(
+        Guid id,
+        [FromBody] DefinirMetaMensalRequest request,
+        CancellationToken ct
+    )
+    {
+        var result = await _obterDetalhesUnidade.DefinirMetaDoMesAsync(
+            id,
+            ObterGestorId(),
+            request,
+            ct
+        );
+        return result.IsSuccess ? NoContent() : ToProblemResult(result);
+    }
+
+    [HttpPatch("{id:guid}/reativar")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Reativar(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await _desativarUnidade.ReativarAsync(id, ObterGestorId(), cancellationToken);
+        return result.IsSuccess ? NoContent() : ToProblemResult(result);
+    }
+
+    [HttpGet("resumo-geral")]
+    [ProducesResponseType(typeof(ResumoGeralResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObterResumoGeral(CancellationToken cancellationToken)
+    {
+        var result = await _listarUnidades.ObterResumoGeralAsync(
+            ObterGestorId(),
+            cancellationToken
+        );
+        return result.IsSuccess ? Ok(result.Data) : ToProblemResult(result);
+    }
+
+    [HttpPut("{id:guid}/funcionamento")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AtualizarFuncionamento(
+        Guid id,
+        [FromBody] AtualizarFuncionamentoRequest request,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await _obterDetalhesUnidade.AtualizarFuncionamentoAsync(
+            id,
+            ObterGestorId(),
+            request,
+            cancellationToken
+        );
+        return result.IsSuccess ? NoContent() : ToProblemResult(result);
     }
 }

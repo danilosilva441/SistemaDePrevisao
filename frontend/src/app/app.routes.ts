@@ -1,17 +1,18 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guards';
 import { ShellComponent } from './layout/shell.component';
+import { licencaGuard } from './core/licenca/licenca.guard';
 
 export const routes: Routes = [
   {
     path: 'login',
-    canActivate: [guestGuard],
+    canActivate: [guestGuard, licencaGuard],
     loadComponent: () =>
       import('./features/identidade/login.component').then((m) => m.LoginComponent)
   },
   {
     path: 'registro',
-    canActivate: [guestGuard],
+    canActivate: [guestGuard, licencaGuard],
     loadComponent: () =>
       import('./features/identidade/registro.component').then((m) => m.RegistroComponent)
   },
@@ -35,6 +36,12 @@ export const routes: Routes = [
         path: 'unidades/:id/escalas',
         loadComponent: () =>
           import('./features/escalas/unidade-escalas.component').then((m) => m.UnidadeEscalasComponent),
+      },
+
+      {
+        path: 'ativacao',
+        loadComponent: () =>
+          import('./features/ativacao/ativacao.component').then((m) => m.AtivacaoComponent),
       },
     ]
   },

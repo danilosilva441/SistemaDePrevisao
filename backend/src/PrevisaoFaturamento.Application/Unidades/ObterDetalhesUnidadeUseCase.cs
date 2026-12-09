@@ -10,33 +10,53 @@ public record PontoGraficoDiarioDto(DateOnly Data, string Label, decimal ValorDi
 
 public record DefinirMetaMensalRequest(int Ano, int Mes, decimal Valor);
 
+public record AtualizarFuncionamentoRequest(
+    string DiasFuncionamento,
+    TimeOnly HorarioAbertura,
+    TimeOnly HorarioFechamento);
+
 public record UnidadeDetalhesResponse(
     Guid Id,
     string Nome,
     string? Descricao,
     string? Endereco,
+    string DiasFuncionamento,
+    TimeOnly HorarioAbertura,
+    TimeOnly HorarioFechamento,
+    int DiasOperacionaisMes,
+    int DiasOperacionaisRestantes,
     decimal MetaMensal,
     decimal TotalFaturadoMes,
     decimal ProjecaoFaturamento,
+    decimal ProjecaoLinear,
     decimal PercentualMeta,
+    decimal PercentualProjetado,
     decimal SaldoRestante,
+    decimal MediaDiariaRealizada,
     decimal MediaDiariaNecessaria,
+    string Tendencia,
+    decimal VariacaoTendenciaPercentual,
+    string NivelConfiancaPrevisao,
     int TotalRegistros,
     bool IsAtivo,
     IReadOnlyList<PontoGraficoDiarioDto> SerieGrafico,
     IReadOnlyList<LancamentoResumoDto> Lancamentos);
 
+
 public class ObterDetalhesUnidadeUseCase
 {
     private readonly IUnidadeRepository _unidadeRepo;
     private readonly IFaturamentoDiarioRepository _faturamentoRepo;
+    private readonly MotorPrevisaoService _motorPrevisao;
 
     public ObterDetalhesUnidadeUseCase(
         IUnidadeRepository unidadeRepo,
-        IFaturamentoDiarioRepository faturamentoRepo)
+        IFaturamentoDiarioRepository faturamentoRepo,
+        MotorPrevisaoService motorPrevisao)
     {
         _unidadeRepo = unidadeRepo;
         _faturamentoRepo = faturamentoRepo;
+        _motorPrevisao = motorPrevisao;
     }
 
     public async Task<Result<UnidadeDetalhesResponse>> ExecutarAsync(
@@ -54,17 +74,9 @@ public class ObterDetalhesUnidadeUseCase
         var anoAlvo = ano ?? hoje.Year;
         var mesAlvo = mes ?? hoje.Month;
 
-        // Cada mês tem sua própria meta (se ainda não houver meta cadastrada para o mês, cai na meta base da unidade)
         var metaDoMes = unidade.ObterMetaDoMes(anoAlvo, mesAlvo);
-
-        var diasNoMes = DateTime.DaysInMonth(anoAlvo, mesAlvo);
-        var ehMesAtual = anoAlvo == hoje.Year && mesAlvo == hoje.Month;
-        var diasDecorridos = ehMesAtual ? Math.Max(1, hoje.Day) : diasNoMes;
-        var diasRestantes = ehMesAtual ? Math.Max(1, diasNoMes - hoje.Day + 1) : 1;
-
         var historico = await _faturamentoRepo.ListarPorUnidadeAsync(unidadeId, ct);
 
-        // Filtra estritamente os faturamentos do mês/ano selecionado
         var doMes = historico
             .Where(f => f.Data.Year == anoAlvo && f.Data.Month == mesAlvo)
             .OrderBy(f => f.Data)
@@ -75,18 +87,19 @@ public class ObterDetalhesUnidadeUseCase
             .Sum(p => p.Valor.Centavos);
 
         var totalFaturado = Dinheiro.DeCentavos(totalCentavosMes);
-        var projecaoCentavos = (long)Math.Round((decimal)totalCentavosMes / diasDecorridos * diasNoMes);
-        var projecao = Dinheiro.DeCentavos(projecaoCentavos);
+        var previsao = _motorPrevisao.Calcular(unidade, historico, anoAlvo, mesAlvo, hoje);
 
         var percentualMeta = totalFaturado.CalcularPercentual(metaDoMes);
+        var percentualProjetado = previsao.ProjecaoInteligente.CalcularPercentual(metaDoMes);
 
         var saldoRestanteCentavos = Math.Max(0, metaDoMes.Centavos - totalCentavosMes);
         var saldoRestante = Dinheiro.DeCentavos(saldoRestanteCentavos);
 
-        var mediaNecessariaCentavos = (long)Math.Round((decimal)saldoRestanteCentavos / diasRestantes);
+        var mediaNecessariaCentavos = previsao.DiasOperacionaisRestantes > 0
+            ? (long)Math.Round((decimal)saldoRestanteCentavos / previsao.DiasOperacionaisRestantes)
+            : 0;
         var mediaNecessaria = Dinheiro.DeCentavos(mediaNecessariaCentavos);
 
-        // Série já agrupada e acumulada para os gráficos do mês selecionado
         var serieGrafico = new List<PontoGraficoDiarioDto>();
         long acumuladoCentavos = 0;
 
@@ -103,7 +116,6 @@ public class ObterDetalhesUnidadeUseCase
                 Dinheiro.DeCentavos(acumuladoCentavos).ValorReais));
         }
 
-        // Lista de lançamentos APENAS do mês selecionado
         var lancamentos = doMes
             .OrderByDescending(f => f.Data)
             .SelectMany(f => f.FaturamentosParciais
@@ -116,12 +128,23 @@ public class ObterDetalhesUnidadeUseCase
             unidade.Nome,
             unidade.Descricao,
             unidade.Endereco,
+            unidade.DiasFuncionamento,
+            unidade.HorarioAbertura,
+            unidade.HorarioFechamento,
+            previsao.DiasOperacionaisMes,
+            previsao.DiasOperacionaisRestantes,
             metaDoMes.ValorReais,
             totalFaturado.ValorReais,
-            projecao.ValorReais,
+            previsao.ProjecaoInteligente.ValorReais,
+            previsao.ProjecaoLinear.ValorReais,
             percentualMeta,
+            percentualProjetado,
             saldoRestante.ValorReais,
+            previsao.MediaDiariaRealizada.ValorReais,
             mediaNecessaria.ValorReais,
+            previsao.Tendencia,
+            previsao.VariacaoTendenciaPercentual,
+            previsao.NivelConfianca,
             lancamentos.Count,
             unidade.IsAtivo,
             serieGrafico,
@@ -147,4 +170,22 @@ public class ObterDetalhesUnidadeUseCase
         await _unidadeRepo.AtualizarAsync(unidade, ct);
         return Result.Success();
     }
+
+    public async Task<Result> AtualizarFuncionamentoAsync(
+        Guid unidadeId,
+        Guid gestorId,
+        AtualizarFuncionamentoRequest req,
+        CancellationToken ct = default)
+    {
+        var unidade = await _unidadeRepo.ObterPorIdAsync(unidadeId, gestorId, ct);
+        if (unidade is null)
+            return Result.Failure("Unidade não encontrada.", TipoErro.NaoEncontrado);
+
+        var res = unidade.AtualizarFuncionamento(req.DiasFuncionamento, req.HorarioAbertura, req.HorarioFechamento);
+        if (res.IsFailure) return res;
+
+        await _unidadeRepo.AtualizarAsync(unidade, ct);
+        return Result.Success();
+    }
+
 }

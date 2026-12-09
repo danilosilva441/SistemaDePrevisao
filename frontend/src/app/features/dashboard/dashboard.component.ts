@@ -1,9 +1,9 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { UnidadeResponse } from '../../core/unidades/unidade.models';
 import { UnidadeStore } from '../../core/unidades/unidade.store';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
@@ -19,40 +19,69 @@ export class DashboardComponent implements OnInit {
   readonly Math = Math;
 
   readonly modalAberto = signal(false);
+  readonly filtroStatus = signal<'ATIVAS' | 'INATIVAS'>('ATIVAS');
+
+  readonly totalAtivas = computed(
+    () => this.unidadeStore.unidades().filter((u) => u.isAtivo).length
+  );
+
+  readonly totalInativas = computed(
+    () => this.unidadeStore.unidades().filter((u) => !u.isAtivo).length
+  );
+
+  readonly unidadesFiltradas = computed(() =>
+    this.unidadeStore.unidades().filter((u) =>
+      this.filtroStatus() === 'ATIVAS' ? u.isAtivo : !u.isAtivo
+    )
+  );
 
   readonly formUnidade = this.fb.nonNullable.group({
     nome: ['', Validators.required],
     descricao: [''],
     endereco: [''],
-    metaMensal: [0, [Validators.required, Validators.min(1)]]
+    metaMensal: [0, [Validators.required, Validators.min(1)]],
   });
 
   ngOnInit(): void {
     this.unidadeStore.listar().subscribe();
+    this.unidadeStore.obterResumoGeral().subscribe();
   }
 
-selecionar(op: UnidadeResponse): void {
-  this.unidadeStore.selecionarUnidade(op.id);
-  this.router.navigate(['/unidades', op.id]);
-}
+  selecionar(op: UnidadeResponse): void {
+    this.unidadeStore.selecionarUnidade(op.id);
+    this.router.navigate(['/unidades', op.id]);
+  }
 
   criarUnidade(): void {
     if (this.formUnidade.invalid) return;
     const raw = this.formUnidade.getRawValue();
-    this.unidadeStore.criar({
-      ...raw,
-      dataInicio: new Date().toLocaleDateString('en-CA')
-    }).subscribe({
-      next: () => {
-        this.formUnidade.reset({ nome: '', descricao: '', endereco: '', metaMensal: 0 });
-        this.modalAberto.set(false);
-      }
-    });
+    this.unidadeStore
+      .criar({
+        ...raw,
+        dataInicio: new Date().toLocaleDateString('en-CA'),
+      })
+      .subscribe({
+        next: () => {
+          this.formUnidade.reset({ nome: '', descricao: '', endereco: '', metaMensal: 0 });
+          this.modalAberto.set(false);
+        },
+      });
   }
 
-  calcularProgresso(op: UnidadeResponse): number {
+  reativarUnidade(op: UnidadeResponse, event: Event): void {
+    event.stopPropagation();
+    this.unidadeStore.reativar(op.id).subscribe();
+  }
+
+  // Lê o percentual calculado no backend (ex: percentualAtingido / percentualMeta no seu DTO)
+  obterPercentual(op: UnidadeResponse): number {
+    const percentualApi = (op as UnidadeResponse & { percentualAtingido?: number; percentualMeta?: number })
+      .percentualAtingido
+      ?? (op as UnidadeResponse & { percentualMeta?: number }).percentualMeta;
+
+    if (typeof percentualApi === 'number') return percentualApi;
     if (!op.metaMensal || op.metaMensal <= 0) return 0;
-    return ((op.projecaoFaturamento || 0) / op.metaMensal) * 100;
+    return ((op.faturamentoAcumuladoMes || 0) / op.metaMensal) * 100;
   }
 
   getCorProgresso(percentual: number): string {
@@ -83,7 +112,8 @@ selecionar(op: UnidadeResponse): void {
   }
 
   getCorStatus(op: UnidadeResponse): string {
-    const percentual = this.calcularProgresso(op);
+    if (!op.isAtivo) return 'bg-slate-100 text-slate-600';
+    const percentual = this.obterPercentual(op);
     if (percentual >= 100) return 'bg-green-100 text-green-800';
     if (percentual >= 80) return 'bg-blue-100 text-blue-800';
     if (percentual >= 60) return 'bg-yellow-100 text-yellow-800';
@@ -92,7 +122,8 @@ selecionar(op: UnidadeResponse): void {
   }
 
   getCorPontoStatus(op: UnidadeResponse): string {
-    const percentual = this.calcularProgresso(op);
+    if (!op.isAtivo) return 'bg-slate-400';
+    const percentual = this.obterPercentual(op);
     if (percentual >= 100) return 'bg-green-400';
     if (percentual >= 80) return 'bg-blue-400';
     if (percentual >= 60) return 'bg-yellow-400';
@@ -102,7 +133,7 @@ selecionar(op: UnidadeResponse): void {
 
   getTextoStatus(op: UnidadeResponse): string {
     if (!op.isAtivo) return 'Inativa';
-    const percentual = this.calcularProgresso(op);
+    const percentual = this.obterPercentual(op);
     if (percentual >= 150) return 'Excelente';
     if (percentual >= 120) return 'Ótimo';
     if (percentual >= 100) return 'Meta Batida';

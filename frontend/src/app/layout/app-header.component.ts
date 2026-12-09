@@ -1,0 +1,90 @@
+import { Component, ElementRef, computed, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map, startWith } from 'rxjs';
+import { AuthStore } from '../core/auth/auth.store';
+import { LayoutStore } from './layout.store';
+
+@Component({
+  selector: 'app-header',
+  standalone: true,
+  imports: [RouterLink],
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+  },
+  templateUrl: './app-header.component.html',
+  styleUrls: ['./app-header.component.css'],
+})
+
+export class AppHeaderComponent {
+  readonly authStore = inject(AuthStore);
+  readonly layoutStore = inject(LayoutStore);
+  private readonly router = inject(Router);
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+
+  readonly showUserMenu = signal(false);
+
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+      startWith(this.router.url)
+    ),
+    { initialValue: this.router.url }
+  );
+
+  readonly pageInfo = computed(() => {
+    const url = this.currentUrl();
+    if (url.includes('/escalas')) {
+      return {
+        title: 'Gestão de Escalas',
+        description: 'Turnos, folgas e planejamento da equipe',
+      };
+    }
+    if (url.startsWith('/unidades/')) {
+      return {
+        title: 'Detalhes da Operação',
+        description: 'Metas mensais, faturamento diário e projeção',
+      };
+    }
+    return {
+      title: 'Previsão de Faturamento',
+      description: 'Painel geral das operações',
+    };
+  });
+
+  readonly userName = computed(() => this.authStore.usuario()?.nome || 'Gestor');
+
+  readonly userInitials = computed(() => {
+    const parts = this.userName().trim().split(/\s+/);
+    return parts.length >= 2
+      ? (parts[0][0] + parts[1][0]).toUpperCase()
+      : this.userName().substring(0, 2).toUpperCase();
+  });
+
+  readonly avatarBgColor = computed(() => {
+    const colors = [
+      'bg-gradient-to-br from-blue-500 to-blue-600',
+      'bg-gradient-to-br from-indigo-500 to-indigo-600',
+      'bg-gradient-to-br from-emerald-500 to-emerald-600',
+      'bg-gradient-to-br from-violet-500 to-violet-600',
+    ];
+    return colors[this.userName().length % colors.length];
+  });
+
+  toggleUserMenu(event: Event): void {
+    event.stopPropagation();
+    this.showUserMenu.update((v) => !v);
+  }
+
+  onDocumentClick(event: Event): void {
+    if (this.showUserMenu() && !this.elementRef.nativeElement.contains(event.target as Node)) {
+      this.showUserMenu.set(false);
+    }
+  }
+
+  sair(): void {
+    this.showUserMenu.set(false);
+    this.authStore.sair();
+  }
+}

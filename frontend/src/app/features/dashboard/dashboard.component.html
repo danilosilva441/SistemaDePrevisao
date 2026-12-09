@@ -1,13 +1,19 @@
 <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
   <!-- Cabeçalho -->
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 gap-4">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
     <div>
       <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Minhas Operações</h1>
       <p class="text-slate-500 text-sm sm:text-base mt-1">
-        {{ unidadeStore.unidades().length }}
-        {{ unidadeStore.unidades().length === 1 ? 'operação cadastrada' : 'operações cadastradas' }}
+        {{ totalAtivas() }}
+        {{ totalAtivas() === 1 ? 'operação ativa' : 'operações ativas' }}
+        @if (totalInativas() > 0) {
+        <span class="text-slate-400"> • {{ totalInativas() }} {{ totalInativas() === 1 ? 'inativa' : 'inativas'
+          }}</span>
+        }
       </p>
     </div>
+
+
 
     <button (click)="modalAberto.set(true)"
       class="flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors duration-200 w-full sm:w-auto shadow-sm cursor-pointer">
@@ -15,6 +21,65 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
       </svg>
       Nova Operação
+    </button>
+  </div>
+
+  <!-- Resumo Geral (Operações Ativas) -->
+  @if (unidadeStore.resumoGeral(); as resumo) {
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs border-l-4 border-l-emerald-500">
+      <p class="text-xs font-medium text-slate-500">Meta Geral do Mês</p>
+      <p class="text-xl font-bold text-slate-900 mt-1">
+        {{ resumo.metaTotalMes | currency:'BRL':'symbol' }}
+      </p>
+      <p class="text-xs text-slate-500 mt-1">
+        {{ resumo.percentualMetaGeral }}% atingido ({{ resumo.totalOperacoesAtivas }} ativas)
+      </p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs border-l-4 border-l-blue-500">
+      <p class="text-xs font-medium text-slate-500">Acumulado Geral</p>
+      <p class="text-xl font-bold text-blue-600 mt-1">
+        {{ resumo.acumuladoTotalMes | currency:'BRL':'symbol' }}
+      </p>
+      <p class="text-xs text-slate-500 mt-1">faturado no mês atual</p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs border-l-4 border-l-amber-500">
+      <p class="text-xs font-medium text-slate-500">Saldo Restante Geral</p>
+      <p class="text-xl font-bold text-amber-600 mt-1">
+        {{ resumo.saldoRestanteTotal | currency:'BRL':'symbol' }}
+      </p>
+      <p class="text-xs text-slate-500 mt-1">para bater a meta global</p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs border-l-4 border-l-indigo-500">
+      <p class="text-xs font-medium text-slate-500">Projeção Geral</p>
+      <p class="text-xl font-bold text-indigo-600 mt-1">
+        {{ resumo.projecaoTotalMes | currency:'BRL':'symbol' }}
+      </p>
+      <p class="text-xs text-slate-500 mt-1">
+        {{ resumo.percentualProjetadoGeral }}% da meta projetada
+      </p>
+    </div>
+  </div>
+  }
+
+
+  <!-- Abas Ativas / Inativas -->
+  <div class="flex items-center gap-2 mb-4 border-b border-slate-200">
+    <button type="button" (click)="filtroStatus.set('ATIVAS')"
+      class="px-4 py-2 text-sm font-medium border-b-2 transition-colors cursor-pointer" [class]="filtroStatus() === 'ATIVAS'
+        ? 'border-blue-600 text-blue-600'
+        : 'border-transparent text-slate-500 hover:text-slate-700'">
+      Ativas ({{ totalAtivas() }})
+    </button>
+
+    <button type="button" (click)="filtroStatus.set('INATIVAS')"
+      class="px-4 py-2 text-sm font-medium border-b-2 transition-colors cursor-pointer" [class]="filtroStatus() === 'INATIVAS'
+        ? 'border-rose-600 text-rose-600'
+        : 'border-transparent text-slate-500 hover:text-slate-700'">
+      Inativas ({{ totalInativas() }})
     </button>
   </div>
 
@@ -28,7 +93,7 @@
   <!-- Container da Lista -->
   <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
     <!-- Tabela Desktop -->
-    @if (unidadeStore.unidades().length > 0) {
+    @if (unidadesFiltradas().length > 0) {
     <div class="hidden lg:block overflow-x-auto">
       <table class="w-full">
         <thead class="bg-slate-50 border-b border-slate-200">
@@ -40,10 +105,14 @@
             <th class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Projeção</th>
             <th class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
             <th class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Progresso</th>
+            @if (filtroStatus() === 'INATIVAS') {
+            <th class="py-4 px-6 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Ação</th>
+            }
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-200">
-          @for (op of unidadeStore.unidades(); track op.id) {
+          @for (op of unidadesFiltradas(); track op.id) {
+          @let progresso = obterPercentual(op);
           <tr (click)="selecionar(op)" [class.bg-blue-50/60]="unidadeStore.unidadeAtiva()?.id === op.id"
             class="hover:bg-slate-50 cursor-pointer transition-colors duration-150">
             <td class="py-4 px-6">
@@ -81,16 +150,22 @@
             <td class="py-4 px-6">
               <div class="flex items-center">
                 <div class="w-24 bg-slate-200 rounded-full h-2 mr-3">
-                  <div [class]="getCorProgresso(calcularProgresso(op))"
-                    class="h-2 rounded-full transition-all duration-300"
-                    [style.width.%]="Math.min(calcularProgresso(op), 100)"></div>
+                  <div [class]="getCorProgresso(progresso)" class="h-2 rounded-full transition-all duration-300"
+                    [style.width.%]="Math.min(progresso, 100)"></div>
                 </div>
-                <span [class]="getCorTextoPercentual(calcularProgresso(op))"
-                  class="text-xs font-semibold whitespace-nowrap">
-                  {{ getTextoPercentual(calcularProgresso(op)) }}
+                <span [class]="getCorTextoPercentual(progresso)" class="text-xs font-semibold whitespace-nowrap">
+                  {{ getTextoPercentual(progresso) }}
                 </span>
               </div>
             </td>
+            @if (filtroStatus() === 'INATIVAS') {
+            <td class="py-4 px-6 text-right">
+              <button type="button" (click)="reativarUnidade(op, $event)"
+                class="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer">
+                Reativar
+              </button>
+            </td>
+            }
           </tr>
           }
         </tbody>
@@ -99,7 +174,8 @@
 
     <!-- Cards Mobile -->
     <div class="lg:hidden divide-y divide-slate-200">
-      @for (op of unidadeStore.unidades(); track op.id) {
+      @for (op of unidadesFiltradas(); track op.id) {
+      @let progresso = obterPercentual(op);
       <div (click)="selecionar(op)" [class.bg-blue-50/60]="unidadeStore.unidadeAtiva()?.id === op.id"
         class="p-4 hover:bg-slate-50 cursor-pointer transition-colors">
         <div class="flex items-start justify-between mb-3">
@@ -137,14 +213,23 @@
           </div>
         </div>
 
-        <div class="flex items-center">
-          <div class="flex-1 bg-slate-200 rounded-full h-2 mr-3">
-            <div [class]="getCorProgresso(calcularProgresso(op))" class="h-2 rounded-full transition-all duration-300"
-              [style.width.%]="Math.min(calcularProgresso(op), 100)"></div>
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center flex-1">
+            <div class="flex-1 bg-slate-200 rounded-full h-2 mr-3">
+              <div [class]="getCorProgresso(progresso)" class="h-2 rounded-full transition-all duration-300"
+                [style.width.%]="Math.min(progresso, 100)"></div>
+            </div>
+            <span [class]="getCorTextoPercentual(progresso)" class="text-xs font-semibold whitespace-nowrap">
+              {{ getTextoPercentual(progresso) }}
+            </span>
           </div>
-          <span [class]="getCorTextoPercentual(calcularProgresso(op))" class="text-xs font-semibold whitespace-nowrap">
-            {{ getTextoPercentual(calcularProgresso(op)) }}
-          </span>
+
+          @if (!op.isAtivo) {
+          <button type="button" (click)="reativarUnidade(op, $event)"
+            class="px-3 py-1 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg cursor-pointer shrink-0">
+            Reativar
+          </button>
+          }
         </div>
       </div>
       }
@@ -156,7 +241,8 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
           d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
       </svg>
-      <h3 class="text-lg font-medium text-slate-900 mb-2">Nenhuma operação cadastrada</h3>
+      @if (filtroStatus() === 'ATIVAS') {
+      <h3 class="text-lg font-medium text-slate-900 mb-2">Nenhuma operação ativa</h3>
       <p class="text-slate-500 mb-6 max-w-sm mx-auto text-sm">
         Comece criando sua primeira operação para acompanhar seus faturamentos e metas.
       </p>
@@ -164,6 +250,12 @@
         class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg transition-colors inline-flex items-center cursor-pointer">
         Criar Primeira Operação
       </button>
+      } @else {
+      <h3 class="text-lg font-medium text-slate-900 mb-2">Nenhuma operação inativa</h3>
+      <p class="text-slate-500 max-w-sm mx-auto text-sm">
+        Operações desativadas aparecerão aqui para consulta de histórico ou reativação.
+      </p>
+      }
     </div>
     }
   </div>
@@ -196,8 +288,8 @@
             class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Meta Mensal (R$) *</label>
-          <input type="number" formControlName="metaMensal"
+          <label class="block text-sm font-medium text-slate-700 mb-1">Meta Mensal Inicial (R$) *</label>
+          <input type="number" step="0.01" formControlName="metaMensal"
             class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none" />
         </div>
 

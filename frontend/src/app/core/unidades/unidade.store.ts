@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, tap, throwError } from 'rxjs';
-import { CriarUnidadeRequest, UnidadeDetalhesResponse, UnidadeResponse } from './unidade.models';
+import { CriarUnidadeRequest, UnidadeDetalhesResponse, UnidadeResponse, ResumoGeralResponse, AtualizarFuncionamentoRequest } from './unidade.models';
 
 const UNIDADE_ATIVA_KEY = 'pf_unidade_ativa';
 
@@ -84,7 +84,7 @@ export class UnidadeStore {
     return throwError(() => err);
   }
 
-obterDetalhes(id: string, ano?: number, mes?: number): Observable<UnidadeDetalhesResponse> {
+  obterDetalhes(id: string, ano?: number, mes?: number): Observable<UnidadeDetalhesResponse> {
     this._carregando.set(true);
     const params: Record<string, string> = {};
     if (ano) params['ano'] = String(ano);
@@ -106,10 +106,48 @@ obterDetalhes(id: string, ano?: number, mes?: number): Observable<UnidadeDetalhe
     this._carregando.set(true);
     return this.http.patch<void>(`/api/unidades/${id}/desativar`, {}).pipe(
       tap(() => {
-        this._unidades.update((lista) => lista.filter((u) => u.id !== id));
-        this._detalhes.set(null);
+        this._unidades.update((lista) =>
+          lista.map((u) => (u.id === id ? { ...u, isAtivo: false } : u))
+        );
         this._carregando.set(false);
       })
+    );
+  }
+
+  definirMetaMensal(id: string, ano: number, mes: number, valor: number): Observable<void> {
+    this._carregando.set(true);
+    return this.http.put<void>(`/api/unidades/${id}/meta-mensal`, { ano, mes, valor }).pipe(
+      tap(() => this._carregando.set(false))
+    );
+  }
+
+
+  reativar(id: string): Observable<void> {
+    this._carregando.set(true);
+    return this.http.patch<void>(`/api/unidades/${id}/reativar`, {}).pipe(
+      tap(() => {
+        this._unidades.update((lista) =>
+          lista.map((u) => (u.id === id ? { ...u, isAtivo: true } : u))
+        );
+        this._carregando.set(false);
+      })
+    );
+  }
+
+  // Dentro da classe UnidadeStore:
+  private readonly _resumoGeral = signal<ResumoGeralResponse | null>(null);
+  readonly resumoGeral = this._resumoGeral.asReadonly();
+
+  obterResumoGeral(): Observable<ResumoGeralResponse> {
+    return this.http.get<ResumoGeralResponse>('/api/unidades/resumo-geral').pipe(
+      tap((resumo) => this._resumoGeral.set(resumo))
+    );
+  }
+
+  atualizarFuncionamento(id: string, payload: AtualizarFuncionamentoRequest): Observable<void> {
+    this._carregando.set(true);
+    return this.http.put<void>(`/api/unidades/${id}/funcionamento`, payload).pipe(
+      tap(() => this._carregando.set(false))
     );
   }
 }

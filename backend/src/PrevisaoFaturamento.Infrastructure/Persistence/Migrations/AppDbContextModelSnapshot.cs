@@ -255,9 +255,26 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("DiasFuncionamento")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("1,2,3,4,5,6");
+
                     b.Property<string>("Endereco")
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("HorarioAbertura")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue(new TimeOnly(8, 0, 0));
+
+                    b.Property<TimeOnly>("HorarioFechamento")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue(new TimeOnly(18, 0, 0));
 
                     b.Property<long>("MetaMensal")
                         .HasColumnType("INTEGER");
