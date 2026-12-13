@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -25,14 +26,41 @@ import { FaturamentoStore } from '../../core/faturamentos/faturamento.store';
 import { UnidadeResponse } from '../../core/unidades/unidade.models';
 import { UnidadeStore } from '../../core/unidades/unidade.store';
 
-Chart.register(
-  BarController,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-  Tooltip,
-  Legend
-);
+Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
+
+type Classificacao = 'ALTA' | 'MEDIA' | 'BAIXA';
+type Tendencia = 'SUBINDO' | 'CAINDO' | 'ESTAVEL';
+
+interface FaixaStatus {
+  min: number;
+  cor: string;
+  corTexto: string;
+  corPonto: string;
+  texto: string;
+}
+
+/** ✅ Faixas unificadas — mudar aqui reflete em todos os helpers */
+const FAIXAS_STATUS: FaixaStatus[] = [
+  { min: 150, cor: 'bg-purple-100 text-purple-800', corTexto: 'text-purple-700', corPonto: 'bg-purple-400', texto: 'Excelente' },
+  { min: 120, cor: 'bg-indigo-100 text-indigo-800', corTexto: 'text-indigo-700', corPonto: 'bg-indigo-400', texto: 'Ótimo' },
+  { min: 100, cor: 'bg-green-100 text-green-800', corTexto: 'text-green-700', corPonto: 'bg-green-400', texto: 'Meta Batida' },
+  { min: 80,  cor: 'bg-blue-100 text-blue-800', corTexto: 'text-blue-600', corPonto: 'bg-blue-400', texto: 'Quase Lá' },
+  { min: 60,  cor: 'bg-yellow-100 text-yellow-800', corTexto: 'text-yellow-600', corPonto: 'bg-yellow-400', texto: 'Em Andamento' },
+  { min: 40,  cor: 'bg-orange-100 text-orange-800', corTexto: 'text-orange-600', corPonto: 'bg-orange-400', texto: 'Atenção' },
+  { min: 20,  cor: 'bg-red-100 text-red-800', corTexto: 'text-red-600', corPonto: 'bg-red-400', texto: 'Crítico' },
+  { min: 0,   cor: 'bg-slate-100 text-slate-600', corTexto: 'text-slate-500', corPonto: 'bg-slate-400', texto: 'Iniciando' },
+];
+
+const FAIXAS_PROGRESSO: { min: number; cor: string }[] = [
+  { min: 150, cor: 'bg-purple-600' },
+  { min: 120, cor: 'bg-indigo-600' },
+  { min: 100, cor: 'bg-green-600' },
+  { min: 80,  cor: 'bg-green-500' },
+  { min: 60,  cor: 'bg-yellow-500' },
+  { min: 40,  cor: 'bg-orange-500' },
+  { min: 20,  cor: 'bg-red-500' },
+  { min: 0,   cor: 'bg-red-600' },
+];
 
 @Component({
   selector: 'app-dashboard',
@@ -46,37 +74,37 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   readonly unidadeStore = inject(UnidadeStore);
   readonly faturamentoStore = inject(FaturamentoStore);
+
+  /** ✅ `Math` exposto como propriedade (sem usar `Math.min` no template) */
   readonly Math = Math;
 
   readonly comparativoCanvas = viewChild<ElementRef<HTMLCanvasElement>>('comparativoCanvas');
   private comparativoChart?: Chart;
 
   readonly hojeIso = new Date().toLocaleDateString('en-CA');
-  readonly mesSelecionado = signal(this.hojeIso.slice(0, 7)); // yyyy-MM
+  readonly mesSelecionado = signal(this.hojeIso.slice(0, 7));
   readonly termoBusca = signal('');
   readonly filtroStatus = signal<'ATIVAS' | 'INATIVAS'>('ATIVAS');
 
   readonly modalAberto = signal(false);
   readonly modalLancamentoAberto = signal(false);
+  readonly reativandoId = signal<string | null>(null);
 
   readonly unidadesAtivas = computed(() =>
-    this.unidadeStore.unidades().filter((u) => u.isAtivo)
+    this.unidadeStore.unidades().filter((u) => u.isAtivo),
   );
 
   readonly totalAtivas = computed(() => this.unidadesAtivas().length);
-
   readonly totalInativas = computed(
-    () => this.unidadeStore.unidades().filter((u) => !u.isAtivo).length
+    () => this.unidadeStore.unidades().filter((u) => !u.isAtivo).length,
   );
 
   readonly unidadesFiltradas = computed(() => {
     const termo = this.termoBusca().trim().toLowerCase();
-
     return this.unidadeStore.unidades().filter((u) => {
       const correspondeStatus = this.filtroStatus() === 'ATIVAS' ? u.isAtivo : !u.isAtivo;
       if (!correspondeStatus) return false;
       if (!termo) return true;
-
       return (
         u.nome.toLowerCase().includes(termo) ||
         (u.descricao?.toLowerCase().includes(termo) ?? false) ||
@@ -89,16 +117,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
     nome: ['', Validators.required],
     descricao: [''],
     endereco: [''],
-    metaMensal: [0, [Validators.required, Validators.min(1)]],
+    metaMensal: [null as number | null, [Validators.required, Validators.min(0.01)]],
   });
 
   readonly formLancamentoRapido = this.fb.nonNullable.group({
     unidadeId: ['', Validators.required],
-    valor: [0, [Validators.required, Validators.min(0.01)]],
+    valor: [null as number | null, [Validators.required, Validators.min(0.01)]],
     data: [this.hojeIso, Validators.required],
   });
 
   constructor() {
+    // ✅ Gráfico: só re-renderiza se o canvas ou a lista de ATIVAS mudar
     effect(() => {
       const ativas = this.unidadesAtivas();
       const canvas = this.comparativoCanvas()?.nativeElement;
@@ -109,7 +138,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.renderComparativoChart(canvas, ativas);
+      // `untracked` para não re-disparar o effect quando o chart mudar
+      untracked(() => this.renderComparativoChart(canvas, ativas));
     });
   }
 
@@ -123,8 +153,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   carregarDados(): void {
     const [ano, mes] = this.mesSelecionado().split('-').map(Number);
-    this.unidadeStore.listar(ano, mes).subscribe();
-    this.unidadeStore.obterResumoGeral(ano, mes).subscribe();
+    this.unidadeStore.listar(ano, mes).subscribe({ error: () => {} });
+    this.unidadeStore.obterResumoGeral(ano, mes).subscribe({ error: () => {} });
   }
 
   mudarMes(event: Event): void {
@@ -148,17 +178,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   criarUnidade(): void {
-    if (this.formUnidade.invalid) return;
+    if (this.formUnidade.invalid) {
+      this.formUnidade.markAllAsTouched();
+      return;
+    }
     const raw = this.formUnidade.getRawValue();
 
     this.unidadeStore
-      .criar({
-        ...raw,
-        dataInicio: this.hojeIso,
-      })
+      .criar({ ...raw, dataInicio: this.hojeIso } as any)
       .subscribe({
         next: () => {
-          this.formUnidade.reset({ nome: '', descricao: '', endereco: '', metaMensal: 0 });
+          this.formUnidade.reset({
+            nome: '',
+            descricao: '',
+            endereco: '',
+            metaMensal: null,
+          });
           this.modalAberto.set(false);
           this.carregarDados();
         },
@@ -167,8 +202,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   reativarUnidade(op: UnidadeResponse, event: Event): void {
     event.stopPropagation();
+    if (this.reativandoId()) return;
+    this.reativandoId.set(op.id);
     this.unidadeStore.reativar(op.id).subscribe({
-      next: () => this.carregarDados(),
+      next: () => {
+        this.reativandoId.set(null);
+        this.carregarDados();
+      },
+      error: () => this.reativandoId.set(null),
     });
   }
 
@@ -179,8 +220,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.faturamentoStore.limparFaturamento();
     this.formLancamentoRapido.reset({
       unidadeId: ativas[0].id,
-      valor: 0,
-      data: this.hojeIso,
+      valor: null,
+      data: new Date().toLocaleDateString('en-CA'),
     });
     this.modalLancamentoAberto.set(true);
   }
@@ -191,7 +232,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   salvarLancamentoRapido(): void {
-    if (this.formLancamentoRapido.invalid || this.faturamentoStore.carregando()) return;
+    if (this.formLancamentoRapido.invalid || this.faturamentoStore.carregando()) {
+      this.formLancamentoRapido.markAllAsTouched();
+      return;
+    }
 
     const { unidadeId, valor, data } = this.formLancamentoRapido.getRawValue();
     const agora = new Date();
@@ -203,8 +247,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const fim = new Date(inicio.getTime() + 60_000);
 
     this.faturamentoStore
-      .adicionarParcial(unidadeId, data, {
-        valor,
+      .adicionarParcial(unidadeId!, data, {
+        valor: valor!,
         horaInicio: inicio.toISOString(),
         horaFim: fim.toISOString(),
         origem: 'AVULSO',
@@ -217,6 +261,80 @@ export class DashboardComponent implements OnInit, OnDestroy {
         },
       });
   }
+
+  // ============================================================
+  // Helpers unificados
+  // ============================================================
+
+  private faixaDe(percentual: number): FaixaStatus {
+    return FAIXAS_STATUS.find((f) => percentual >= f.min) ?? FAIXAS_STATUS[FAIXAS_STATUS.length - 1];
+  }
+
+  getCorClassificacao(classificacao: Classificacao | string): string {
+    if (classificacao === 'ALTA') return 'bg-emerald-100 text-emerald-700';
+    if (classificacao === 'MEDIA') return 'bg-amber-100 text-amber-700';
+    return 'bg-rose-100 text-rose-700';
+  }
+
+  getTextoClassificacao(classificacao: Classificacao | string): string {
+    if (classificacao === 'ALTA') return 'Previsão Alta';
+    if (classificacao === 'MEDIA') return 'Previsão Média';
+    return 'Previsão Baixa';
+  }
+
+  getCorTendencia(tendencia: Tendencia | string): string {
+    if (tendencia === 'SUBINDO') return 'bg-emerald-50 text-emerald-700';
+    if (tendencia === 'CAINDO') return 'bg-rose-50 text-rose-700';
+    return 'bg-slate-100 text-slate-600';
+  }
+
+  getCorProgresso(percentual: number): string {
+    return (FAIXAS_PROGRESSO.find((f) => percentual >= f.min) ?? FAIXAS_PROGRESSO[FAIXAS_PROGRESSO.length - 1]).cor;
+  }
+
+  getCorTextoPercentual(percentual: number): string {
+    return this.faixaDe(percentual).corTexto;
+  }
+
+  getTextoPercentual(percentual: number): string {
+    if (percentual > 100) return `${Math.round(percentual)}% (Ultrapassou)`;
+    return `${Math.round(percentual)}%`;
+  }
+
+  getCorStatus(op: UnidadeResponse): string {
+    if (!op.isAtivo) return 'bg-slate-100 text-slate-600';
+    return this.faixaDe(op.percentualAtingido).cor;
+  }
+
+  getCorPontoStatus(op: UnidadeResponse): string {
+    if (!op.isAtivo) return 'bg-slate-400';
+    return this.faixaDe(op.percentualAtingido).corPonto;
+  }
+
+  getTextoStatus(op: UnidadeResponse): string {
+    if (!op.isAtivo) return 'Inativa';
+    return this.faixaDe(op.percentualAtingido).texto;
+  }
+
+  /** ✅ Largura segura da barra (evita `Math.min` no template) */
+  larguraBarra(percentual: number): number {
+    return Math.min(Math.max(percentual, 0), 100);
+  }
+
+  /** ✅ Helper para validação visível */
+  campoUnidadeInvalido(campo: string): boolean {
+    const c = this.formUnidade.get(campo);
+    return !!c && c.invalid && (c.dirty || c.touched);
+  }
+
+  campoLancamentoInvalido(campo: string): boolean {
+    const c = this.formLancamentoRapido.get(campo);
+    return !!c && c.invalid && (c.dirty || c.touched);
+  }
+
+  // ============================================================
+  // Chart.js
+  // ============================================================
 
   private renderComparativoChart(canvas: HTMLCanvasElement, ativas: UnidadeResponse[]): void {
     this.comparativoChart?.destroy();
@@ -255,6 +373,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: false, // ✅ `.exe` em PC fraco — sem animação
         plugins: {
           legend: { position: 'bottom' },
           tooltip: {
@@ -284,83 +403,5 @@ export class DashboardComponent implements OnInit, OnDestroy {
         },
       },
     });
-  }
-
-  getCorClassificacao(classificacao: string): string {
-    if (classificacao === 'ALTA') return 'bg-emerald-100 text-emerald-700';
-    if (classificacao === 'MEDIA') return 'bg-amber-100 text-amber-700';
-    return 'bg-rose-100 text-rose-700';
-  }
-
-  getTextoClassificacao(classificacao: string): string {
-    if (classificacao === 'ALTA') return 'Previsão Alta';
-    if (classificacao === 'MEDIA') return 'Previsão Média';
-    return 'Previsão Baixa';
-  }
-
-  getCorTendencia(tendencia: string): string {
-    if (tendencia === 'SUBINDO') return 'bg-emerald-50 text-emerald-700';
-    if (tendencia === 'CAINDO') return 'bg-rose-50 text-rose-700';
-    return 'bg-slate-100 text-slate-600';
-  }
-
-  getCorProgresso(percentual: number): string {
-    if (percentual >= 150) return 'bg-purple-600';
-    if (percentual >= 120) return 'bg-indigo-600';
-    if (percentual >= 100) return 'bg-green-600';
-    if (percentual >= 80) return 'bg-green-500';
-    if (percentual >= 60) return 'bg-yellow-500';
-    if (percentual >= 40) return 'bg-orange-500';
-    if (percentual >= 20) return 'bg-red-500';
-    return 'bg-red-600';
-  }
-
-  getCorTextoPercentual(percentual: number): string {
-    if (percentual >= 150) return 'text-purple-700';
-    if (percentual >= 120) return 'text-indigo-700';
-    if (percentual >= 100) return 'text-green-700';
-    if (percentual >= 80) return 'text-green-600';
-    if (percentual >= 60) return 'text-yellow-600';
-    if (percentual >= 40) return 'text-orange-600';
-    if (percentual >= 20) return 'text-red-600';
-    return 'text-red-700';
-  }
-
-  getTextoPercentual(percentual: number): string {
-    if (percentual > 100) return `${Math.round(percentual)}% (Ultrapassou)`;
-    return `${Math.round(percentual)}%`;
-  }
-
-  getCorStatus(op: UnidadeResponse): string {
-    if (!op.isAtivo) return 'bg-slate-100 text-slate-600';
-    const percentual = op.percentualAtingido;
-    if (percentual >= 100) return 'bg-green-100 text-green-800';
-    if (percentual >= 80) return 'bg-blue-100 text-blue-800';
-    if (percentual >= 60) return 'bg-yellow-100 text-yellow-800';
-    if (percentual >= 40) return 'bg-orange-100 text-orange-800';
-    return 'bg-red-100 text-red-800';
-  }
-
-  getCorPontoStatus(op: UnidadeResponse): string {
-    if (!op.isAtivo) return 'bg-slate-400';
-    const percentual = op.percentualAtingido;
-    if (percentual >= 100) return 'bg-green-400';
-    if (percentual >= 80) return 'bg-blue-400';
-    if (percentual >= 60) return 'bg-yellow-400';
-    if (percentual >= 40) return 'bg-orange-400';
-    return 'bg-red-400';
-  }
-
-  getTextoStatus(op: UnidadeResponse): string {
-    if (!op.isAtivo) return 'Inativa';
-    const percentual = op.percentualAtingido;
-    if (percentual >= 150) return 'Excelente';
-    if (percentual >= 120) return 'Ótimo';
-    if (percentual >= 100) return 'Meta Batida';
-    if (percentual >= 80) return 'Quase Lá';
-    if (percentual >= 60) return 'Em Andamento';
-    if (percentual >= 40) return 'Atenção';
-    if (percentual >= 20) return 'Crítico';
-    return 'Muito Crítico';
   }
 }

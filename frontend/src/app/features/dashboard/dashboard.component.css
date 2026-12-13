@@ -2,9 +2,14 @@
   display: block;
 }
 
-/* Mantém inputs numéricos sem setinhas (consistência visual) */
+/* Remove setinhas de inputs numéricos (consistência visual) */
 input[type='number']::-webkit-outer-spin-button,
 input[type='number']::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* Números tabulares (alinha colunas de valores) */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

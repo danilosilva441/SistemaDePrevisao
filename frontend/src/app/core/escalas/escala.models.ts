@@ -6,10 +6,10 @@ export enum TipoEscala {
 
 export enum TipoAusencia {
   Ferias = 1,
-  FolgaExtra = 2,
-  Atestado = 3,
-  Falta = 4,
-  Trabalho = 5,
+  Atestado = 2,
+  FolgaExtra = 3,
+  Trabalho = 4,
+  Falta = 5,
 }
 
 export interface AusenciaResponse {

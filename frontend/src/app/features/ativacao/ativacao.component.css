@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+/* Input de chave: mantém uppercase visual */
+input#chave-ativacao {
+  text-transform: uppercase;
+}

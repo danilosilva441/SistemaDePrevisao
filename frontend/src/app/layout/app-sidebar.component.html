@@ -1,201 +1,154 @@
-<!-- Overlay Mobile -->
-    @if (layoutStore.isSidebarOpen()) {
-      <div
-        (click)="layoutStore.closeSidebarMobile()"
-        class="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
-      ></div>
+<!-- ============================================================
+     OVERLAY MOBILE (cobre a tela quando o menu abre no mobile)
+     Fica no shell, não aqui dentro — mas se preferir manter,
+     funciona desde que o z-index esteja correto.
+     ============================================================ -->
+@if (layoutStore.isSidebarOpen()) {
+<div (click)="layoutStore.closeSidebarMobile()" class="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" aria-hidden="true">
+</div>
+}
+
+<!-- ============================================================
+     SIDEBAR
+     - h-full: herda altura do shell (h-dvh)
+     - flex flex-col: permite nav rolável + rodapé fixo no fim
+     - lg:static: no desktop, entra no fluxo flex (sem fixed)
+     ============================================================ -->
+<aside id="sidebar-menu" role="navigation" aria-label="Menu principal" class="h-full bg-white border-r border-slate-200 flex flex-col
+         transition-[width] duration-300 ease-in-out" [class.w-64]="!layoutStore.isSidebarCollapsed()"
+  [class.w-16]="layoutStore.isSidebarCollapsed()" [class.fixed]="layoutStore.isSidebarOpen()"
+  [class.inset-y-0]="layoutStore.isSidebarOpen()" [class.left-0]="layoutStore.isSidebarOpen()"
+  [class.top-16]="layoutStore.isSidebarOpen()" [class.z-40]="layoutStore.isSidebarOpen()"
+  [class.translate-x-0]="layoutStore.isSidebarOpen()" [class.-translate-x-full]="!layoutStore.isSidebarOpen()"
+  [class.lg:static]="true" [class.lg:translate-x-0]="true">
+
+  <!-- ============================================================
+       CABEÇALHO MOBILE
+       ============================================================ -->
+  <div class="lg:hidden flex items-center justify-between h-12 px-4
+              border-b border-slate-200 shrink-0">
+    <span class="text-sm font-bold text-slate-900">Navegação</span>
+    <button type="button" (click)="layoutStore.closeSidebarMobile()" class="p-1 rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer
+             focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Fechar menu">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- ============================================================
+       BOTÃO RECOLHER/EXPANDIR (desktop)
+       ============================================================ -->
+  <button type="button" (click)="layoutStore.toggleSidebarCollapse()" class="hidden lg:flex items-center justify-center w-full h-10 shrink-0
+           border-b border-slate-200 hover:bg-slate-50 transition-colors
+           group cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+    [title]="layoutStore.isSidebarCollapsed() ? 'Expandir menu' : 'Recolher menu'"
+    [attr.aria-label]="layoutStore.isSidebarCollapsed() ? 'Expandir menu' : 'Recolher menu'"
+    [attr.aria-expanded]="!layoutStore.isSidebarCollapsed()">
+    <svg class="w-5 h-5 text-slate-400 group-hover:text-slate-600 transition-transform duration-300"
+      [class.rotate-180]="layoutStore.isSidebarCollapsed()" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+      aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7" />
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 19l-7-7 7-7"
+        class="transition-opacity duration-300" [class.opacity-0]="layoutStore.isSidebarCollapsed()" />
+    </svg>
+  </button>
+
+  <!-- ============================================================
+       MENU PRINCIPAL
+       min-h-0 é OBRIGATÓRIO: permite que o nav encolha e role
+       internamente, em vez de empurrar o rodapé para fora da tela.
+       ============================================================ -->
+  <nav class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2 py-4 space-y-1">
+
+    <!-- ---------- Dashboard ---------- -->
+    <a routerLink="/dashboard" routerLinkActive="bg-blue-50 text-blue-700 shadow-xs"
+      [routerLinkActiveOptions]="{ exact: true }" (click)="layoutStore.closeSidebarMobile()" class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg
+             text-slate-700 hover:bg-slate-100 hover:text-slate-900
+             transition-all duration-200 group relative" [class.lg:justify-center]="layoutStore.isSidebarCollapsed()"
+      [title]="layoutStore.isSidebarCollapsed() ? 'Dashboard' : ''">
+      <svg class="w-5 h-5 shrink-0 text-slate-400 group-hover:text-slate-600"
+        [class.lg:mr-0]="layoutStore.isSidebarCollapsed()" [class.mr-3]="true" fill="none" stroke="currentColor"
+        viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg>
+
+      <span class="truncate transition-all duration-200" [class.lg:hidden]="layoutStore.isSidebarCollapsed()">
+        Dashboard
+      </span>
+    </a>
+
+    <!-- ---------- Divisor ---------- -->
+    <div class="my-3 border-t border-slate-200" [class.mx-2]="layoutStore.isSidebarCollapsed()"
+      [class.mx-3]="!layoutStore.isSidebarCollapsed()" role="separator"></div>
+
+    <!-- ---------- Título Operações ---------- -->
+    @if (!layoutStore.isSidebarCollapsed()) {
+    <div class="px-3 pb-1 flex items-center justify-between">
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        Operações Ativas
+      </span>
+      <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-full
+                     bg-slate-100 text-slate-600">
+        {{ unidadesAtivas().length }}
+      </span>
+    </div>
     }
 
-    <!-- Sidebar Container -->
-    <aside
-      id="sidebar-menu"
-      role="navigation"
-      aria-label="Menu principal"
-      class="fixed top-16 left-0 h-[calc(100vh-4rem)] bg-white border-r border-slate-200 flex flex-col transform transition-all duration-300 ease-in-out z-40 shadow-sm"
-      [class.w-64]="!layoutStore.isSidebarCollapsed()"
-      [class.lg:w-16]="layoutStore.isSidebarCollapsed()"
-      [class.translate-x-0]="layoutStore.isSidebarOpen()"
-      [class.-translate-x-full]="!layoutStore.isSidebarOpen()"
-      [class.lg:translate-x-0]="true"
-    >
-      <!-- Cabeçalho Mobile -->
-      <div class="lg:hidden flex items-center justify-between h-12 px-4 border-b border-slate-200">
-        <span class="text-sm font-bold text-slate-900">Navegação</span>
-        <button
-          type="button"
-          (click)="layoutStore.closeSidebarMobile()"
-          class="p-1 rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer"
-          aria-label="Fechar menu"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+    <!-- ---------- Lista de Operações Ativas ---------- -->
+    @for (u of unidadesAtivas(); track u.id) {
+    <a [routerLink]="['/unidades', u.id]" routerLinkActive="bg-blue-50 text-blue-700 font-semibold"
+      (click)="layoutStore.closeSidebarMobile()" class="flex items-center px-3 py-2 text-sm font-medium rounded-lg
+               text-slate-700 hover:bg-slate-100 hover:text-slate-900
+               transition-all duration-200 group relative" [class.lg:justify-center]="layoutStore.isSidebarCollapsed()"
+      [title]="layoutStore.isSidebarCollapsed() ? u.nome : ''">
+      <div class="w-6 h-6 rounded-md bg-blue-100 text-blue-700
+                 flex items-center justify-center text-xs font-bold shrink-0"
+        [class.lg:mr-0]="layoutStore.isSidebarCollapsed()" [class.mr-3]="true" aria-hidden="true">
+        {{ u.nome.charAt(0).toUpperCase() }}
       </div>
 
-      <!-- Botão Recolher/Expandir (Desktop) -->
-      <button
-        type="button"
-        (click)="layoutStore.toggleSidebarCollapse()"
-        class="hidden lg:flex items-center justify-center w-full h-10 border-b border-slate-200 hover:bg-slate-50 transition-colors group cursor-pointer shrink-0"
-        [title]="layoutStore.isSidebarCollapsed() ? 'Expandir menu (Ctrl+B)' : 'Recolher menu (Ctrl+B)'"
-        [attr.aria-label]="layoutStore.isSidebarCollapsed() ? 'Expandir menu' : 'Recolher menu'"
-        [attr.aria-expanded]="!layoutStore.isSidebarCollapsed()"
-      >
-        <svg
-          class="w-5 h-5 text-slate-400 group-hover:text-slate-600 transition-transform duration-300"
-          [class.rotate-180]="layoutStore.isSidebarCollapsed()"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7" />
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M18 19l-7-7 7-7"
-            class="transition-opacity duration-300"
-            [class.opacity-0]="layoutStore.isSidebarCollapsed()"
-          />
-        </svg>
-      </button>
+      <span class="truncate transition-all duration-200" [class.lg:hidden]="layoutStore.isSidebarCollapsed()">
+        {{ u.nome }}
+      </span>
+    </a>
+    } @empty {
+    @if (!layoutStore.isSidebarCollapsed()) {
+    <p class="px-3 py-2 text-xs text-slate-400">Nenhuma operação ativa</p>
+    }
+    }
+  </nav>
 
-      <!-- Menu Principal -->
-      <nav class="flex-1 overflow-y-auto overflow-x-hidden px-2 py-4 space-y-1">
-        <!-- Dashboard -->
-        <a
-          routerLink="/dashboard"
-          routerLinkActive="bg-blue-50 text-blue-700 shadow-xs"
-          [routerLinkActiveOptions]="{ exact: true }"
-          (click)="layoutStore.closeSidebarMobile()"
-          class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 group relative"
-          [class.lg:justify-center]="layoutStore.isSidebarCollapsed()"
-        >
-          <svg
-            class="w-5 h-5 shrink-0 text-slate-400 group-hover:text-slate-600"
-            [class.lg:mr-0]="layoutStore.isSidebarCollapsed()"
-            [class.mr-3]="true"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-          </svg>
+  <!-- ============================================================
+       RODAPÉ: Perfil + DS SysTech
+       shrink-0 garante que ele NÃO encolhe.
+       Sem mt-auto: o nav flex-1 já empurra para o fim da TELA.
+       ============================================================ -->
+  <div class="shrink-0 px-3 py-3 border-t border-slate-200 bg-white space-y-2">
 
-          <span
-            class="truncate transition-all duration-200"
-            [class.lg:hidden]="layoutStore.isSidebarCollapsed()"
-          >
-            Dashboard
-          </span>
-
-          @if (layoutStore.isSidebarCollapsed()) {
-            <span
-              class="hidden lg:block fixed left-16 ml-2 px-2.5 py-1 bg-slate-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-lg"
-              role="tooltip"
-            >
-              Dashboard
-            </span>
-          }
-        </a>
-
-        <!-- Divisor -->
-        <div
-          class="my-3 border-t border-slate-200"
-          [class.mx-2]="layoutStore.isSidebarCollapsed()"
-          [class.mx-3]="!layoutStore.isSidebarCollapsed()"
-          role="separator"
-        ></div>
-
-        <!-- Título Operações -->
-        @if (!layoutStore.isSidebarCollapsed()) {
-          <div class="px-3 pb-1 flex items-center justify-between">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Operações Ativas
-            </span>
-            <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
-              {{ unidadesAtivas().length }}
-            </span>
-          </div>
-        }
-
-        <!-- Lista de Operações Ativas -->
-        @for (u of unidadesAtivas(); track u.id) {
-          <a
-            [routerLink]="['/unidades', u.id]"
-            routerLinkActive="bg-blue-50 text-blue-700 font-semibold"
-            (click)="layoutStore.closeSidebarMobile()"
-            class="flex items-center px-3 py-2 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 group relative"
-            [class.lg:justify-center]="layoutStore.isSidebarCollapsed()"
-          >
-            <div
-              class="w-6 h-6 rounded-md bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0"
-              [class.lg:mr-0]="layoutStore.isSidebarCollapsed()"
-              [class.mr-3]="true"
-            >
-              {{ u.nome.charAt(0).toUpperCase() }}
-            </div>
-
-            <span
-              class="truncate transition-all duration-200"
-              [class.lg:hidden]="layoutStore.isSidebarCollapsed()"
-            >
-              {{ u.nome }}
-            </span>
-
-            @if (layoutStore.isSidebarCollapsed()) {
-              <span
-                class="hidden lg:block fixed left-16 ml-2 px-2.5 py-1 bg-slate-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-lg"
-                role="tooltip"
-              >
-                {{ u.nome }}
-              </span>
-            }
-          </a>
-        } @empty {
-          @if (!layoutStore.isSidebarCollapsed()) {
-            <p class="px-3 py-2 text-xs text-slate-400">Nenhuma operação ativa</p>
-          }
-        }
-      </nav>
-
-      <!-- Rodapé Fixo: Perfil + DS SysTech -->
-      <div class="mt-auto px-3 py-3 border-t border-slate-200 bg-white space-y-2 shrink-0">
-        <div
-          class="flex items-center gap-3 p-1.5 rounded-lg"
-          [class.lg:justify-center]="layoutStore.isSidebarCollapsed()"
-        >
-          <div class="relative shrink-0">
-            <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
-              <span class="text-xs font-bold text-white">{{ userInitials() }}</span>
-            </div>
-            <span
-              class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"
-              aria-hidden="true"
-            ></span>
-          </div>
-
-          <div
-            class="flex-1 min-w-0 leading-tight"
-            [class.lg:hidden]="layoutStore.isSidebarCollapsed()"
-          >
-            <p class="text-sm font-medium text-slate-900 truncate">{{ userName() }}</p>
-            <p class="text-xs text-slate-500 truncate">Online</p>
-          </div>
+    <!-- Perfil -->
+    <div class="flex items-center gap-3 p-1.5 rounded-lg" [class.lg:justify-center]="layoutStore.isSidebarCollapsed()">
+      <div class="relative shrink-0">
+        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+          <span class="text-xs font-bold text-white">{{ userInitials() }}</span>
         </div>
-
-        @if (!layoutStore.isSidebarCollapsed()) {
-          <a
-            href="https://www.dssystech.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="block text-center text-[11px] text-slate-400 hover:text-blue-600 transition-colors pt-1 border-t border-slate-100"
-          >
-            Desenvolvido por <strong class="text-slate-600">DS SysTech</strong>
-          </a>
-        }
+        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5
+                 bg-emerald-500 border-2 border-white rounded-full" aria-hidden="true"></span>
       </div>
-    </aside>
+
+      <div class="flex-1 min-w-0 leading-tight" [class.lg:hidden]="layoutStore.isSidebarCollapsed()">
+        <p class="text-sm font-medium text-slate-900 truncate">{{ userName() }}</p>
+        <p class="text-xs text-slate-500 truncate">Online</p>
+      </div>
+    </div>
+
+    <!-- Crédito DS SysTech -->
+    @if (!layoutStore.isSidebarCollapsed()) {
+    <a href="https://www.dssystech.com" target="_blank" rel="noopener noreferrer" class="block text-center text-[11px] text-slate-400
+               hover:text-blue-600 transition-colors pt-1 border-t border-slate-100">
+      Desenvolvido por <strong class="text-slate-600">DS SysTech</strong>
+    </a>
+    }
+  </div>
+</aside>

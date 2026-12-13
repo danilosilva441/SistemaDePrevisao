@@ -1,18 +1,24 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-nao-encontrado',
   standalone: true,
   imports: [RouterLink],
-  template: `
-    <div class="min-h-screen flex flex-col items-center justify-center bg-slate-50 px-4 text-center">
-      <h1 class="text-5xl font-bold text-slate-900">404</h1>
-      <p class="text-slate-600 mt-2 mb-6">A página que você tentou acessar não existe.</p>
-      <a routerLink="/dashboard" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700">
-        Voltar ao início
-      </a>
-    </div>
-  `
+  templateUrl: './nao-encontrado.component.html',
+  styleUrls: ['./nao-encontrado.component.css'],
 })
-export class NaoEncontradoComponent {}
+export class NaoEncontradoComponent {
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+
+  /** Volta para a página anterior (se houver histórico) ou para o dashboard */
+  voltar(): void {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate(['/dashboard']);
+    }
+  }
+}

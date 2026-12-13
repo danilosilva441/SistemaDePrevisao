@@ -1,11 +1,17 @@
-import { Component, ElementRef, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  HostListener,
+} from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import { AuthStore } from '../core/auth/auth.store';
 import { LayoutStore } from './layout.store';
 import { SistemaService } from '../core/sistema/sistema.service';
-
 
 @Component({
   selector: 'app-header',
@@ -17,22 +23,23 @@ import { SistemaService } from '../core/sistema/sistema.service';
   templateUrl: './app-header.component.html',
   styleUrls: ['./app-header.component.css'],
 })
-
 export class AppHeaderComponent {
   readonly authStore = inject(AuthStore);
   readonly layoutStore = inject(LayoutStore);
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly sistemaService = inject(SistemaService);
 
   readonly showUserMenu = signal(false);
+  readonly baixandoBackup = signal(false);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
       map((e) => e.urlAfterRedirects),
-      startWith(this.router.url)
+      startWith(this.router.url),
     ),
-    { initialValue: this.router.url }
+    { initialValue: this.router.url },
   );
 
   readonly pageInfo = computed(() => {
@@ -74,24 +81,28 @@ export class AppHeaderComponent {
     return colors[this.userName().length % colors.length];
   });
 
+  /** ✅ CORRIGIDO: só um toggle, sem update duplicado */
   toggleUserMenu(event: Event): void {
     event.stopPropagation();
-    this.showUserMenu.update((v) => !v);
+    this.showUserMenu.set(!this.showUserMenu());
   }
 
+  /** Fecha o menu quando clica FORA do header */
   onDocumentClick(event: Event): void {
-    if (this.showUserMenu() && !this.elementRef.nativeElement.contains(event.target as Node)) {
+    if (
+      this.showUserMenu() &&
+      !this.elementRef.nativeElement.contains(event.target as Node)
+    ) {
       this.showUserMenu.set(false);
     }
   }
 
+  /** ✅ CORRIGIDO: navega explicitamente para /login após limpar sessão */
   sair(): void {
     this.showUserMenu.set(false);
     this.authStore.sair();
+    this.router.navigate(['/login'], { replaceUrl: true });
   }
-
-    private readonly sistemaService = inject(SistemaService);
-  readonly baixandoBackup = signal(false);
 
   baixarBackup(): void {
     if (this.baixandoBackup()) return;
@@ -116,5 +127,19 @@ export class AppHeaderComponent {
         alert('Não foi possível gerar o backup agora.');
       },
     });
+  }
+
+  /** ✅ APENAS ESC — o click fora já é tratado no host */
+  @HostListener('document:keydown.escape')
+  fecharMenuEsc(): void {
+    if (this.showUserMenu()) this.showUserMenu.set(false);
+  }
+
+  podeVoltar(): boolean {
+    return window.history.length > 1;
+  }
+
+  voltar(): void {
+    window.history.back();
   }
 }

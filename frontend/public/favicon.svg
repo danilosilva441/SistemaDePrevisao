@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Fundo branco com borda sutil -->
+  <rect width="64" height="64" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- DS centralizado (grande) -->
+  <text x="32" y="38"
+        text-anchor="middle"
+        font-family="'Space Grotesk', system-ui, sans-serif"
+        font-weight="700"
+        font-size="26"
+        letter-spacing="-1"
+        fill="#0B5FFF">DS</text>
+
+  <!-- Barras verdes embaixo (tendência) -->
+  <g fill="#22C55E">
+    <rect x="16" y="48" width="6" height="6" rx="1" opacity="0.5"/>
+    <rect x="26" y="44" width="6" height="10" rx="1" opacity="0.75"/>
+    <rect x="36" y="40" width="6" height="14" rx="1"/>
+  </g>
+</svg>

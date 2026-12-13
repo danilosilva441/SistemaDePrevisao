@@ -1,160 +1,170 @@
-<header
-      class="bg-gradient-to-bl from-blue-400/30 via-blue-50/60 to-white border-b border-slate-200 sticky top-0 z-30 transition-colors duration-300"
-      role="banner"
-    >
-      <div class="px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
-          <!-- Lado Esquerdo: Botão Mobile, Logo e Título Dinâmico -->
-          <div class="flex items-center min-w-0">
-            <button
-              type="button"
-              (click)="layoutStore.toggleSidebarMobile()"
-              class="lg:hidden p-2 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors cursor-pointer"
-              aria-label="Abrir menu"
-              [attr.aria-expanded]="layoutStore.isSidebarOpen()"
-              aria-controls="sidebar-menu"
-            >
-              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
+<!-- ============================================================
+     HEADER — barra superior fixa (h-16)
+     Em .exe: shrink-0 garante que não encolhe no flex do shell
+     ============================================================ -->
+<header class="bg-linear-to-bl from-blue-400/30 via-blue-50/60 to-white
+         border-b border-slate-200 h-16 shrink-0" role="banner">
+  <div class="px-4 sm:px-6 lg:px-8 h-full">
+    <div class="flex justify-between items-center h-full gap-3">
 
-            <div class="flex items-center ml-2 sm:ml-4 lg:ml-0 min-w-0">
-              <a
-                routerLink="/dashboard"
-                class="shrink-0 flex items-center"
-                aria-label="Página inicial"
-              >
-                <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shadow-sm">
-                  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                  </svg>
-                </div>
-              </a>
+      <!-- ============================================================
+           ESQUERDA: menu mobile + logo + título da página
+           ============================================================ -->
+      <div class="flex items-center min-w-0 gap-2 sm:gap-3">
 
-              <div class="hidden sm:block h-8 w-px bg-slate-300 mx-3" aria-hidden="true"></div>
+        <!-- Botão do menu mobile (só aparece < lg) -->
+        <button type="button" (click)="layoutStore.toggleSidebarMobile()" class="lg:hidden p-2 -ml-2 rounded-md text-slate-600
+                 hover:text-slate-900 hover:bg-slate-100
+                 focus:outline-none focus:ring-2 focus:ring-blue-500
+                 transition-colors cursor-pointer touch-manipulation" aria-label="Abrir menu de navegação"
+          [attr.aria-expanded]="layoutStore.isSidebarOpen()" aria-controls="sidebar-menu">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
 
-              <div class="hidden sm:block min-w-0">
-                <h1 class="text-base font-semibold text-slate-900 leading-tight truncate">
-                  {{ pageInfo().title }}
-                </h1>
-                <p class="text-xs text-slate-500 mt-0.5 truncate">
-                  {{ pageInfo().description }}
-                </p>
-              </div>
-            </div>
+        <!-- Logo -->
+        <a routerLink="/dashboard" class="shrink-0 flex items-center" aria-label="Página inicial">
+          <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+              <!-- Fundo branco com borda sutil -->
+              <rect width="64" height="64" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+
+              <!-- DS centralizado (grande) -->
+              <text x="32" y="38" text-anchor="middle" font-family="'Space Grotesk', system-ui, sans-serif"
+                font-weight="700" font-size="26" letter-spacing="-1" fill="#0B5FFF">DS</text>
+
+              <!-- Barras verdes embaixo (tendência) -->
+              <g fill="#22C55E">
+                <rect x="16" y="48" width="6" height="6" rx="1" opacity="0.5" />
+                <rect x="26" y="44" width="6" height="10" rx="1" opacity="0.75" />
+                <rect x="36" y="40" width="6" height="14" rx="1" />
+              </g>
+            </svg>
+
           </div>
+        </a>
 
-          <!-- Lado Direito: Dropdown do Usuário -->
-          <div class="flex items-center gap-3 shrink-0">
-            <div class="relative">
-              <button
-                type="button"
-                (click)="toggleUserMenu($event)"
-                class="flex items-center gap-2 sm:gap-3 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-full transition-all duration-200 hover:bg-white/70 p-1 pr-2 cursor-pointer"
-                aria-label="Menu do usuário"
-                [attr.aria-expanded]="showUserMenu()"
-                aria-haspopup="true"
-              >
-                <div
-                  class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white font-semibold shadow-sm text-xs sm:text-sm"
-                  [class]="avatarBgColor()"
-                >
-                  {{ userInitials() }}
-                </div>
-
-                <div class="hidden lg:block text-left leading-tight">
-                  <p class="text-sm font-medium text-slate-900">{{ userName() }}</p>
-                  <p class="text-xs text-slate-500">Gestor</p>
-                </div>
-
-                <svg
-                  class="hidden sm:block h-4 w-4 text-slate-500 transition-transform duration-200"
-                  [class.rotate-180]="showUserMenu()"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-
-              @if (showUserMenu()) {
-                <div
-                  class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg py-1 ring-1 ring-slate-200 z-50 divide-y divide-slate-100"
-                  role="menu"
-                  aria-label="Menu do usuário"
-                >
-                  <div class="px-4 py-3">
-                    <p class="text-sm font-semibold text-slate-900 truncate">{{ userName() }}</p>
-                    <p class="text-xs text-slate-500 truncate">Gestor Operacional</p>
-                  </div>
-
-                  <div class="py-1" role="none">
-                    <a
-                      routerLink="/dashboard"
-                      (click)="showUserMenu.set(false)"
-                      class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
-                      role="menuitem"
-                    >
-                      <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                      </svg>
-                      Minhas Operações
-                    </a>
-
-                                        <button
-                      type="button"
-                      (click)="baixarBackup()"
-                      [disabled]="baixandoBackup()"
-                      class="flex items-center w-full px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
-                      role="menuitem"
-                    >
-                      <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                      </svg>
-                      {{ baixandoBackup() ? 'Gerando backup...' : 'Baixar Backup' }}
-                    </button>
-
-
-                    <a
-                      href="https://www.dssystech.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      (click)="showUserMenu.set(false)"
-                      class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
-                      role="menuitem"
-                    >
-                      <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      Sobre a DS SysTech
-                    </a>
-                  </div>
-
-                  <div class="py-1" role="none">
-                    <button
-                      type="button"
-                      (click)="sair()"
-                      class="flex items-center w-full px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                      role="menuitem"
-                    >
-                      <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                      </svg>
-                      Sair
-                    </button>
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
+        <!-- Separador vertical + título dinâmico (só sm+) -->
+        <div class="hidden sm:block h-8 w-px bg-slate-300" aria-hidden="true"></div>
+        <div class="hidden sm:block min-w-0">
+          <h1 class="text-base font-semibold text-slate-900 leading-tight truncate">
+            {{ pageInfo().title }}
+          </h1>
+          <p class="text-xs text-slate-500 mt-0.5 truncate">
+            {{ pageInfo().description }}
+          </p>
         </div>
       </div>
-    </header>
+
+      <!-- ============================================================
+           DIREITA: voltar + dropdown do usuário
+           ============================================================ -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+
+        <!-- Botão voltar (útil em .exe, onde não há barra do navegador) -->
+        @if (podeVoltar()) {
+        <button type="button" (click)="voltar()" class="hidden sm:flex p-2 rounded-md text-slate-500
+                   hover:bg-slate-100 hover:text-slate-900
+                   focus:outline-none focus:ring-2 focus:ring-blue-500
+                   transition-colors cursor-pointer" aria-label="Voltar" title="Voltar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        }
+
+        <!-- Dropdown do usuário -->
+        <div class="relative">
+          <button type="button" (click)="toggleUserMenu($event)" class="flex items-center gap-2 sm:gap-3 rounded-full
+                   hover:bg-white/70 p-1 pr-2
+                   focus:outline-none focus:ring-2 focus:ring-blue-500
+                   transition-all duration-200 cursor-pointer touch-manipulation" aria-label="Menu do usuário"
+            [attr.aria-expanded]="showUserMenu()" aria-haspopup="true">
+            <!-- Avatar -->
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center
+                     text-white font-semibold shadow-sm text-xs sm:text-sm" [class]="avatarBgColor()"
+              aria-hidden="true">
+              {{ userInitials() }}
+            </div>
+
+            <!-- Nome (só lg+) -->
+            <div class="hidden lg:block text-left leading-tight">
+              <p class="text-sm font-medium text-slate-900">{{ userName() }}</p>
+              <p class="text-xs text-slate-500">Gestor</p>
+            </div>
+
+            <!-- Chevron -->
+            <svg class="hidden sm:block h-4 w-4 text-slate-500 transition-transform duration-200"
+              [class.rotate-180]="showUserMenu()" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Menu dropdown -->
+          @if (showUserMenu()) {
+          <div class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg py-1
+                     ring-1 ring-slate-200 z-50 divide-y divide-slate-100" role="menu" aria-label="Menu do usuário"
+            (click)="$event.stopPropagation()">
+            <!-- Cabeçalho do menu -->
+            <div class="px-4 py-3">
+              <p class="text-sm font-semibold text-slate-900 truncate">{{ userName() }}</p>
+              <p class="text-xs text-slate-500 truncate">Gestor Operacional</p>
+            </div>
+
+            <!-- Ações -->
+            <div class="py-1" role="none">
+              <a routerLink="/dashboard" (click)="showUserMenu.set(false)"
+                class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                role="menuitem">
+                <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                  aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                Minhas Operações
+              </a>
+
+              <button type="button" (click)="baixarBackup()" [disabled]="baixandoBackup()" class="flex items-center w-full px-4 py-2 text-sm text-slate-700
+                         hover:bg-slate-50 transition-colors
+                         disabled:opacity-50 cursor-pointer" role="menuitem">
+                <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                  aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                {{ baixandoBackup() ? 'Gerando backup...' : 'Baixar Backup' }}
+              </button>
+
+              <a href="https://www.dssystech.com" target="_blank" rel="noopener noreferrer"
+                (click)="showUserMenu.set(false)"
+                class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                role="menuitem">
+                <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                  aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Sobre a DS SysTech
+              </a>
+            </div>
+
+            <!-- Sair -->
+            <div class="py-1" role="none">
+              <button type="button" (click)="sair()" class="flex items-center w-full px-4 py-2 text-sm text-rose-600
+                         hover:bg-rose-50 transition-colors cursor-pointer" role="menuitem">
+                <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Sair
+              </button>
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

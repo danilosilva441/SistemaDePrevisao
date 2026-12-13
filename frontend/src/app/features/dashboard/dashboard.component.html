@@ -1,624 +1,669 @@
 <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-  <!-- Cabeçalho Executivo -->
+
+  <!-- ============================================================
+       CABEÇALHO EXECUTIVO
+       ============================================================ -->
   <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 gap-4">
-    <div>
+    <div class="min-w-0">
       <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Minhas Operações</h1>
       <p class="text-slate-500 text-sm sm:text-base mt-1">
         {{ totalAtivas() }}
         {{ totalAtivas() === 1 ? 'operação ativa' : 'operações ativas' }}
         @if (totalInativas() > 0) {
-          <span class="text-slate-400">
-            • {{ totalInativas() }} {{ totalInativas() === 1 ? 'inativa' : 'inativas' }}
-          </span>
+        <span class="text-slate-400">
+          • {{ totalInativas() }} {{ totalInativas() === 1 ? 'inativa' : 'inativas' }}
+        </span>
         }
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <input
-        type="month"
-        [value]="mesSelecionado()"
-        (change)="mudarMes($event)"
-        aria-label="Selecionar mês de competência"
-        class="px-3 py-2.5 border border-slate-300 rounded-lg bg-white text-sm font-medium text-slate-700 shadow-xs"
-      />
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <input type="month" [value]="mesSelecionado()" (change)="mudarMes($event)"
+        aria-label="Selecionar mês de competência" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm font-medium text-slate-700
+               focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-10" />
 
-      <button
-        type="button"
-        (click)="abrirModalLancamentoRapido()"
-        [disabled]="totalAtivas() === 0"
-        class="flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors duration-200 shadow-sm disabled:opacity-50 cursor-pointer"
-      >
-        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" (click)="abrirModalLancamentoRapido()" [disabled]="totalAtivas() === 0" class="flex items-center justify-center gap-1.5
+               bg-emerald-600 hover:bg-emerald-700 text-white font-medium
+               py-2 px-3 sm:px-4 rounded-lg transition-colors
+               disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer
+               min-h-10 text-sm
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        Lançar Faturamento
+        <span class="hidden sm:inline">Lançar Faturamento</span>
+        <span class="sm:hidden">Lançar</span>
       </button>
 
-      <button
-        type="button"
-        (click)="modalAberto.set(true)"
-        class="flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors duration-200 shadow-sm cursor-pointer"
-      >
-        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" (click)="modalAberto.set(true)" class="flex items-center justify-center gap-1.5
+               bg-blue-600 hover:bg-blue-700 text-white font-medium
+               py-2 px-3 sm:px-4 rounded-lg transition-colors cursor-pointer
+               min-h-10 text-sm
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
-        Nova Operação
+        <span class="hidden sm:inline">Nova Operação</span>
+        <span class="sm:hidden">Nova</span>
       </button>
     </div>
   </div>
 
-  <!-- 4 Cards de KPI Consolidados -->
+  <!-- ============================================================
+       4 CARDS DE KPI CONSOLIDADOS
+       ============================================================ -->
   @if (unidadeStore.resumoGeral(); as resumo) {
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs border-l-4 border-l-emerald-500">
-        <p class="text-xs font-medium text-slate-500">Meta Geral do Mês</p>
-        <p class="text-xl font-bold text-slate-900 mt-1">
-          {{ resumo.metaTotalMes | currency:'BRL':'symbol' }}
-        </p>
-        <div class="w-full bg-slate-200 rounded-full h-1.5 mt-2">
-          <div
-            [class]="getCorProgresso(resumo.percentualMetaGeral)"
-            class="h-1.5 rounded-full transition-all duration-300"
-            [style.width.%]="Math.min(resumo.percentualMetaGeral, 100)"
-          ></div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+    <!-- Meta Geral -->
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm border-l-4 border-l-emerald-500">
+      <p class="text-xs font-medium text-slate-500">Meta Geral do Mês</p>
+      <p class="text-xl font-bold text-slate-900 mt-1 tabular-nums">
+        {{ resumo.metaTotalMes | currency:'BRL':'symbol' }}
+      </p>
+      <div class="w-full bg-slate-200 rounded-full h-1.5 mt-2 overflow-hidden" role="progressbar"
+        [attr.aria-valuenow]="larguraBarra(resumo.percentualMetaGeral)" aria-valuemin="0" aria-valuemax="100">
+        <div [class]="getCorProgresso(resumo.percentualMetaGeral)"
+          class="h-1.5 rounded-full transition-all duration-300"
+          [style.width.%]="larguraBarra(resumo.percentualMetaGeral)"></div>
+      </div>
+      <p class="text-xs text-slate-500 mt-1.5">
+        {{ resumo.percentualMetaGeral | number:'1.1-1' }}% atingido
+        ({{ resumo.totalOperacoesAtivas }} ativas)
+      </p>
+    </div>
+
+    <!-- Acumulado Geral -->
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm border-l-4 border-l-blue-500">
+      <p class="text-xs font-medium text-slate-500">Acumulado Geral</p>
+      <p class="text-xl font-bold text-blue-600 mt-1 tabular-nums">
+        {{ resumo.acumuladoTotalMes | currency:'BRL':'symbol' }}
+      </p>
+      <p class="text-xs text-slate-500 mt-1">
+        Média atual:
+        <strong class="text-slate-700">{{ resumo.mediaDiariaAtual | currency:'BRL':'symbol' }}/dia</strong>
+      </p>
+      <p class="text-[11px] text-slate-400 mt-0.5">
+        Dia {{ resumo.diaReferencia }} de {{ resumo.totalDiasMes }}
+      </p>
+    </div>
+
+    <!-- Saldo Restante -->
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm border-l-4 border-l-amber-500">
+      <p class="text-xs font-medium text-slate-500">Saldo Restante Geral</p>
+      <p class="text-xl font-bold text-amber-600 mt-1 tabular-nums">
+        {{ resumo.saldoRestanteTotal | currency:'BRL':'symbol' }}
+      </p>
+      <p class="text-xs text-slate-500 mt-1">
+        {{ resumo.diasRestantesMes }}
+        {{ resumo.diasRestantesMes === 1 ? 'dia restante' : 'dias restantes' }} no mês
+      </p>
+    </div>
+
+    <!-- Projeção Geral -->
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm border-l-4 border-l-indigo-500">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs font-medium text-slate-500">Projeção Geral</p>
+        <span [class]="getCorClassificacao(resumo.classificacaoPrevisao)"
+          class="px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap">
+          {{ getTextoClassificacao(resumo.classificacaoPrevisao) }}
+        </span>
+      </div>
+      <p class="text-xl font-bold text-indigo-600 mt-1 tabular-nums">
+        {{ resumo.projecaoTotalMes | currency:'BRL':'symbol' }}
+      </p>
+      <p class="text-xs text-slate-500 mt-1">
+        {{ resumo.percentualProjetadoGeral | number:'1.1-1' }}% da meta projetada
+      </p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+         GRÁFICO + RANKINGS
+         ============================================================ -->
+  @if (unidadesAtivas().length > 0) {
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
+
+    <!-- Gráfico Comparativo -->
+    <div class="xl:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Comparativo por Operação</h2>
+          <p class="text-xs text-slate-500">
+            Meta mensal, acumulado atual e projeção ({{ mesSelecionado() }})
+          </p>
         </div>
-        <p class="text-xs text-slate-500 mt-1.5">
-          {{ resumo.percentualMetaGeral | number:'1.1-1' }}% atingido ({{ resumo.totalOperacoesAtivas }} ativas)
-        </p>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs border-l-4 border-l-blue-500">
-        <p class="text-xs font-medium text-slate-500">Acumulado Geral</p>
-        <p class="text-xl font-bold text-blue-600 mt-1">
-          {{ resumo.acumuladoTotalMes | currency:'BRL':'symbol' }}
-        </p>
-        <p class="text-xs text-slate-500 mt-1">
-          Média atual: <strong class="text-slate-700">{{ resumo.mediaDiariaAtual | currency:'BRL':'symbol' }}/dia</strong>
-        </p>
-        <p class="text-[11px] text-slate-400 mt-0.5">
-          Dia {{ resumo.diaReferencia }} de {{ resumo.totalDiasMes }}
-        </p>
-      </div>
-
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs border-l-4 border-l-amber-500">
-        <p class="text-xs font-medium text-slate-500">Saldo Restante Geral</p>
-        <p class="text-xl font-bold text-amber-600 mt-1">
-          {{ resumo.saldoRestanteTotal | currency:'BRL':'symbol' }}
-        </p>
-        <p class="text-xs text-slate-500 mt-1">
-          {{ resumo.diasRestantesMes }} {{ resumo.diasRestantesMes === 1 ? 'dia restante' : 'dias restantes' }} no mês
-        </p>
-      </div>
-
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs border-l-4 border-l-indigo-500">
-        <div class="flex items-center justify-between gap-2">
-          <p class="text-xs font-medium text-slate-500">Projeção Geral</p>
-          <span
-            [class]="getCorClassificacao(resumo.classificacaoPrevisao)"
-            class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
-          >
-            {{ getTextoClassificacao(resumo.classificacaoPrevisao) }}
-          </span>
-        </div>
-        <p class="text-xl font-bold text-indigo-600 mt-1">
-          {{ resumo.projecaoTotalMes | currency:'BRL':'symbol' }}
-        </p>
-        <p class="text-xs text-slate-500 mt-1">
-          {{ resumo.percentualProjetadoGeral | number:'1.1-1' }}% da meta projetada
-        </p>
+      <div class="relative h-56 sm:h-64 w-full">
+        <canvas #comparativoCanvas></canvas>
       </div>
     </div>
 
-    <!-- Gráfico Comparativo + Rankings -->
-    @if (unidadesAtivas().length > 0) {
-      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
-        <!-- Gráfico Comparativo (Meta x Acumulado x Projeção) -->
-        <div class="xl:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">Comparativo por Operação</h2>
-              <p class="text-xs text-slate-500">Meta mensal, acumulado atual e projeção ({{ mesSelecionado() }})</p>
-            </div>
-          </div>
+    <!-- Rankings Clicáveis -->
+    <div class="space-y-4">
 
-          <div class="relative h-64 w-full">
-            <canvas #comparativoCanvas></canvas>
-          </div>
+      <!-- Destaques -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-900">Destaques do Mês</h2>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+            Projeção &ge; 80%
+          </span>
         </div>
 
-        <!-- Rankings Clicáveis -->
-        <div class="space-y-4">
-          <!-- Destaques -->
-          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm font-bold text-slate-900">Destaques do Mês</h2>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                Projeção &ge; 80%
+        @if (resumo.topOperacoes.length > 0) {
+        <div class="space-y-2">
+          @for (item of resumo.topOperacoes; track item.id) {
+          <button type="button" (click)="abrirOperacaoPorId(item.id)" class="w-full text-left p-2.5 rounded-lg border border-slate-100
+                           hover:border-emerald-200 hover:bg-emerald-50/40 transition-colors cursor-pointer
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-slate-900 truncate">{{ item.nome }}</span>
+              <span class="text-xs font-bold text-emerald-700 shrink-0 tabular-nums">
+                {{ item.percentualProjetado | number:'1.1-1' }}% proj.
               </span>
             </div>
-
-            @if (resumo.topOperacoes.length > 0) {
-              <div class="space-y-2">
-                @for (item of resumo.topOperacoes; track item.id) {
-                  <button
-                    type="button"
-                    (click)="abrirOperacaoPorId(item.id)"
-                    class="w-full text-left p-2.5 rounded-lg border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/40 transition-colors cursor-pointer"
-                  >
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-sm font-semibold text-slate-900 truncate">{{ item.nome }}</span>
-                      <span class="text-xs font-bold text-emerald-700 shrink-0">
-                        {{ item.percentualProjetado | number:'1.1-1' }}% proj.
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between mt-1 text-xs text-slate-500">
-                      <span>{{ item.faturamentoAcumuladoMes | currency:'BRL':'symbol' }} / {{ item.metaMensal | currency:'BRL':'symbol' }}</span>
-                      <span [class]="getCorTendencia(item.tendencia)" class="px-1.5 py-0.5 rounded text-[10px] font-semibold">
-                        {{ item.tendencia }}
-                      </span>
-                    </div>
-                  </button>
-                }
-              </div>
-            } @else {
-              <p class="text-xs text-slate-400 py-3 text-center">
-                Nenhuma operação com projeção acima de 80% neste mês.
-              </p>
-            }
-          </div>
-
-          <!-- Precisam de Atenção -->
-          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm font-bold text-slate-900">Precisam de Atenção</h2>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">
-                Projeção &lt; 80%
+            <div class="flex items-center justify-between mt-1 text-xs text-slate-500">
+              <span class="tabular-nums truncate">
+                {{ item.faturamentoAcumuladoMes | currency:'BRL':'symbol' }}
+                /
+                {{ item.metaMensal | currency:'BRL':'symbol' }}
+              </span>
+              <span [class]="getCorTendencia(item.tendencia)"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ml-2">
+                {{ item.tendencia }}
               </span>
             </div>
-
-            @if (resumo.operacoesAtencao.length > 0) {
-              <div class="space-y-2">
-                @for (item of resumo.operacoesAtencao; track item.id) {
-                  <button
-                    type="button"
-                    (click)="abrirOperacaoPorId(item.id)"
-                    class="w-full text-left p-2.5 rounded-lg border border-slate-100 hover:border-rose-200 hover:bg-rose-50/40 transition-colors cursor-pointer"
-                  >
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-sm font-semibold text-slate-900 truncate">{{ item.nome }}</span>
-                      <span class="text-xs font-bold text-rose-700 shrink-0">
-                        {{ item.percentualProjetado | number:'1.1-1' }}% proj.
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between mt-1 text-xs text-slate-500">
-                      <span>{{ item.faturamentoAcumuladoMes | currency:'BRL':'symbol' }} / {{ item.metaMensal | currency:'BRL':'symbol' }}</span>
-                      <span [class]="getCorTendencia(item.tendencia)" class="px-1.5 py-0.5 rounded text-[10px] font-semibold">
-                        {{ item.tendencia }}
-                      </span>
-                    </div>
-                  </button>
-                }
-              </div>
-            } @else {
-              <p class="text-xs text-emerald-600 py-3 text-center font-medium">
-                Todas as operações estão dentro da meta projetada.
-              </p>
-            }
-          </div>
+          </button>
+          }
         </div>
+        } @else {
+        <p class="text-xs text-slate-400 py-3 text-center">
+          Nenhuma operação com projeção acima de 80% neste mês.
+        </p>
+        }
       </div>
-    }
+
+      <!-- Precisam de Atenção -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-900">Precisam de Atenção</h2>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">
+            Projeção &lt; 80%
+          </span>
+        </div>
+
+        @if (resumo.operacoesAtencao.length > 0) {
+        <div class="space-y-2">
+          @for (item of resumo.operacoesAtencao; track item.id) {
+          <button type="button" (click)="abrirOperacaoPorId(item.id)" class="w-full text-left p-2.5 rounded-lg border border-slate-100
+                           hover:border-rose-200 hover:bg-rose-50/40 transition-colors cursor-pointer
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-slate-900 truncate">{{ item.nome }}</span>
+              <span class="text-xs font-bold text-rose-700 shrink-0 tabular-nums">
+                {{ item.percentualProjetado | number:'1.1-1' }}% proj.
+              </span>
+            </div>
+            <div class="flex items-center justify-between mt-1 text-xs text-slate-500">
+              <span class="tabular-nums truncate">
+                {{ item.faturamentoAcumuladoMes | currency:'BRL':'symbol' }}
+                /
+                {{ item.metaMensal | currency:'BRL':'symbol' }}
+              </span>
+              <span [class]="getCorTendencia(item.tendencia)"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ml-2">
+                {{ item.tendencia }}
+              </span>
+            </div>
+          </button>
+          }
+        </div>
+        } @else {
+        <p class="text-xs text-emerald-600 py-3 text-center font-medium">
+          Todas as operações estão dentro da meta projetada.
+        </p>
+        }
+      </div>
+    </div>
+  </div>
+  }
   }
 
-  <!-- Abas Ativas / Inativas + Busca -->
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 border-b border-slate-200 pb-2">
+  <!-- ============================================================
+       ABAS + BUSCA
+       ============================================================ -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4
+              border-b border-slate-200 pb-2">
     <div class="flex items-center gap-2">
-      <button
-        type="button"
-        (click)="filtroStatus.set('ATIVAS')"
-        class="px-4 py-2 text-sm font-medium border-b-2 transition-colors cursor-pointer"
-        [class]="filtroStatus() === 'ATIVAS'
+      <button type="button" (click)="filtroStatus.set('ATIVAS')" class="px-4 py-2 text-sm font-medium border-b-2 transition-colors cursor-pointer
+               min-h-10" [class]="filtroStatus() === 'ATIVAS'
           ? 'border-blue-600 text-blue-600'
-          : 'border-transparent text-slate-500 hover:text-slate-700'"
-      >
+          : 'border-transparent text-slate-500 hover:text-slate-700'">
         Ativas ({{ totalAtivas() }})
       </button>
 
-      <button
-        type="button"
-        (click)="filtroStatus.set('INATIVAS')"
-        class="px-4 py-2 text-sm font-medium border-b-2 transition-colors cursor-pointer"
-        [class]="filtroStatus() === 'INATIVAS'
+      <button type="button" (click)="filtroStatus.set('INATIVAS')" class="px-4 py-2 text-sm font-medium border-b-2 transition-colors cursor-pointer
+               min-h-10" [class]="filtroStatus() === 'INATIVAS'
           ? 'border-rose-600 text-rose-600'
-          : 'border-transparent text-slate-500 hover:text-slate-700'"
-      >
+          : 'border-transparent text-slate-500 hover:text-slate-700'">
         Inativas ({{ totalInativas() }})
       </button>
     </div>
 
     <div class="relative w-full sm:w-72">
-      <svg
-        class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
+      <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none"
+        stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
           d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
       </svg>
-      <input
-        type="search"
-        [value]="termoBusca()"
-        (input)="atualizarBusca($event)"
-        placeholder="Buscar operação..."
-        class="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:outline-none"
-      />
+      <input type="search" [value]="termoBusca()" (input)="atualizarBusca($event)" placeholder="Buscar operação..."
+        aria-label="Buscar operação" class="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg
+               focus:outline-none focus:ring-2 focus:ring-blue-500" />
     </div>
   </div>
 
-  <!-- Loading -->
+  <!-- ============================================================
+       LISTA
+       ============================================================ -->
   @if (unidadeStore.carregando() && unidadeStore.unidades().length === 0) {
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8 text-center">
-      <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4"></div>
-      <p class="text-slate-600">Carregando operações...</p>
-    </div>
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8 text-center">
+    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4" role="status"
+      aria-label="Carregando"></div>
+    <p class="text-slate-600">Carregando operações...</p>
+  </div>
   } @else {
-    <!-- Container da Lista -->
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-      @if (unidadesFiltradas().length > 0) {
-        <!-- Tabela Desktop -->
-        <div class="hidden lg:block overflow-x-auto">
-          <table class="w-full">
-            <thead class="bg-slate-50 border-b border-slate-200">
-              <tr>
-                <th class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Operação</th>
-                <th class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Meta Mensal</th>
-                <th class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Acumulado</th>
-                <th class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Projeção</th>
-                <th class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
-                <th class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Progresso</th>
-                @if (filtroStatus() === 'INATIVAS') {
-                  <th class="py-4 px-6 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Ação</th>
-                }
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              @for (op of unidadesFiltradas(); track op.id) {
-                @let progresso = op.percentualAtingido;
-                <tr
-                  (click)="selecionar(op)"
-                  [class.bg-blue-50/60]="unidadeStore.unidadeAtiva()?.id === op.id"
-                  class="hover:bg-slate-50 cursor-pointer transition-colors duration-150"
-                >
-                  <td class="py-4 px-6">
-                    <div class="flex items-center">
-                      <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-4 shrink-0">
-                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                      </div>
-                      <div>
-                        <div class="font-semibold text-slate-900">{{ op.nome }}</div>
-                        <div class="text-slate-500 text-xs truncate max-w-xs">
-                          {{ op.descricao || op.endereco || 'Sem descrição' }}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="py-4 px-6 text-sm font-medium text-slate-900">
-                    {{ op.metaMensal | currency:'BRL':'symbol' }}
-                  </td>
-                  <td class="py-4 px-6 text-sm font-medium text-slate-700">
-                    {{ op.faturamentoAcumuladoMes | currency:'BRL':'symbol' }}
-                  </td>
-                  <td class="py-4 px-6">
-                    <div class="text-sm font-semibold text-blue-600">
-                      {{ op.projecaoFaturamento | currency:'BRL':'symbol' }}
-                    </div>
-                    <div class="flex items-center gap-1.5 mt-0.5">
-                      <span class="text-[11px] text-slate-500">
-                        {{ op.percentualProjetado | number:'1.1-1' }}% da meta
-                      </span>
-                      <span [class]="getCorTendencia(op.tendencia)" class="px-1.5 py-0.5 rounded text-[10px] font-semibold">
-                        {{ op.tendencia }}
-                      </span>
-                    </div>
-                  </td>
-                  <td class="py-4 px-6">
-                    <span
-                      [class]="getCorStatus(op)"
-                      class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
-                    >
-                      <span [class]="getCorPontoStatus(op)" class="w-2 h-2 rounded-full mr-2"></span>
-                      {{ getTextoStatus(op) }}
-                    </span>
-                  </td>
-                  <td class="py-4 px-6">
-                    <div class="flex items-center">
-                      <div class="w-24 bg-slate-200 rounded-full h-2 mr-3">
-                        <div
-                          [class]="getCorProgresso(progresso)"
-                          class="h-2 rounded-full transition-all duration-300"
-                          [style.width.%]="Math.min(progresso, 100)"
-                        ></div>
-                      </div>
-                      <span [class]="getCorTextoPercentual(progresso)" class="text-xs font-semibold whitespace-nowrap">
-                        {{ getTextoPercentual(progresso) }}
-                      </span>
-                    </div>
-                  </td>
-                  @if (filtroStatus() === 'INATIVAS') {
-                    <td class="py-4 px-6 text-right">
-                      <button
-                        type="button"
-                        (click)="reativarUnidade(op, $event)"
-                        class="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer"
-                      >
-                        Reativar
-                      </button>
-                    </td>
-                  }
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+    @if (unidadesFiltradas().length > 0) {
 
-        <!-- Cards Mobile -->
-        <div class="lg:hidden divide-y divide-slate-200">
+    <!-- ---------- Tabela Desktop ---------- -->
+    <div class="hidden lg:block overflow-x-auto">
+      <table class="w-full">
+        <caption class="sr-only">Lista de operações</caption>
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th scope="col" class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Operação</th>
+            <th scope="col" class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Meta Mensal</th>
+            <th scope="col" class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Acumulado</th>
+            <th scope="col" class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Projeção</th>
+            <th scope="col" class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Status</th>
+            <th scope="col" class="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Progresso</th>
+            @if (filtroStatus() === 'INATIVAS') {
+            <th scope="col" class="py-4 px-6 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Ação</th>
+            }
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
           @for (op of unidadesFiltradas(); track op.id) {
-            @let progresso = op.percentualAtingido;
-            <div
-              (click)="selecionar(op)"
-              [class.bg-blue-50/60]="unidadeStore.unidadeAtiva()?.id === op.id"
-              class="p-4 hover:bg-slate-50 cursor-pointer transition-colors"
-            >
-              <div class="flex items-start justify-between mb-3">
-                <div class="flex items-center">
-                  <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3 shrink-0">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 class="font-semibold text-slate-900 text-base">{{ op.nome }}</h3>
-                    <p class="text-slate-500 text-xs">{{ op.descricao || op.endereco || 'Sem descrição' }}</p>
+          @let progresso = op.percentualAtingido;
+          <tr (click)="selecionar(op)" [class.bg-blue-50/60]="unidadeStore.unidadeAtiva()?.id === op.id"
+            class="hover:bg-slate-50 cursor-pointer transition-colors duration-150">
+            <td class="py-4 px-6">
+              <div class="flex items-center">
+                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-4 shrink-0">
+                  <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-semibold text-slate-900 truncate">{{ op.nome }}</div>
+                  <div class="text-slate-500 text-xs truncate max-w-xs">
+                    {{ op.descricao || op.endereco || 'Sem descrição' }}
                   </div>
                 </div>
-                <span
-                  [class]="getCorStatus(op)"
-                  class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium shrink-0 ml-2"
-                >
-                  <span [class]="getCorPontoStatus(op)" class="w-1.5 h-1.5 rounded-full mr-1.5"></span>
-                  {{ getTextoStatus(op) }}
+              </div>
+            </td>
+            <td class="py-4 px-6 text-sm font-medium text-slate-900 tabular-nums">
+              {{ op.metaMensal | currency:'BRL':'symbol' }}
+            </td>
+            <td class="py-4 px-6 text-sm font-medium text-slate-700 tabular-nums">
+              {{ op.faturamentoAcumuladoMes | currency:'BRL':'symbol' }}
+            </td>
+            <td class="py-4 px-6">
+              <div class="text-sm font-semibold text-blue-600 tabular-nums">
+                {{ op.projecaoFaturamento | currency:'BRL':'symbol' }}
+              </div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[11px] text-slate-500">
+                  {{ op.percentualProjetado | number:'1.1-1' }}% da meta
+                </span>
+                <span [class]="getCorTendencia(op.tendencia)" class="px-1.5 py-0.5 rounded text-[10px] font-semibold">
+                  {{ op.tendencia }}
                 </span>
               </div>
-
-              <div class="grid grid-cols-3 gap-2 mb-3">
-                <div>
-                  <p class="text-xs text-slate-500">Meta</p>
-                  <p class="text-sm font-medium text-slate-900">{{ op.metaMensal | currency:'BRL':'symbol' }}</p>
+            </td>
+            <td class="py-4 px-6">
+              <span [class]="getCorStatus(op)"
+                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium">
+                <span [class]="getCorPontoStatus(op)" class="w-2 h-2 rounded-full mr-2"></span>
+                {{ getTextoStatus(op) }}
+              </span>
+            </td>
+            <td class="py-4 px-6">
+              <div class="flex items-center">
+                <div class="w-24 bg-slate-200 rounded-full h-2 mr-3 overflow-hidden" role="progressbar"
+                  [attr.aria-valuenow]="larguraBarra(progresso)" aria-valuemin="0" aria-valuemax="100">
+                  <div [class]="getCorProgresso(progresso)" class="h-2 rounded-full transition-all duration-300"
+                    [style.width.%]="larguraBarra(progresso)"></div>
                 </div>
-                <div>
-                  <p class="text-xs text-slate-500">Acumulado</p>
-                  <p class="text-sm font-medium text-slate-700">{{ op.faturamentoAcumuladoMes | currency:'BRL':'symbol' }}</p>
-                </div>
-                <div>
-                  <p class="text-xs text-slate-500">Projeção</p>
-                  <p class="text-sm font-semibold text-blue-600">{{ op.projecaoFaturamento | currency:'BRL':'symbol' }}</p>
-                </div>
+                <span [class]="getCorTextoPercentual(progresso)"
+                  class="text-xs font-semibold whitespace-nowrap tabular-nums">
+                  {{ getTextoPercentual(progresso) }}
+                </span>
               </div>
+            </td>
+            @if (filtroStatus() === 'INATIVAS') {
+            <td class="py-4 px-6 text-right">
+              <button type="button" (click)="reativarUnidade(op, $event)" [disabled]="reativandoId() === op.id" class="px-3 py-1.5 text-xs font-semibold text-white
+                               bg-emerald-600 hover:bg-emerald-700 rounded-lg
+                               transition-colors cursor-pointer
+                               disabled:opacity-50 disabled:cursor-not-allowed">
+                {{ reativandoId() === op.id ? 'Reativando...' : 'Reativar' }}
+              </button>
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
 
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center flex-1">
-                  <div class="flex-1 bg-slate-200 rounded-full h-2 mr-3">
-                    <div
-                      [class]="getCorProgresso(progresso)"
-                      class="h-2 rounded-full transition-all duration-300"
-                      [style.width.%]="Math.min(progresso, 100)"
-                    ></div>
-                  </div>
-                  <span [class]="getCorTextoPercentual(progresso)" class="text-xs font-semibold whitespace-nowrap">
-                    {{ getTextoPercentual(progresso) }}
-                  </span>
-                </div>
-
-                @if (!op.isAtivo) {
-                  <button
-                    type="button"
-                    (click)="reativarUnidade(op, $event)"
-                    class="px-3 py-1 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg cursor-pointer shrink-0"
-                  >
-                    Reativar
-                  </button>
-                }
-              </div>
+    <!-- ---------- Cards Mobile ---------- -->
+    <div class="lg:hidden divide-y divide-slate-200">
+      @for (op of unidadesFiltradas(); track op.id) {
+      @let progresso = op.percentualAtingido;
+      <div (click)="selecionar(op)" [class.bg-blue-50/60]="unidadeStore.unidadeAtiva()?.id === op.id"
+        class="p-4 hover:bg-slate-50 cursor-pointer transition-colors">
+        <div class="flex items-start justify-between mb-3 gap-2">
+          <div class="flex items-center min-w-0">
+            <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3 shrink-0">
+              <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
             </div>
+            <div class="min-w-0">
+              <h3 class="font-semibold text-slate-900 text-base truncate">{{ op.nome }}</h3>
+              <p class="text-slate-500 text-xs truncate">{{ op.descricao || op.endereco || 'Sem descrição' }}</p>
+            </div>
+          </div>
+          <span [class]="getCorStatus(op)" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium
+                         shrink-0 ml-2">
+            <span [class]="getCorPontoStatus(op)" class="w-1.5 h-1.5 rounded-full mr-1.5"></span>
+            {{ getTextoStatus(op) }}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <div>
+            <p class="text-xs text-slate-500">Meta</p>
+            <p class="text-sm font-medium text-slate-900 tabular-nums">
+              {{ op.metaMensal | currency:'BRL':'symbol' }}
+            </p>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500">Acumulado</p>
+            <p class="text-sm font-medium text-slate-700 tabular-nums">
+              {{ op.faturamentoAcumuladoMes | currency:'BRL':'symbol' }}
+            </p>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500">Projeção</p>
+            <p class="text-sm font-semibold text-blue-600 tabular-nums">
+              {{ op.projecaoFaturamento | currency:'BRL':'symbol' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center flex-1 min-w-0">
+            <div class="flex-1 bg-slate-200 rounded-full h-2 mr-3 overflow-hidden" role="progressbar"
+              [attr.aria-valuenow]="larguraBarra(progresso)" aria-valuemin="0" aria-valuemax="100">
+              <div [class]="getCorProgresso(progresso)" class="h-2 rounded-full transition-all duration-300"
+                [style.width.%]="larguraBarra(progresso)"></div>
+            </div>
+            <span [class]="getCorTextoPercentual(progresso)"
+              class="text-xs font-semibold whitespace-nowrap tabular-nums">
+              {{ getTextoPercentual(progresso) }}
+            </span>
+          </div>
+
+          @if (!op.isAtivo) {
+          <button type="button" (click)="reativarUnidade(op, $event)" [disabled]="reativandoId() === op.id" class="px-3 py-1 text-xs font-semibold text-white
+                           bg-emerald-600 hover:bg-emerald-700 rounded-lg
+                           cursor-pointer shrink-0
+                           disabled:opacity-50 disabled:cursor-not-allowed">
+            {{ reativandoId() === op.id ? '...' : 'Reativar' }}
+          </button>
           }
         </div>
-      } @else {
-        <!-- Estado Vazio -->
-        <div class="text-center py-12 px-4">
-          <svg class="w-16 h-16 mx-auto text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-          </svg>
-          @if (termoBusca().trim()) {
-            <h3 class="text-lg font-medium text-slate-900 mb-2">Nenhuma operação encontrada</h3>
-            <p class="text-slate-500 max-w-sm mx-auto text-sm">
-              Nenhuma operação corresponde ao filtro "{{ termoBusca() }}".
-            </p>
-          } @else if (filtroStatus() === 'ATIVAS') {
-            <h3 class="text-lg font-medium text-slate-900 mb-2">Nenhuma operação ativa</h3>
-            <p class="text-slate-500 mb-6 max-w-sm mx-auto text-sm">
-              Comece criando sua primeira operação para acompanhar seus faturamentos e metas.
-            </p>
-            <button
-              type="button"
-              (click)="modalAberto.set(true)"
-              class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg transition-colors inline-flex items-center cursor-pointer"
-            >
-              Criar Primeira Operação
-            </button>
-          } @else {
-            <h3 class="text-lg font-medium text-slate-900 mb-2">Nenhuma operação inativa</h3>
-            <p class="text-slate-500 max-w-sm mx-auto text-sm">
-              Operações desativadas aparecerão aqui para consulta de histórico ou reativação.
-            </p>
-          }
-        </div>
+      </div>
       }
     </div>
+    } @else {
+
+    <!-- ---------- Estado Vazio ---------- -->
+    <div class="text-center py-12 px-4">
+      <svg class="w-16 h-16 mx-auto text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+        aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+      </svg>
+
+      @if (termoBusca().trim()) {
+      <h3 class="text-lg font-medium text-slate-900 mb-2">Nenhuma operação encontrada</h3>
+      <p class="text-slate-500 max-w-sm mx-auto text-sm">
+        Nenhuma operação corresponde ao filtro "{{ termoBusca() }}".
+      </p>
+      } @else if (filtroStatus() === 'ATIVAS') {
+      <h3 class="text-lg font-medium text-slate-900 mb-2">Nenhuma operação ativa</h3>
+      <p class="text-slate-500 mb-6 max-w-sm mx-auto text-sm">
+        Comece criando sua primeira operação para acompanhar seus faturamentos e metas.
+      </p>
+      <button type="button" (click)="modalAberto.set(true)" class="bg-blue-600 hover:bg-blue-700 text-white font-medium
+                     py-2 px-6 rounded-lg transition-colors
+                     inline-flex items-center cursor-pointer
+                     focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+        Criar Primeira Operação
+      </button>
+      } @else {
+      <h3 class="text-lg font-medium text-slate-900 mb-2">Nenhuma operação inativa</h3>
+      <p class="text-slate-500 max-w-sm mx-auto text-sm">
+        Operações desativadas aparecerão aqui para consulta de histórico ou reativação.
+      </p>
+      }
+    </div>
+    }
+  </div>
   }
 
-  <!-- Modal Nova Operação -->
+  <!-- ============================================================
+       MODAL: NOVA OPERAÇÃO
+       ============================================================ -->
   @if (modalAberto()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h2 class="text-lg font-bold text-slate-900">Nova Operação</h2>
-          <button
-            type="button"
-            (click)="modalAberto.set(false)"
-            class="text-slate-400 hover:text-slate-600 text-xl leading-none cursor-pointer"
-          >&times;</button>
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" (click)="modalAberto.set(false)"
+    role="presentation">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden max-h-[95vh] flex flex-col"
+      (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-unidade">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <h2 id="titulo-modal-unidade" class="text-lg font-bold text-slate-900">
+          Nova Operação
+        </h2>
+        <button type="button" (click)="modalAberto.set(false)" class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer
+                   focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+          aria-label="Fechar">&times;</button>
+      </div>
+
+      <form [formGroup]="formUnidade" (ngSubmit)="criarUnidade()" novalidate
+        class="p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
+
+        <!-- Nome -->
+        <div>
+          <label for="op-nome" class="block text-sm font-medium text-slate-700 mb-1">
+            Nome da Operação *
+          </label>
+          <input id="op-nome" type="text" formControlName="nome" placeholder="Ex: Torre Acscil"
+            [attr.aria-invalid]="campoUnidadeInvalido('nome')" class="w-full px-3 py-2 rounded-lg border
+                     focus:outline-none focus:ring-2 focus:ring-blue-600"
+            [class.border-slate-300]="!campoUnidadeInvalido('nome')"
+            [class.border-rose-400]="campoUnidadeInvalido('nome')" />
+          @if (campoUnidadeInvalido('nome')) {
+          <p class="text-xs text-rose-600 mt-1">Informe o nome.</p>
+          }
         </div>
 
-        <form [formGroup]="formUnidade" (ngSubmit)="criarUnidade()" class="p-6 space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Nome da Operação *</label>
-            <input
-              type="text"
-              formControlName="nome"
-              placeholder="Ex: Torre Acscil"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Descrição</label>
-            <input
-              type="text"
-              formControlName="descricao"
-              placeholder="Ex: Estacionamento principal"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Endereço</label>
-            <input
-              type="text"
-              formControlName="endereco"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Meta Mensal Inicial (R$) *</label>
-            <input
-              type="number"
-              step="0.01"
-              formControlName="metaMensal"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none"
-            />
-          </div>
+        <!-- Descrição -->
+        <div>
+          <label for="op-desc" class="block text-sm font-medium text-slate-700 mb-1">
+            Descrição
+          </label>
+          <input id="op-desc" type="text" formControlName="descricao" placeholder="Ex: Estacionamento principal" class="w-full px-3 py-2 rounded-lg border border-slate-300
+                     focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
 
-          <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
-            <button
-              type="button"
-              (click)="modalAberto.set(false)"
-              class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              [disabled]="formUnidade.invalid || unidadeStore.carregando()"
-              class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50 cursor-pointer"
-            >
-              Salvar Operação
-            </button>
-          </div>
-        </form>
-      </div>
+        <!-- Endereço -->
+        <div>
+          <label for="op-end" class="block text-sm font-medium text-slate-700 mb-1">
+            Endereço
+          </label>
+          <input id="op-end" type="text" formControlName="endereco" class="w-full px-3 py-2 rounded-lg border border-slate-300
+                     focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
+        <!-- Meta -->
+        <div>
+          <label for="op-meta" class="block text-sm font-medium text-slate-700 mb-1">
+            Meta Mensal Inicial (R$) *
+          </label>
+          <input id="op-meta" type="text" inputmode="decimal" formControlName="metaMensal" placeholder="0,00"
+            [attr.aria-invalid]="campoUnidadeInvalido('metaMensal')" class="w-full px-3 py-2 rounded-lg border
+                     focus:outline-none focus:ring-2 focus:ring-blue-600"
+            [class.border-slate-300]="!campoUnidadeInvalido('metaMensal')"
+            [class.border-rose-400]="campoUnidadeInvalido('metaMensal')" />
+          @if (campoUnidadeInvalido('metaMensal')) {
+          <p class="text-xs text-rose-600 mt-1">Informe um valor maior que zero.</p>
+          }
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+          <button type="button" (click)="modalAberto.set(false)" class="px-4 py-2 text-sm font-medium text-slate-700
+                     bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer
+                     min-h-10">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="unidadeStore.carregando()" class="px-4 py-2 text-sm font-medium text-white
+                     bg-blue-600 hover:bg-blue-700 rounded-lg
+                     disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer
+                     min-h-10">
+            {{ unidadeStore.carregando() ? 'Salvando...' : 'Salvar Operação' }}
+          </button>
+        </div>
+      </form>
     </div>
+  </div>
   }
 
-  <!-- Modal Lançamento Rápido -->
+  <!-- ============================================================
+       MODAL: LANÇAMENTO RÁPIDO
+       ============================================================ -->
   @if (modalLancamentoAberto()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h2 class="text-lg font-bold text-slate-900">Lançamento Rápido de Faturamento</h2>
-          <button
-            type="button"
-            (click)="fecharModalLancamentoRapido()"
-            class="text-slate-400 hover:text-slate-600 text-xl leading-none cursor-pointer"
-          >&times;</button>
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+    (click)="fecharModalLancamentoRapido()" role="presentation">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden max-h-[95vh] flex flex-col"
+      (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-lancamento">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <h2 id="titulo-modal-lancamento" class="text-lg font-bold text-slate-900">
+          Lançamento Rápido de Faturamento
+        </h2>
+        <button type="button" (click)="fecharModalLancamentoRapido()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer
+                   focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
+          aria-label="Fechar">&times;</button>
+      </div>
+
+      <form [formGroup]="formLancamentoRapido" (ngSubmit)="salvarLancamentoRapido()" novalidate
+        class="p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
+
+        <!-- Operação -->
+        <div>
+          <label for="lr-op" class="block text-sm font-medium text-slate-700 mb-1">
+            Operação *
+          </label>
+          <select id="lr-op" formControlName="unidadeId" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white
+                     focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            @for (op of unidadesAtivas(); track op.id) {
+            <option [value]="op.id">{{ op.nome }}</option>
+            }
+          </select>
         </div>
 
-        <form [formGroup]="formLancamentoRapido" (ngSubmit)="salvarLancamentoRapido()" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Valor -->
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Operação *</label>
-            <select
-              formControlName="unidadeId"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"
-            >
-              @for (op of unidadesAtivas(); track op.id) {
-                <option [value]="op.id">{{ op.nome }}</option>
-              }
-            </select>
+            <label for="lr-valor" class="block text-sm font-medium text-slate-700 mb-1">
+              Valor (R$) *
+            </label>
+            <input id="lr-valor" type="text" inputmode="decimal" formControlName="valor" placeholder="0,00"
+              [attr.aria-invalid]="campoLancamentoInvalido('valor')" class="w-full px-3 py-2 rounded-lg border
+                       focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              [class.border-slate-300]="!campoLancamentoInvalido('valor')"
+              [class.border-rose-400]="campoLancamentoInvalido('valor')" />
+            @if (campoLancamentoInvalido('valor')) {
+            <p class="text-xs text-rose-600 mt-1">Informe um valor maior que zero.</p>
+            }
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Valor (R$) *</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0.01"
-                formControlName="valor"
-                class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Data *</label>
-              <input
-                type="date"
-                formControlName="data"
-                [max]="hojeIso"
-                class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none"
-              />
-            </div>
+          <!-- Data -->
+          <div>
+            <label for="lr-data" class="block text-sm font-medium text-slate-700 mb-1">
+              Data *
+            </label>
+            <input id="lr-data" type="date" formControlName="data" [max]="hojeIso" class="w-full px-3 py-2 rounded-lg border border-slate-300
+                       focus:outline-none focus:ring-2 focus:ring-emerald-600" />
           </div>
+        </div>
 
-          @if (faturamentoStore.erro(); as erro) {
-            <div class="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-sm">
-              <strong>Erro:</strong> {{ erro }}
-            </div>
-          }
+        @if (faturamentoStore.erro(); as erro) {
+        <div class="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-sm
+                        flex items-start gap-2" role="alert" aria-live="assertive">
+          <strong>Erro:</strong> {{ erro }}
+        </div>
+        }
 
-          <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
-            <button
-              type="button"
-              (click)="fecharModalLancamentoRapido()"
-              class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              [disabled]="formLancamentoRapido.invalid || faturamentoStore.carregando()"
-              class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg disabled:opacity-50 cursor-pointer"
-            >
-              {{ faturamentoStore.carregando() ? 'Registrando...' : 'Registrar' }}
-            </button>
-          </div>
-        </form>
-      </div>
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+          <button type="button" (click)="fecharModalLancamentoRapido()" class="px-4 py-2 text-sm font-medium text-slate-700
+                     bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer
+                     min-h-10">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="faturamentoStore.carregando()" class="px-4 py-2 text-sm font-medium text-white
+                     bg-emerald-600 hover:bg-emerald-700 rounded-lg
+                     disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer
+                     min-h-10 flex items-center gap-2">
+            @if (faturamentoStore.carregando()) {
+            <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"></circle>
+              <path d="M22 12a10 10 0 00-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+            </svg>
+            Registrando...
+            } @else {
+            Registrar
+            }
+          </button>
+        </div>
+      </form>
     </div>
+  </div>
   }
 </div>

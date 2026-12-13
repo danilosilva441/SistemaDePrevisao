@@ -1,5 +1,9 @@
+using System.Diagnostics;
+using System.Net.Sockets;
 using System.Text;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -18,14 +22,18 @@ using PrevisaoFaturamento.Infrastructure.Faturamentos;
 using PrevisaoFaturamento.Infrastructure.Identidade;
 using PrevisaoFaturamento.Infrastructure.Persistence;
 using PrevisaoFaturamento.Infrastructure.Unidades;
-using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.RateLimiting;
 
+var contentRoot = Directory.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot"))
+    ? AppContext.BaseDirectory
+    : Directory.GetCurrentDirectory();
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(
+    new WebApplicationOptions { Args = args, ContentRootPath = contentRoot }
+);
 
 // 1. ProblemDetails (RFC 7807) nativo
 builder.Services.AddProblemDetails();
+
 // 1. ProblemDetails (RFC 7807), tratamento global de erros, backup e rate limiting
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
@@ -34,12 +42,15 @@ builder.Services.AddSingleton<BackupService>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddFixedWindowLimiter("auth-strict", opt =>
-    {
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.PermitLimit = 10;
-        opt.QueueLimit = 0;
-    });
+    options.AddFixedWindowLimiter(
+        "auth-strict",
+        opt =>
+        {
+            opt.Window = TimeSpan.FromMinutes(1);
+            opt.PermitLimit = 10;
+            opt.QueueLimit = 0;
+        }
+    );
 });
 
 builder.Services.AddControllers();
@@ -119,7 +130,6 @@ builder.Services.AddSingleton<LicencaService>();
 builder.WebHost.UseUrls("http://127.0.0.1:5005");
 builder.Logging.AddProvider(new FileLoggerProvider(AppPaths.LogsDir));
 
-
 // 5. Autenticação JWT Bearer
 var jwtKey = builder.Configuration["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey) || builder.Environment.IsProduction())
@@ -127,7 +137,6 @@ if (string.IsNullOrWhiteSpace(jwtKey) || builder.Environment.IsProduction())
     jwtKey = AppPaths.ObterOuGerarChaveJwt();
     builder.Configuration["Jwt:Key"] = jwtKey;
 }
-
 
 builder
     .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -161,8 +170,6 @@ using (var scope = app.Services.CreateScope())
     backupService.ExecutarBackupDiarioSeNecessario();
 }
 
-
-
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
@@ -171,13 +178,16 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+// Serve o build de produção do Angular dentro de wwwroot
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseRateLimiter();
 app.UseMiddleware<LicencaMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
 
 // Endpoint de saúde (Fase 0.4)
 app.MapGet(
@@ -193,7 +203,53 @@ app.MapGet(
         )
 );
 
+// Rotas /api inexistentes continuam retornando 404 (e não o index.html)
+app.MapFallback("/api/{**slug}", () => Results.NotFound());
+
+// Qualquer outra rota de navegador (/dashboard, /unidades/...) devolve o Angular
+app.MapFallbackToFile("index.html");
+
+const string urlAplicacao = "http://127.0.0.1:5005";
+
+if (app.Environment.IsProduction())
+{
+    // Se o usuário clicar duas vezes no .exe com o sistema já aberto, só abre a aba no navegador
+    if (PortaLocalEstaEmUso(5005))
+    {
+        AbrirNavegador(urlAplicacao);
+        return;
+    }
+
+    app.Lifetime.ApplicationStarted.Register(() => AbrirNavegador(urlAplicacao));
+}
+
 app.Run();
 
-//Necessário para os testes de integração com WebApplicationFactory
+static bool PortaLocalEstaEmUso(int porta)
+{
+    try
+    {
+        using var client = new TcpClient();
+        var tarefa = client.ConnectAsync("127.0.0.1", porta);
+        return tarefa.Wait(TimeSpan.FromMilliseconds(300)) && client.Connected;
+    }
+    catch
+    {
+        return false;
+    }
+}
+
+static void AbrirNavegador(string url)
+{
+    try
+    {
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+    }
+    catch
+    {
+        // Falha silenciosa caso o ambiente não permita abrir navegador automaticamente
+    }
+}
+
+// Necessário para os testes de integração com WebApplicationFactory
 public partial class Program { }

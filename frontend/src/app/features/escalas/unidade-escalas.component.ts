@@ -1,4 +1,13 @@
-import { Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toPng } from 'html-to-image';
@@ -12,9 +21,15 @@ import { UnidadeStore } from '../../core/unidades/unidade.store';
 
 interface DiaMes {
   dia: number;
-  dataIso: string; // yyyy-MM-dd
+  dataIso: string;
   semana: string;
   fimDeSemana: boolean;
+}
+
+interface StatusDia {
+  sigla: string;
+  classe: string;
+  titulo: string;
 }
 
 @Component({
@@ -22,31 +37,39 @@ interface DiaMes {
   standalone: true,
   imports: [ReactiveFormsModule],
   templateUrl: './unidade-escalas.component.html',
-  styleUrls: ['./unidade-escalas.component.css']
+  styleUrls: ['./unidade-escalas.component.css'],
 })
-
 export class UnidadeEscalasComponent implements OnInit {
+  readonly TipoAusencia = TipoAusencia;
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   readonly unidadeStore = inject(UnidadeStore);
   readonly escalaStore = inject(EscalaStore);
 
+
   readonly areaPrint = viewChild<ElementRef<HTMLElement>>('areaPrint');
 
   private unidadeId = '';
-  readonly mesSelecionado = signal(new Date().toISOString().slice(0, 7)); // yyyy-MM
+  readonly mesSelecionado = signal(new Date().toISOString().slice(0, 7));
   readonly modalFuncionarioAberto = signal(false);
   readonly funcionarioAusencia = signal<FuncionarioResponse | null>(null);
   readonly exportando = signal(false);
 
-  readonly unidade = computed(() =>
-    this.unidadeStore.unidades().find((u) => u.id === this.unidadeId) ?? null
+  /** ✅ Confirmação customizada (substitui confirm() nativo) */
+  readonly confirmacaoRemocao = signal<FuncionarioResponse | null>(null);
+
+  readonly unidade = computed(
+    () => this.unidadeStore.unidades().find((u) => u.id === this.unidadeId) ?? null,
   );
 
   readonly tituloMes = computed(() => {
     const [ano, mes] = this.mesSelecionado().split('-').map(Number);
-    return new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    return new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', {
+      month: 'long',
+      year: 'numeric',
+    });
   });
 
   readonly diasDoMes = computed<DiaMes[]>(() => {
@@ -84,6 +107,11 @@ export class UnidadeEscalasComponent implements OnInit {
     observacao: [''],
   });
 
+  /** ✅ Escala atual do formulário (para esconder "Folgas" no 12x36) */
+  readonly tipoEscalaSelecionado = computed(() => {
+    return this.formFuncionario.controls.tipoEscala.value;
+  });
+
   ngOnInit(): void {
     this.unidadeId = this.route.snapshot.paramMap.get('id') ?? '';
     if (!this.unidadeId) {
@@ -103,14 +131,23 @@ export class UnidadeEscalasComponent implements OnInit {
   }
 
   salvarFuncionario(): void {
-    if (this.formFuncionario.invalid) return;
+    if (this.formFuncionario.invalid) {
+      this.formFuncionario.markAllAsTouched();
+      return;
+    }
     const raw = this.formFuncionario.getRawValue();
 
     this.escalaStore
       .criarFuncionario(this.unidadeId, {
         ...raw,
-        horarioEntrada: raw.horarioEntrada.length === 5 ? `${raw.horarioEntrada}:00` : raw.horarioEntrada,
-        horarioSaida: raw.horarioSaida.length === 5 ? `${raw.horarioSaida}:00` : raw.horarioSaida,
+        horarioEntrada:
+          raw.horarioEntrada.length === 5
+            ? `${raw.horarioEntrada}:00`
+            : raw.horarioEntrada,
+        horarioSaida:
+          raw.horarioSaida.length === 5
+            ? `${raw.horarioSaida}:00`
+            : raw.horarioSaida,
       })
       .subscribe({
         next: () => {
@@ -143,9 +180,25 @@ export class UnidadeEscalasComponent implements OnInit {
       });
   }
 
+  /** ✅ Abre confirmação customizada em vez de confirm() nativo */
   removerFuncionario(f: FuncionarioResponse): void {
-    if (!confirm(`Remover ${f.nome} da escala desta unidade?`)) return;
-    this.escalaStore.desativarFuncionario(this.unidadeId, f.id).subscribe();
+    this.confirmacaoRemocao.set(f);
+  }
+
+  /** ✅ Confirma remoção */
+  confirmarRemocao(): void {
+    const f = this.confirmacaoRemocao();
+    if (!f) return;
+    this.escalaStore.desativarFuncionario(this.unidadeId, f.id).subscribe({
+      next: () => {
+        this.confirmacaoRemocao.set(null);
+        this.fecharCalendario();
+      },
+    });
+  }
+
+  cancelarRemocao(): void {
+    this.confirmacaoRemocao.set(null);
   }
 
   labelEscala(tipo: TipoEscala): string {
@@ -154,9 +207,11 @@ export class UnidadeEscalasComponent implements OnInit {
     return '5x2';
   }
 
-  calcularStatusDia(f: FuncionarioResponse, dataIso: string): { sigla: string; classe: string; titulo: string } {
-    // 1. Verifica férias/ausências primeiro
-    const ausencia = f.ausencias.find((a) => dataIso >= a.dataInicio && dataIso <= a.dataFim);
+  calcularStatusDia(f: FuncionarioResponse, dataIso: string): StatusDia {
+    // 1. Ausências primeiro
+    const ausencia = f.ausencias.find(
+      (a) => dataIso >= a.dataInicio && dataIso <= a.dataFim,
+    );
     if (ausencia) {
       if (ausencia.tipo === TipoAusencia.Ferias)
         return { sigla: 'FÉR', classe: 'bg-amber-100 text-amber-800', titulo: 'Férias' };
@@ -169,7 +224,7 @@ export class UnidadeEscalasComponent implements OnInit {
       return { sigla: 'FLT', classe: 'bg-red-200 text-red-900', titulo: 'Falta' };
     }
 
-    // 2. Escala 12x36 (alterna dia sim / dia não a partir da dataInicioCiclo)
+    // 2. 12x36
     if (f.tipoEscala === TipoEscala.DozePorTrintaESeis) {
       const d1 = new Date(`${f.dataInicioCiclo}T12:00:00`);
       const d2 = new Date(`${dataIso}T12:00:00`);
@@ -180,7 +235,7 @@ export class UnidadeEscalasComponent implements OnInit {
         : { sigla: 'F', classe: 'bg-slate-100 text-slate-400', titulo: 'Folga 12x36' };
     }
 
-    // 3. Escalas 5x2 e 6x1 (folgas fixas na semana)
+    // 3. 5x2 / 6x1
     const folgas = f.diasFolgaSemana
       .split(',')
       .map((s) => Number(s.trim()))
@@ -192,17 +247,50 @@ export class UnidadeEscalasComponent implements OnInit {
       : { sigla: 'T', classe: 'bg-emerald-50 text-emerald-700', titulo: 'Trabalho' };
   }
 
+  /** ✅ Matriz pré-calculada (performance — evita recalcular no template) */
+  readonly gradeMensal = computed<Map<string, Map<string, StatusDia>>>(() => {
+    const mapa = new Map<string, Map<string, StatusDia>>();
+    const dias = this.diasDoMes();
+    for (const f of this.escalaStore.funcionarios()) {
+      const linha = new Map<string, StatusDia>();
+      for (const d of dias) {
+        linha.set(d.dataIso, this.calcularStatusDia(f, d.dataIso));
+      }
+      mapa.set(f.id, linha);
+    }
+    return mapa;
+  });
+
+  /** Status para uma célula da grade geral */
+  statusNaGrade(funcId: string, dataIso: string): StatusDia {
+    return (
+      this.gradeMensal().get(funcId)?.get(dataIso) ?? {
+        sigla: '',
+        classe: '',
+        titulo: '',
+      }
+    );
+  }
+
   async exportarImagem(): Promise<void> {
     const el = this.areaPrint()?.nativeElement;
     if (!el) return;
 
     this.exportando.set(true);
     try {
-      const dataUrl = await toPng(el, { backgroundColor: '#ffffff', pixelRatio: 2 });
+      // ✅ Captura largura total (tabela pode ser mais larga que o container)
+      const dataUrl = await toPng(el, {
+        backgroundColor: '#ffffff',
+        pixelRatio: 2,
+        width: el.scrollWidth,
+        height: el.scrollHeight,
+      });
       const link = document.createElement('a');
       link.download = `escala-${this.unidade()?.nome || 'unidade'}-${this.mesSelecionado()}.png`;
       link.href = dataUrl;
       link.click();
+    } catch {
+      // silencioso — pode adicionar toast
     } finally {
       this.exportando.set(false);
     }
@@ -212,22 +300,23 @@ export class UnidadeEscalasComponent implements OnInit {
     this.router.navigate(['/unidades', this.unidadeId]);
   }
 
-  // Pincel ativo: TipoAusencia (1..4) ou 'LIMPAR'
+  // ============ Pincel / drag-to-paint ============
   readonly pincelAtivo = signal<TipoAusencia | 'LIMPAR'>(TipoAusencia.Ferias);
 
-  // Controle do arraste (estilo planilha)
   readonly arrastandoFuncId = signal<string | null>(null);
   readonly arrastandoInicio = signal<string | null>(null);
   readonly arrastandoFim = signal<string | null>(null);
 
-  iniciarArraste(funcId: string, dataIso: string): void {
+  iniciarArraste(funcId: string, dataIso: string, event?: Event): void {
+    event?.preventDefault();
     this.arrastandoFuncId.set(funcId);
     this.arrastandoInicio.set(dataIso);
     this.arrastandoFim.set(dataIso);
   }
 
-  atualizarArraste(funcId: string, dataIso: string): void {
+  atualizarArraste(funcId: string, dataIso: string, event?: Event): void {
     if (this.arrastandoFuncId() === funcId) {
+      event?.preventDefault();
       this.arrastandoFim.set(dataIso);
     }
   }
@@ -247,11 +336,39 @@ export class UnidadeEscalasComponent implements OnInit {
     const pincel = this.pincelAtivo();
 
     if (pincel === 'LIMPAR') {
-      this.escalaStore.limparAusencias(this.unidadeId, funcId, dataInicio, dataFim).subscribe();
+      this.escalaStore
+        .limparAusencias(this.unidadeId, funcId, dataInicio, dataFim)
+        .subscribe();
     } else {
       this.escalaStore
-        .registrarAusencia(this.unidadeId, funcId, { tipo: pincel, dataInicio, dataFim })
+        .registrarAusencia(this.unidadeId, funcId, {
+          tipo: pincel,
+          dataInicio,
+          dataFim,
+        })
         .subscribe();
+    }
+  }
+
+  /** ✅ Captura pointerup (funciona mouse + touch + caneta) */
+  @HostListener('document:pointerup')
+  onPointerUpGlobal(): void {
+    if (this.arrastandoFuncId()) this.finalizarArraste();
+  }
+
+  /** ✅ Fecha modais com ESC */
+  @HostListener('document:keydown.escape')
+  onEsc(): void {
+    if (this.confirmacaoRemocao()) {
+      this.cancelarRemocao();
+      return;
+    }
+    if (this.funcionarioEditandoId()) {
+      this.fecharCalendario();
+      return;
+    }
+    if (this.modalFuncionarioAberto()) {
+      this.modalFuncionarioAberto.set(false);
     }
   }
 
@@ -264,7 +381,6 @@ export class UnidadeEscalasComponent implements OnInit {
     return dataIso >= min && dataIso <= max;
   }
 
-  // Funcionário aberto no calendário individual (use o ID para manter sempre sincronizado com a Store)
   readonly funcionarioEditandoId = signal<string | null>(null);
 
   readonly funcionarioEditando = computed(() => {
@@ -273,13 +389,33 @@ export class UnidadeEscalasComponent implements OnInit {
     return this.escalaStore.funcionarios().find((f) => f.id === id) ?? null;
   });
 
-  // Monta o calendário 7 colunas (Dom..Sáb) com espaços vazios no início do mês
+  /** ✅ Grade do calendário individual pré-calculada (performance) */
+  readonly gradeIndividual = computed<Map<string, StatusDia>>(() => {
+    const f = this.funcionarioEditando();
+    if (!f) return new Map();
+    const mapa = new Map<string, StatusDia>();
+    for (const d of this.diasDoMes()) {
+      mapa.set(d.dataIso, this.calcularStatusDia(f, d.dataIso));
+    }
+    return mapa;
+  });
+
+  statusIndividual(dataIso: string): StatusDia {
+    return (
+      this.gradeIndividual().get(dataIso) ?? {
+        sigla: '',
+        classe: '',
+        titulo: '',
+      }
+    );
+  }
+
   readonly celulasCalendario = computed<(DiaMes | null)[]>(() => {
     const dias = this.diasDoMes();
     if (dias.length === 0) return [];
 
     const [ano, mes] = this.mesSelecionado().split('-').map(Number);
-    const primeiroDiaSemana = new Date(ano, mes - 1, 1).getDay(); // 0 = Dom ... 6 = Sáb
+    const primeiroDiaSemana = new Date(ano, mes - 1, 1).getDay();
 
     const vazios: null[] = Array(primeiroDiaSemana).fill(null);
     return [...vazios, ...dias];
@@ -292,5 +428,16 @@ export class UnidadeEscalasComponent implements OnInit {
   fecharCalendario(): void {
     this.finalizarArraste();
     this.funcionarioEditandoId.set(null);
+  }
+
+  /** Helper: formata horário com fallback */
+  formatarHora(h: string | null | undefined): string {
+    return (h ?? '00:00').slice(0, 5);
+  }
+
+  /** Helper: valida campo do form de funcionário */
+  campoFuncionarioInvalido(campo: string): boolean {
+    const c = this.formFuncionario.get(campo);
+    return !!c && c.invalid && (c.dirty || c.touched);
   }
 }

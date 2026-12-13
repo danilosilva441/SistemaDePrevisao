@@ -1,16 +1,53 @@
-<div class="min-h-screen bg-slate-50 flex flex-col">
-      <app-header />
+<!-- ============================================================
+     APP SHELL
+     - h-dvh: altura exata da janela (não rola a janela inteira)
+     - overflow-hidden: nada escapa
+     - flex-col: header em cima, corpo embaixo
+     ============================================================ -->
+<div class="h-dvh bg-slate-50 flex flex-col overflow-hidden">
 
-      <div class="flex flex-1">
-        <app-sidebar />
+  <!-- ============================================================
+       HEADER (altura fixa, não encolhe)
+       ============================================================ -->
+  <app-header class="shrink-0 z-40" />
 
-        <main
-          id="main-content"
-          class="flex-1 min-w-0 transition-all duration-300 ease-in-out"
-          [class.lg:pl-64]="!layoutStore.isSidebarCollapsed()"
-          [class.lg:pl-16]="layoutStore.isSidebarCollapsed()"
-        >
-          <router-outlet />
-        </main>
-      </div>
-    </div>
+  <!-- ============================================================
+       CORPO: sidebar + main
+       - flex-1: ocupa o resto da tela
+       - min-h-0: OBRIGATÓRIO para os filhos poderem encolher e rolar
+       - overflow-hidden: nada escapa para fora
+       ============================================================ -->
+  <div class="flex flex-1 min-h-0 overflow-hidden relative">
+
+    <!-- Overlay mobile (fica no shell, cobre tudo) -->
+    @if (layoutStore.isSidebarOpen()) {
+      <div
+        (click)="layoutStore.closeSidebarMobile()"
+        class="lg:hidden fixed inset-0 top-16 bg-slate-900/40 z-30"
+        aria-hidden="true"
+      ></div>
+    }
+
+    <!-- ============================================================
+         SIDEBAR (altura do corpo, não encolhe)
+         - shrink-0: mantém a largura (w-64 / w-16) sem encolher
+         - z-30: fica abaixo do header (z-40)
+         ============================================================ -->
+    <app-sidebar class="shrink-0 z-30" />
+
+    <!-- ============================================================
+         MAIN (ocupa o resto, rola internamente)
+         - flex-1: ocupa o espaço restante
+         - min-w-0: OBRIGATÓRIO para o conteúdo não empurrar o layout
+         - overflow-y-auto: scroll só aqui dentro
+         - tabindex="-1": permite foco programático (skip-link)
+         ============================================================ -->
+    <main
+      id="main-content"
+      class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden"
+      tabindex="-1"
+    >
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,42 +1,69 @@
 <div class="p-4 sm:p-6 lg:p-8 max-w-[1600px] mx-auto">
-  <!-- Cabeçalho -->
+
+  <!-- ============================================================
+       CABEÇALHO
+       ============================================================ -->
   <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 gap-4">
-    <div>
-      <button (click)="voltar()"
-        class="text-sm text-blue-600 hover:text-blue-800 font-medium mb-1 inline-flex items-center cursor-pointer">
-        &larr; Voltar para {{ unidade()?.nome || 'Operação' }}
+    <div class="min-w-0">
+      <button type="button" (click)="voltar()" class="text-sm text-blue-600 hover:text-blue-800 font-medium mb-1
+               inline-flex items-center gap-1 cursor-pointer
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Voltar para {{ unidade()?.nome || 'Operação' }}
       </button>
-      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 truncate">
         Escala de Equipe — {{ unidade()?.nome }}
       </h1>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <!-- Seletor de Mês -->
-      <input type="month" [value]="mesSelecionado()" (change)="mudarMes($event)"
-        class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm font-medium text-slate-700" />
+      <input type="month" [value]="mesSelecionado()" (change)="mudarMes($event)" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm font-medium text-slate-700
+               focus:outline-none focus:ring-2 focus:ring-blue-500" />
 
-      <button (click)="modalFuncionarioAberto.set(true)"
-        class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer">
+      <button type="button" (click)="modalFuncionarioAberto.set(true)" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg
+               transition-colors cursor-pointer min-h-10
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
         + Funcionário
       </button>
 
-      <button (click)="exportarImagem()" [disabled]="exportando() || escalaStore.funcionarios().length === 0"
-        class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-50 cursor-pointer">
-        {{ exportando() ? 'Gerando...' : 'Baixar Print (WhatsApp)' }}
+      <button type="button" (click)="exportarImagem()"
+        [disabled]="exportando() || escalaStore.funcionarios().length === 0" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-lg
+               transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer min-h-10
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500
+               flex items-center gap-2">
+        @if (exportando()) {
+        <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"></circle>
+          <path d="M22 12a10 10 0 00-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+        </svg>
+        Gerando...
+        } @else {
+        Baixar Print (WhatsApp)
+        }
       </button>
     </div>
   </div>
 
+  <!-- Erro da store -->
   @if (escalaStore.erro(); as erro) {
-  <div class="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
-    {{ erro }}
+  <div class="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm
+                flex items-start gap-2" role="alert" aria-live="assertive">
+    <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <span>{{ erro }}</span>
   </div>
   }
 
-  <!-- Área Exportável para WhatsApp (somente visualização limpa) -->
+  <!-- ============================================================
+       ÁREA EXPORTÁVEL (print para WhatsApp)
+       ============================================================ -->
   <div #areaPrint class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-3 border-b border-slate-200 gap-2">
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between mb-4 pb-3 border-b border-slate-200 gap-2">
       <div>
         <h2 class="text-lg font-bold text-slate-900">
           Escala Mensal — {{ unidade()?.nome }} ({{ tituloMes() }})
@@ -55,7 +82,7 @@
           <span class="inline-block px-1.5 py-0.5 rounded bg-red-200 text-red-900 font-semibold mx-1">FLT</span> Falta
         </p>
       </div>
-      <p class="text-xs text-slate-400">
+      <p class="text-xs text-slate-400 sm:text-right shrink-0">
         Clique no nome do colaborador para editar a escala individual
       </p>
     </div>
@@ -65,24 +92,22 @@
       <table class="w-full table-fixed border-collapse text-[11px]">
         <thead>
           <tr class="bg-slate-50 border-b border-slate-200">
-            <!-- No <thead> -->
             <th class="p-1.5 text-left font-semibold text-slate-700 w-40 bg-slate-50">
               Colaborador / Horário
             </th>
             @for (d of diasDoMes(); track d.dia) {
-            <!-- No <thead> -->
             <th class="px-0.5 py-1 text-center font-semibold border-l border-slate-200"
               [class.bg-slate-100]="d.fimDeSemana" [class.text-rose-600]="d.semana === 'Dom'">
               <div class="leading-tight">{{ d.dia }}</div>
               <div class="text-[9px] font-normal text-slate-500 leading-tight">{{ d.semana.slice(0, 1) }}</div>
             </th>
             }
+          </tr>
         </thead>
 
         <tbody class="divide-y divide-slate-200">
           @for (f of escalaStore.funcionarios(); track f.id) {
           <tr class="hover:bg-slate-50/50">
-            <!-- Nome clicável para abrir o calendário individual -->
             <td (click)="abrirCalendario(f)"
               class="p-1.5 bg-white border-r border-slate-200 cursor-pointer hover:bg-blue-50 transition-colors group"
               title="Clique para editar a escala deste funcionário">
@@ -93,13 +118,12 @@
                 {{ f.cargo }} • {{ labelEscala(f.tipoEscala) }}
               </div>
               <div class="text-[10px] font-medium text-blue-600">
-                {{ f.horarioEntrada.slice(0, 5) }} às {{ f.horarioSaida.slice(0, 5) }}
+                {{ formatarHora(f.horarioEntrada) }} às {{ formatarHora(f.horarioSaida) }}
               </div>
             </td>
 
-            <!-- Dias do mês (somente leitura na grade geral) -->
             @for (d of diasDoMes(); track d.dia) {
-            @let status = calcularStatusDia(f, d.dataIso);
+            @let status = statusNaGrade(f.id, d.dataIso);
             <td class="px-0.5 py-1 text-center border-l border-slate-200 font-semibold text-[10px]"
               [class]="status.classe" [title]="status.titulo">
               {{ status.sigla }}
@@ -112,79 +136,114 @@
     </div>
     } @else {
     <div class="text-center py-12 text-slate-500 text-sm">
-      Nenhum funcionário cadastrado nesta unidade. Clique em <strong>+ Funcionário</strong> para montar a escala.
+      Nenhum funcionário cadastrado nesta unidade.
+      Clique em <strong>+ Funcionário</strong> para montar a escala.
     </div>
     }
   </div>
 
-  <!-- Modal Calendário Individual do Funcionário (edição segura) -->
+  <!-- ============================================================
+       MODAL: CALENDÁRIO INDIVIDUAL (drag-to-paint)
+       ============================================================ -->
   @if (funcionarioEditando(); as func) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" (mouseup)="finalizarArraste()">
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden">
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" (click)="fecharCalendario()"
+    role="presentation">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden max-h-[95vh] flex flex-col"
+      (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-calendario">
+
       <!-- Cabeçalho -->
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">{{ func.nome }}</h2>
-          <p class="text-xs text-slate-500">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-3 bg-slate-50 shrink-0">
+        <div class="min-w-0">
+          <h2 id="titulo-modal-calendario" class="text-lg font-bold text-slate-900 truncate">
+            {{ func.nome }}
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">
             {{ func.cargo }} • Escala {{ labelEscala(func.tipoEscala) }} •
-            {{ func.horarioEntrada.slice(0, 5) }} às {{ func.horarioSaida.slice(0, 5) }} •
+            {{ formatarHora(func.horarioEntrada) }} às {{ formatarHora(func.horarioSaida) }} •
             <strong class="capitalize">{{ tituloMes() }}</strong>
           </p>
         </div>
-        <button (click)="fecharCalendario()"
-          class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer">
+        <button type="button" (click)="fecharCalendario()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer shrink-0
+                         focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+          aria-label="Fechar">
           &times;
         </button>
       </div>
 
-      <div class="p-6">
-        <!-- Barra de Pincel -->
+      <!-- Corpo (rola se necessário) -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0">
+
+        <!-- Barra de pincel -->
         <div class="mb-4 flex flex-wrap items-center gap-2">
           <span class="text-xs font-semibold text-slate-500 uppercase mr-1">
             Clique ou arraste:
           </span>
-          <button type="button" (click)="pincelAtivo.set(5)" [class.ring-2]="pincelAtivo() === 5"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 cursor-pointer">
+
+          <button type="button" (click)="pincelAtivo.set(TipoAusencia.Ferias)"
+            [class.ring-2]="pincelAtivo() === TipoAusencia.Ferias"
+            [class.ring-amber-500]="pincelAtivo() === TipoAusencia.Ferias" class="px-3 py-1.5 rounded-lg text-xs font-semibold
+                           bg-amber-100 text-amber-800 cursor-pointer
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+            Férias (FÉR)
+          </button>
+
+          <button type="button" (click)="pincelAtivo.set(TipoAusencia.Trabalho)"
+            [class.ring-2]="pincelAtivo() === TipoAusencia.Trabalho"
+            [class.ring-emerald-500]="pincelAtivo() === TipoAusencia.Trabalho" class="px-3 py-1.5 rounded-lg text-xs font-semibold
+                           bg-emerald-100 text-emerald-800 cursor-pointer
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
             Trabalho (T)
           </button>
 
-          <button type="button" (click)="pincelAtivo.set(1)" [class.ring-2]="pincelAtivo() === 1"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 ring-amber-500 cursor-pointer">
-            Férias (FÉR)
-          </button>
-          <button type="button" (click)="pincelAtivo.set(3)" [class.ring-2]="pincelAtivo() === 3"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-100 text-rose-800 ring-rose-500 cursor-pointer">
+          <button type="button" (click)="pincelAtivo.set(TipoAusencia.Atestado)"
+            [class.ring-2]="pincelAtivo() === TipoAusencia.Atestado"
+            [class.ring-rose-500]="pincelAtivo() === TipoAusencia.Atestado" class="px-3 py-1.5 rounded-lg text-xs font-semibold
+                           bg-rose-100 text-rose-800 cursor-pointer
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
             Atestado (AT)
           </button>
-          <button type="button" (click)="pincelAtivo.set(2)" [class.ring-2]="pincelAtivo() === 2"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-100 text-purple-800 ring-purple-500 cursor-pointer">
+
+          <button type="button" (click)="pincelAtivo.set(TipoAusencia.FolgaExtra)"
+            [class.ring-2]="pincelAtivo() === TipoAusencia.FolgaExtra"
+            [class.ring-purple-500]="pincelAtivo() === TipoAusencia.FolgaExtra" class="px-3 py-1.5 rounded-lg text-xs font-semibold
+                           bg-purple-100 text-purple-800 cursor-pointer
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">
             Folga Extra (FE)
           </button>
-          <button type="button" (click)="pincelAtivo.set(4)" [class.ring-2]="pincelAtivo() === 4"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-200 text-red-900 ring-red-600 cursor-pointer">
+
+          <button type="button" (click)="pincelAtivo.set(TipoAusencia.Falta)"
+            [class.ring-2]="pincelAtivo() === TipoAusencia.Falta"
+            [class.ring-red-600]="pincelAtivo() === TipoAusencia.Falta" class="px-3 py-1.5 rounded-lg text-xs font-semibold
+                           bg-red-200 text-red-900 cursor-pointer
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
             Falta (FLT)
           </button>
+
           <button type="button" (click)="pincelAtivo.set('LIMPAR')" [class.ring-2]="pincelAtivo() === 'LIMPAR'"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 ring-slate-500 cursor-pointer">
+            [class.ring-slate-500]="pincelAtivo() === 'LIMPAR'" class="px-3 py-1.5 rounded-lg text-xs font-semibold
+                           bg-slate-100 text-slate-700 cursor-pointer
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
             Limpar (Padrão)
           </button>
         </div>
 
-        <!-- Cabeçalho dos Dias da Semana -->
+        <!-- Cabeçalho dos dias da semana -->
         <div class="grid grid-cols-7 gap-1.5 text-center mb-1.5">
           @for (diaSem of ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']; track diaSem) {
           <div class="text-xs font-semibold text-slate-500 py-1">{{ diaSem }}</div>
           }
         </div>
 
-        <!-- Grade do Calendário (7 colunas) -->
-        <div class="grid grid-cols-7 gap-1.5 select-none" (mouseleave)="finalizarArraste()">
+        <!-- Grade do calendário -->
+        <div class="grid grid-cols-7 gap-1.5 select-none touch-none">
           @for (celula of celulasCalendario(); track $index) {
           @if (celula; as d) {
-          @let status = calcularStatusDia(func, d.dataIso);
-          <div (mousedown)="iniciarArraste(func.id, d.dataIso)" (mouseenter)="atualizarArraste(func.id, d.dataIso)"
-            class="h-14 rounded-lg border border-slate-200 flex flex-col items-center justify-center cursor-crosshair transition-all"
-            [class]="estaSelecionadoNoArraste(func.id, d.dataIso) ? 'bg-blue-500 text-white ring-2 ring-blue-600 border-blue-600' : status.classe">
+          @let status = statusIndividual(d.dataIso);
+          <div (pointerdown)="iniciarArraste(func.id, d.dataIso, $event)"
+            (pointerenter)="atualizarArraste(func.id, d.dataIso, $event)" class="h-14 rounded-lg border border-slate-200 flex flex-col items-center justify-center
+                            cursor-crosshair transition-all select-none" [class]="estaSelecionadoNoArraste(func.id, d.dataIso)
+                       ? 'bg-blue-500 text-white ring-2 ring-blue-600 border-blue-600'
+                       : status.classe" [title]="status.titulo">
             <span class="text-xs font-bold">{{ d.dia }}</span>
             <span class="text-[11px] font-semibold">{{ status.sigla }}</span>
           </div>
@@ -196,13 +255,14 @@
       </div>
 
       <!-- Rodapé -->
-      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-        <button type="button" (click)="removerFuncionario(func); fecharCalendario()"
-          class="text-xs font-medium text-rose-600 hover:text-rose-800 cursor-pointer">
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <button type="button" (click)="removerFuncionario(func)" class="text-xs font-medium text-rose-600 hover:text-rose-800 cursor-pointer
+                         focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded px-1">
           Remover funcionário da unidade
         </button>
-        <button type="button" (click)="fecharCalendario()"
-          class="px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer">
+        <button type="button" (click)="fecharCalendario()" class="px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg
+                         cursor-pointer min-h-10
+                         focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
           Concluir
         </button>
       </div>
@@ -210,31 +270,61 @@
   </div>
   }
 
-  <!-- Modal Novo Funcionário -->
+  <!-- ============================================================
+       MODAL: NOVO FUNCIONÁRIO
+       ============================================================ -->
   @if (modalFuncionarioAberto()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 class="text-lg font-bold text-slate-900">Novo Funcionário</h2>
-        <button (click)="modalFuncionarioAberto.set(false)"
-          class="text-slate-400 hover:text-slate-600 text-xl cursor-pointer">&times;</button>
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+    (click)="modalFuncionarioAberto.set(false)" role="presentation">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden max-h-[95vh] flex flex-col"
+      (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-funcionario">
+
+      <!-- Cabeçalho -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <h2 id="titulo-modal-funcionario" class="text-lg font-bold text-slate-900">
+          Novo Funcionário
+        </h2>
+        <button type="button" (click)="modalFuncionarioAberto.set(false)" class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer
+                         focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+          aria-label="Fechar">
+          &times;
+        </button>
       </div>
 
-      <form [formGroup]="formFuncionario" (ngSubmit)="salvarFuncionario()" class="p-6 space-y-4">
+      <!-- Formulário -->
+      <form [formGroup]="formFuncionario" (ngSubmit)="salvarFuncionario()" novalidate
+        class="p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
+
+        <!-- Nome -->
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Nome *</label>
-          <input type="text" formControlName="nome" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          <label for="func-nome" class="block text-sm font-medium text-slate-700 mb-1">
+            Nome *
+          </label>
+          <input id="func-nome" type="text" formControlName="nome" autocomplete="off"
+            [attr.aria-invalid]="campoFuncionarioInvalido('nome')" class="w-full px-3 py-2 border rounded-lg
+                     focus:outline-none focus:ring-2 focus:ring-blue-500"
+            [class.border-slate-300]="!campoFuncionarioInvalido('nome')"
+            [class.border-rose-400]="campoFuncionarioInvalido('nome')" />
+          @if (campoFuncionarioInvalido('nome')) {
+          <p class="text-xs text-rose-600 mt-1">Informe o nome.</p>
+          }
         </div>
 
+        <!-- Cargo + Escala -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Cargo *</label>
-            <input type="text" formControlName="cargo" placeholder="Ex: Operador"
-              class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+            <label for="func-cargo" class="block text-sm font-medium text-slate-700 mb-1">
+              Cargo *
+            </label>
+            <input id="func-cargo" type="text" formControlName="cargo" placeholder="Ex: Operador" class="w-full px-3 py-2 border border-slate-300 rounded-lg
+                       focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Escala *</label>
-            <select formControlName="tipoEscala" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+            <label for="func-escala" class="block text-sm font-medium text-slate-700 mb-1">
+              Escala *
+            </label>
+            <select id="func-escala" formControlName="tipoEscala" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white
+                       focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option [ngValue]="1">5x2</option>
               <option [ngValue]="2">12x36</option>
               <option [ngValue]="3">6x1</option>
@@ -242,40 +332,91 @@
           </div>
         </div>
 
+        <!-- Entrada + Saída -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Entrada *</label>
-            <input type="time" formControlName="horarioEntrada"
-              class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+            <label for="func-entrada" class="block text-sm font-medium text-slate-700 mb-1">
+              Entrada *
+            </label>
+            <input id="func-entrada" type="time" formControlName="horarioEntrada" class="w-full px-3 py-2 border border-slate-300 rounded-lg
+                       focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Saída *</label>
-            <input type="time" formControlName="horarioSaida"
-              class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+            <label for="func-saida" class="block text-sm font-medium text-slate-700 mb-1">
+              Saída *
+            </label>
+            <input id="func-saida" type="time" formControlName="horarioSaida" class="w-full px-3 py-2 border border-slate-300 rounded-lg
+                       focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
 
+        <!-- Início do ciclo + Folgas -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Início do Ciclo *</label>
-            <input type="date" formControlName="dataInicioCiclo"
-              class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+            <label for="func-inicio-ciclo" class="block text-sm font-medium text-slate-700 mb-1">
+              Início do Ciclo *
+            </label>
+            <input id="func-inicio-ciclo" type="date" formControlName="dataInicioCiclo" class="w-full px-3 py-2 border border-slate-300 rounded-lg
+                       focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
+
+          <!-- ✅ "Folgas" só aparece para 5x2 e 6x1 -->
+          @if (tipoEscalaSelecionado() !== 2) {
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Folgas (0=Dom..6=Sáb)</label>
-            <input type="text" formControlName="diasFolgaSemana" placeholder="Ex: 0,6"
-              class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+            <label for="func-folgas" class="block text-sm font-medium text-slate-700 mb-1">
+              Folgas (0=Dom..6=Sáb)
+            </label>
+            <input id="func-folgas" type="text" formControlName="diasFolgaSemana" placeholder="Ex: 0,6" class="w-full px-3 py-2 border border-slate-300 rounded-lg
+                         focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
+          }
         </div>
 
+        <!-- Botões -->
         <div class="flex justify-end gap-2 pt-4 border-t border-slate-100">
-          <button type="button" (click)="modalFuncionarioAberto.set(false)"
-            class="px-4 py-2 text-sm bg-slate-100 rounded-lg cursor-pointer">Cancelar</button>
-          <button type="submit" [disabled]="formFuncionario.invalid"
-            class="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg disabled:opacity-50 cursor-pointer">Salvar</button>
+          <button type="button" (click)="modalFuncionarioAberto.set(false)" class="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer
+                           min-h-10">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="escalaStore.carregando()" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg
+                           disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer min-h-10">
+            {{ escalaStore.carregando() ? 'Salvando...' : 'Salvar' }}
+          </button>
         </div>
       </form>
     </div>
   </div>
   }
+
+  <!-- ============================================================
+       MODAL: CONFIRMAÇÃO DE REMOÇÃO (substitui confirm() nativo)
+       ============================================================ -->
+  @if (confirmacaoRemocao(); as f) {
+  <div class="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/60 p-4" (click)="cancelarRemocao()"
+    role="presentation">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden" (click)="$event.stopPropagation()"
+      role="dialog" aria-modal="true" aria-labelledby="titulo-confirmacao">
+      <div class="p-6">
+        <h2 id="titulo-confirmacao" class="text-base font-bold text-slate-900 mb-2">
+          Remover funcionário?
+        </h2>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          <strong class="text-slate-900">{{ f.nome }}</strong> será removido da escala desta unidade.
+          Você pode reativá-lo depois.
+        </p>
+      </div>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" (click)="cancelarRemocao()"
+          class="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer min-h-10">
+          Cancelar
+        </button>
+        <button type="button" (click)="confirmarRemocao()"
+          class="px-4 py-2 text-sm bg-rose-600 hover:bg-rose-700 text-white rounded-lg cursor-pointer min-h-10">
+          Remover
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
 </div>

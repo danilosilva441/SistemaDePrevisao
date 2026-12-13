@@ -51,7 +51,6 @@ export class PainelCaixaComponent {
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Feedback visual */
   readonly mensagemSucesso = signal<string | null>(null);
   readonly mensagemErro = signal<string | null>(null);
 
@@ -69,19 +68,16 @@ export class PainelCaixaComponent {
     { validators: periodoValido },
   );
 
-  /** Soma local para o card não ficar defasado */
+  /** Soma local — se o backend manda `totalParciais`, usa direto */
   readonly totalExibido = computed(() => {
     const f = this.faturamentoStore.faturamento();
     if (!f) return 0;
-    // Se o backend já manda totalParciais, usa; senão soma local
-    if (typeof f.totalParciais === 'number' && f.totalParciais > 0) {
-      return f.totalParciais;
-    }
+    if (typeof f.totalParciais === 'number') return f.totalParciais;
     return (f.parciais ?? []).reduce((acc, p) => acc + (p.valor ?? 0), 0);
   });
 
   constructor() {
-    // Carrega ao mudar unidade ou data — sem race condition
+    // Carrega ao mudar unidade ou data
     toObservable(
       computed(() => ({
         unidadeId: this.unidadeStore.unidadeAtiva()?.id,
@@ -95,7 +91,7 @@ export class PainelCaixaComponent {
             return of(null);
           }
           return this.faturamentoStore.carregarPorData(unidadeId, data).pipe(
-            catchError((err) => {
+            catchError(() => {
               this.mensagemErro.set(
                 'Não foi possível carregar os lançamentos desta data.',
               );
@@ -107,25 +103,18 @@ export class PainelCaixaComponent {
       )
       .subscribe();
 
-    // Auto-limpa mensagens após 4s
-    effect(
-      (onCleanup) => {
-        if (this.mensagemSucesso()) {
-          const t = setTimeout(() => this.mensagemSucesso.set(null), 4000);
-          onCleanup(() => clearTimeout(t));
-        }
-      },
-      { allowSignalWrites: true },
-    );
-    effect(
-      (onCleanup) => {
-        if (this.mensagemErro()) {
-          const t = setTimeout(() => this.mensagemErro.set(null), 6000);
-          onCleanup(() => clearTimeout(t));
-        }
-      },
-      { allowSignalWrites: true },
-    );
+    // Auto-limpa mensagens
+    effect((onCleanup) => {
+      if (!this.mensagemSucesso()) return;
+      const t = setTimeout(() => this.mensagemSucesso.set(null), 4000);
+      onCleanup(() => clearTimeout(t));
+    });
+
+    effect((onCleanup) => {
+      if (!this.mensagemErro()) return;
+      const t = setTimeout(() => this.mensagemErro.set(null), 6000);
+      onCleanup(() => clearTimeout(t));
+    });
   }
 
   mudarData(event: Event): void {
@@ -134,17 +123,20 @@ export class PainelCaixaComponent {
   }
 
   adicionarParcial(): void {
-    if (this.formParcial.invalid) {
-      this.formParcial.markAllAsTouched();
-      return;
-    }
+    // ✅ Marca todos como touched para mostrar erros, mas NÃO desabilita o botão
+    this.formParcial.markAllAsTouched();
+
+    if (this.formParcial.invalid) return;
+
     const unidadeId = this.unidadeStore.unidadeAtiva()?.id;
     if (!unidadeId) return;
 
     const raw = this.formParcial.getRawValue();
     const data = this.dataSelecionada();
 
-    // Envia como ISO local — se o backend espera UTC, ajuste aqui
+    // Envia como ISO — se o backend espera UTC, mantém.
+    // Se espera local (YYYY-MM-DDTHH:mm:ss), troque por:
+    //   new Date(`${data}T${raw.horaInicio}:00`).toLocaleString('sv-SE').replace(' ', 'T')
     const payload = {
       valor: Number(raw.valor),
       horaInicio: new Date(`${data}T${raw.horaInicio}:00`).toISOString(),
@@ -163,8 +155,6 @@ export class PainelCaixaComponent {
             origem: '',
           });
           this.mensagemSucesso.set('Lançamento adicionado com sucesso.');
-          // NÃO chama unidadeStore.listar() — o store de faturamento
-          // deve atualizar o estado local. Se não atualiza, ajuste lá.
         },
         error: () => {
           this.mensagemErro.set(

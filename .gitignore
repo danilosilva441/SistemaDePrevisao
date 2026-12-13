@@ -484,3 +484,25 @@ $RECYCLE.BIN/
 *.swp
 
 
+# ==========================================
+# Projeto Previsão de Faturamento (DS SysTech)
+# ==========================================
+
+# Angular (build e cache)
+frontend/dist/
+frontend/.angular/
+
+# Empacotamento Windows e build integrado
+dist-windows/
+dist-installer/
+backend/src/PrevisaoFaturamento.Api/wwwroot/
+
+# Bancos SQLite, chaves e variáveis locais (caso gerados dentro do repo)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.key
+.env.*
+!.env.example
