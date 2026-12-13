@@ -41,6 +41,12 @@ public class FaturamentoDiario : Entity
         string? observacoes = null
     )
     {
+        var hoje = DateOnly.FromDateTime(DateTime.Now);
+        if (data > hoje)
+            return Result<FaturamentoDiario>.Failure(
+                $"Não é permitido registrar faturamento para datas futuras (máximo: {hoje:dd/MM/yyyy})."
+            );
+
         var fundoResult = Dinheiro.DeReais(fundoDeCaixaReais);
         if (fundoResult.IsFailure)
             return Result<FaturamentoDiario>.Failure("O fundo de caixa não pode ser negativo.");
@@ -49,6 +55,7 @@ public class FaturamentoDiario : Entity
             new FaturamentoDiario(unidadeId, data, fundoResult.Data, observacoes)
         );
     }
+
 
     public Result AdicionarParcial(
         decimal valorReais,
@@ -64,6 +71,10 @@ public class FaturamentoDiario : Entity
 
         if (horaInicio >= horaFim)
             return Result.Failure("A hora de início deve ser anterior à hora de fim.");
+
+                if (valorReais <= 0)
+            return Result.Failure("O valor do faturamento deve ser maior que zero.");
+
 
         var valorResult = Dinheiro.DeReais(valorReais);
         if (valorResult.IsFailure)
@@ -91,6 +102,9 @@ public class FaturamentoDiario : Entity
 
         return Dinheiro.DeCentavos(totalCentavos);
     }
+
+    public bool PossuiLancamentoAtivo() => _faturamentosParciais.Any(f => f.IsAtivo);
+
 
     public Result FecharCaixa(
         Guid usuarioId,

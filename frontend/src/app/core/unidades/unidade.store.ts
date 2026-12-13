@@ -29,19 +29,40 @@ export class UnidadeStore {
     return this._unidades().find(u => u.id === id) || null;
   });
 
-  listar(): Observable<UnidadeResponse[]> {
+  listar(ano?: number, mes?: number): Observable<UnidadeResponse[]> {
     this._carregando.set(true);
     this._erro.set(null);
 
-    return this.http.get<UnidadeResponse[]>('/api/unidades').pipe(
-      tap((lista) => {
-        this._unidades.set(lista);
+    const params: Record<string, string> = {};
+    if (ano && mes) {
+      params['ano'] = ano.toString();
+      params['mes'] = mes.toString();
+    }
+
+    return this.http.get<UnidadeResponse[]>('/api/unidades', { params }).pipe(
+      tap((res) => {
+        this._unidades.set(res);
         this._carregando.set(false);
-        this.verificarSelecaoAutomatica(lista);
       }),
-      catchError(err => this.tratarErro(err))
+      catchError((err) => this.tratarErro(err))
     );
   }
+
+  obterResumoGeral(ano?: number, mes?: number): Observable<ResumoGeralResponse> {
+    const params: Record<string, string> = {};
+    if (ano && mes) {
+      params['ano'] = ano.toString();
+      params['mes'] = mes.toString();
+    }
+
+    return this.http
+      .get<ResumoGeralResponse>('/api/unidades/resumo-geral', { params })
+      .pipe(
+        tap((res) => this._resumoGeral.set(res)),
+        catchError((err) => this.tratarErro(err))
+      );
+  }
+
 
   criar(payload: CriarUnidadeRequest): Observable<UnidadeResponse> {
     this._carregando.set(true);
@@ -138,11 +159,6 @@ export class UnidadeStore {
   private readonly _resumoGeral = signal<ResumoGeralResponse | null>(null);
   readonly resumoGeral = this._resumoGeral.asReadonly();
 
-  obterResumoGeral(): Observable<ResumoGeralResponse> {
-    return this.http.get<ResumoGeralResponse>('/api/unidades/resumo-geral').pipe(
-      tap((resumo) => this._resumoGeral.set(resumo))
-    );
-  }
 
   atualizarFuncionamento(id: string, payload: AtualizarFuncionamentoRequest): Observable<void> {
     this._carregando.set(true);
@@ -150,4 +166,12 @@ export class UnidadeStore {
       tap(() => this._carregando.set(false))
     );
   }
+
+  exportarCsv(id: string, ano: number, mes: number): Observable<Blob> {
+    return this.http.get(`/api/unidades/${id}/exportar`, {
+      params: { ano: ano.toString(), mes: mes.toString() },
+      responseType: 'blob',
+    });
+  }
+
 }

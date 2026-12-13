@@ -85,10 +85,31 @@ public class FaturamentoUseCases
                 acessoResult.TipoErro
             );
 
+        var hoje = DateOnly.FromDateTime(DateTime.Now);
+        if (data > hoje)
+            return Result<FaturamentoDiarioResponse>.Failure(
+                $"Não é permitido registrar faturamento para datas futuras (máximo: {hoje:dd/MM/yyyy}).",
+                TipoErro.Validacao
+            );
+
+        if (request.Valor <= 0)
+            return Result<FaturamentoDiarioResponse>.Failure(
+                "O valor do faturamento deve ser maior que zero.",
+                TipoErro.Validacao
+            );
+
         var faturamento = await _faturamentoRepo.ObterPorDataAsync(unidadeId, data, ct);
 
-        // SIMPLIFICAÇÃO: Se não existe caixa para hoje, o sistema abre automaticamente
-        if (faturamento is null)
+        // Regra v1 simplificada: 1 lançamento ativo por dia na unidade
+        // (Se o lançamento anterior tiver sido excluído, permite relançar normalmente)
+        if (faturamento is not null && faturamento.PossuiLancamentoAtivo())
+            return Result<FaturamentoDiarioResponse>.Failure(
+                $"Já existe um faturamento registrado para {data:dd/MM/yyyy}. Exclua o lançamento atual antes de registrar outro.",
+                TipoErro.Conflito
+            );
+
+        var ehNovo = faturamento is null;
+        if (ehNovo)
         {
             var abrirResult = FaturamentoDiario.Abrir(
                 unidadeId,
@@ -96,11 +117,16 @@ public class FaturamentoUseCases
                 0m,
                 "Aberto automaticamente pelo sistema"
             );
+            if (abrirResult.IsFailure)
+                return Result<FaturamentoDiarioResponse>.Failure(
+                    abrirResult.ErrorMessage!,
+                    TipoErro.Validacao
+                );
+
             faturamento = abrirResult.Data!;
-            await _faturamentoRepo.AdicionarAsync(faturamento, ct);
         }
 
-        var addResult = faturamento.AdicionarParcial(
+        var addResult = faturamento!.AdicionarParcial(
             request.Valor,
             request.HoraInicio,
             request.HoraFim,
@@ -112,9 +138,14 @@ public class FaturamentoUseCases
                 TipoErro.Validacao
             );
 
-        await _faturamentoRepo.AtualizarAsync(faturamento, ct);
+        if (ehNovo)
+            await _faturamentoRepo.AdicionarAsync(faturamento, ct);
+        else
+            await _faturamentoRepo.AtualizarAsync(faturamento, ct);
+
         return Result<FaturamentoDiarioResponse>.Success(Mapear(faturamento));
     }
+
 
     public async Task<Result<FaturamentoDiarioResponse>> FecharCaixaAsync(
         Guid unidadeId,

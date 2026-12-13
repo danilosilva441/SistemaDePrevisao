@@ -2,6 +2,7 @@ using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Win32;
+using PrevisaoFaturamento.Api.Infra;
 
 namespace PrevisaoFaturamento.Api.Licenciamento;
 
@@ -15,7 +16,7 @@ public class LicencaService
     public LicencaService()
     {
         // Salva a licença na mesma pasta do executável (.exe)
-        _caminhoArquivoLicenca = Path.Combine(AppContext.BaseDirectory, "licenca.key");
+        _caminhoArquivoLicenca = AppPaths.LicencaFile;
         _codigoMaquina = GerarCodigoMaquina();
     }
 

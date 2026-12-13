@@ -1,39 +1,89 @@
-import { CurrencyPipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import {
+  BarController,
+  BarElement,
+  CategoryScale,
+  Chart,
+  Legend,
+  LinearScale,
+  Tooltip,
+} from 'chart.js';
+import { FaturamentoStore } from '../../core/faturamentos/faturamento.store';
 import { UnidadeResponse } from '../../core/unidades/unidade.models';
 import { UnidadeStore } from '../../core/unidades/unidade.store';
+
+Chart.register(
+  BarController,
+  BarElement,
+  CategoryScale,
+  LinearScale,
+  Tooltip,
+  Legend
+);
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [ReactiveFormsModule, CurrencyPipe],
+  imports: [ReactiveFormsModule, CurrencyPipe, DecimalPipe],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css'],
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
-  readonly unidadeStore = inject(UnidadeStore);
   private readonly fb = inject(FormBuilder);
+  readonly unidadeStore = inject(UnidadeStore);
+  readonly faturamentoStore = inject(FaturamentoStore);
   readonly Math = Math;
 
-  readonly modalAberto = signal(false);
+  readonly comparativoCanvas = viewChild<ElementRef<HTMLCanvasElement>>('comparativoCanvas');
+  private comparativoChart?: Chart;
+
+  readonly hojeIso = new Date().toLocaleDateString('en-CA');
+  readonly mesSelecionado = signal(this.hojeIso.slice(0, 7)); // yyyy-MM
+  readonly termoBusca = signal('');
   readonly filtroStatus = signal<'ATIVAS' | 'INATIVAS'>('ATIVAS');
 
-  readonly totalAtivas = computed(
-    () => this.unidadeStore.unidades().filter((u) => u.isAtivo).length
+  readonly modalAberto = signal(false);
+  readonly modalLancamentoAberto = signal(false);
+
+  readonly unidadesAtivas = computed(() =>
+    this.unidadeStore.unidades().filter((u) => u.isAtivo)
   );
+
+  readonly totalAtivas = computed(() => this.unidadesAtivas().length);
 
   readonly totalInativas = computed(
     () => this.unidadeStore.unidades().filter((u) => !u.isAtivo).length
   );
 
-  readonly unidadesFiltradas = computed(() =>
-    this.unidadeStore.unidades().filter((u) =>
-      this.filtroStatus() === 'ATIVAS' ? u.isAtivo : !u.isAtivo
-    )
-  );
+  readonly unidadesFiltradas = computed(() => {
+    const termo = this.termoBusca().trim().toLowerCase();
+
+    return this.unidadeStore.unidades().filter((u) => {
+      const correspondeStatus = this.filtroStatus() === 'ATIVAS' ? u.isAtivo : !u.isAtivo;
+      if (!correspondeStatus) return false;
+      if (!termo) return true;
+
+      return (
+        u.nome.toLowerCase().includes(termo) ||
+        (u.descricao?.toLowerCase().includes(termo) ?? false) ||
+        (u.endereco?.toLowerCase().includes(termo) ?? false)
+      );
+    });
+  });
 
   readonly formUnidade = this.fb.nonNullable.group({
     nome: ['', Validators.required],
@@ -42,46 +92,216 @@ export class DashboardComponent implements OnInit {
     metaMensal: [0, [Validators.required, Validators.min(1)]],
   });
 
+  readonly formLancamentoRapido = this.fb.nonNullable.group({
+    unidadeId: ['', Validators.required],
+    valor: [0, [Validators.required, Validators.min(0.01)]],
+    data: [this.hojeIso, Validators.required],
+  });
+
+  constructor() {
+    effect(() => {
+      const ativas = this.unidadesAtivas();
+      const canvas = this.comparativoCanvas()?.nativeElement;
+
+      if (!canvas || ativas.length === 0) {
+        this.comparativoChart?.destroy();
+        this.comparativoChart = undefined;
+        return;
+      }
+
+      this.renderComparativoChart(canvas, ativas);
+    });
+  }
+
   ngOnInit(): void {
-    this.unidadeStore.listar().subscribe();
-    this.unidadeStore.obterResumoGeral().subscribe();
+    this.carregarDados();
+  }
+
+  ngOnDestroy(): void {
+    this.comparativoChart?.destroy();
+  }
+
+  carregarDados(): void {
+    const [ano, mes] = this.mesSelecionado().split('-').map(Number);
+    this.unidadeStore.listar(ano, mes).subscribe();
+    this.unidadeStore.obterResumoGeral(ano, mes).subscribe();
+  }
+
+  mudarMes(event: Event): void {
+    const valor = (event.target as HTMLInputElement).value;
+    if (!valor) return;
+    this.mesSelecionado.set(valor);
+    this.carregarDados();
+  }
+
+  atualizarBusca(event: Event): void {
+    this.termoBusca.set((event.target as HTMLInputElement).value);
   }
 
   selecionar(op: UnidadeResponse): void {
-    this.unidadeStore.selecionarUnidade(op.id);
-    this.router.navigate(['/unidades', op.id]);
+    this.abrirOperacaoPorId(op.id);
+  }
+
+  abrirOperacaoPorId(id: string): void {
+    this.unidadeStore.selecionarUnidade(id);
+    this.router.navigate(['/unidades', id]);
   }
 
   criarUnidade(): void {
     if (this.formUnidade.invalid) return;
     const raw = this.formUnidade.getRawValue();
+
     this.unidadeStore
       .criar({
         ...raw,
-        dataInicio: new Date().toLocaleDateString('en-CA'),
+        dataInicio: this.hojeIso,
       })
       .subscribe({
         next: () => {
           this.formUnidade.reset({ nome: '', descricao: '', endereco: '', metaMensal: 0 });
           this.modalAberto.set(false);
+          this.carregarDados();
         },
       });
   }
 
   reativarUnidade(op: UnidadeResponse, event: Event): void {
     event.stopPropagation();
-    this.unidadeStore.reativar(op.id).subscribe();
+    this.unidadeStore.reativar(op.id).subscribe({
+      next: () => this.carregarDados(),
+    });
   }
 
-  // Lê o percentual calculado no backend (ex: percentualAtingido / percentualMeta no seu DTO)
-  obterPercentual(op: UnidadeResponse): number {
-    const percentualApi = (op as UnidadeResponse & { percentualAtingido?: number; percentualMeta?: number })
-      .percentualAtingido
-      ?? (op as UnidadeResponse & { percentualMeta?: number }).percentualMeta;
+  abrirModalLancamentoRapido(): void {
+    const ativas = this.unidadesAtivas();
+    if (ativas.length === 0) return;
 
-    if (typeof percentualApi === 'number') return percentualApi;
-    if (!op.metaMensal || op.metaMensal <= 0) return 0;
-    return ((op.faturamentoAcumuladoMes || 0) / op.metaMensal) * 100;
+    this.faturamentoStore.limparFaturamento();
+    this.formLancamentoRapido.reset({
+      unidadeId: ativas[0].id,
+      valor: 0,
+      data: this.hojeIso,
+    });
+    this.modalLancamentoAberto.set(true);
+  }
+
+  fecharModalLancamentoRapido(): void {
+    this.modalLancamentoAberto.set(false);
+    this.faturamentoStore.limparFaturamento();
+  }
+
+  salvarLancamentoRapido(): void {
+    if (this.formLancamentoRapido.invalid || this.faturamentoStore.carregando()) return;
+
+    const { unidadeId, valor, data } = this.formLancamentoRapido.getRawValue();
+    const agora = new Date();
+    const hh = String(agora.getHours()).padStart(2, '0');
+    const mm = String(agora.getMinutes()).padStart(2, '0');
+    const ss = String(agora.getSeconds()).padStart(2, '0');
+
+    const inicio = new Date(`${data}T${hh}:${mm}:${ss}`);
+    const fim = new Date(inicio.getTime() + 60_000);
+
+    this.faturamentoStore
+      .adicionarParcial(unidadeId, data, {
+        valor,
+        horaInicio: inicio.toISOString(),
+        horaFim: fim.toISOString(),
+        origem: 'AVULSO',
+      })
+      .subscribe({
+        next: () => {
+          this.modalLancamentoAberto.set(false);
+          this.faturamentoStore.limparFaturamento();
+          this.carregarDados();
+        },
+      });
+  }
+
+  private renderComparativoChart(canvas: HTMLCanvasElement, ativas: UnidadeResponse[]): void {
+    this.comparativoChart?.destroy();
+
+    this.comparativoChart = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: ativas.map((u) => u.nome),
+        datasets: [
+          {
+            label: 'Meta Mensal',
+            data: ativas.map((u) => u.metaMensal),
+            backgroundColor: '#cbd5e1',
+            borderColor: '#94a3b8',
+            borderWidth: 1,
+            borderRadius: 4,
+          },
+          {
+            label: 'Acumulado',
+            data: ativas.map((u) => u.faturamentoAcumuladoMes),
+            backgroundColor: '#2563eb',
+            borderColor: '#1d4ed8',
+            borderWidth: 1,
+            borderRadius: 4,
+          },
+          {
+            label: 'Projeção',
+            data: ativas.map((u) => u.projecaoFaturamento),
+            backgroundColor: '#10b981',
+            borderColor: '#059669',
+            borderWidth: 1,
+            borderRadius: 4,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const valor = Number(ctx.parsed.y ?? 0);
+                return `${ctx.dataset.label}: ${valor.toLocaleString('pt-BR', {
+                  style: 'currency',
+                  currency: 'BRL',
+                })}`;
+              },
+            },
+          },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: (value) =>
+                Number(value).toLocaleString('pt-BR', {
+                  style: 'currency',
+                  currency: 'BRL',
+                  maximumFractionDigits: 0,
+                }),
+            },
+          },
+        },
+      },
+    });
+  }
+
+  getCorClassificacao(classificacao: string): string {
+    if (classificacao === 'ALTA') return 'bg-emerald-100 text-emerald-700';
+    if (classificacao === 'MEDIA') return 'bg-amber-100 text-amber-700';
+    return 'bg-rose-100 text-rose-700';
+  }
+
+  getTextoClassificacao(classificacao: string): string {
+    if (classificacao === 'ALTA') return 'Previsão Alta';
+    if (classificacao === 'MEDIA') return 'Previsão Média';
+    return 'Previsão Baixa';
+  }
+
+  getCorTendencia(tendencia: string): string {
+    if (tendencia === 'SUBINDO') return 'bg-emerald-50 text-emerald-700';
+    if (tendencia === 'CAINDO') return 'bg-rose-50 text-rose-700';
+    return 'bg-slate-100 text-slate-600';
   }
 
   getCorProgresso(percentual: number): string {
@@ -113,7 +333,7 @@ export class DashboardComponent implements OnInit {
 
   getCorStatus(op: UnidadeResponse): string {
     if (!op.isAtivo) return 'bg-slate-100 text-slate-600';
-    const percentual = this.obterPercentual(op);
+    const percentual = op.percentualAtingido;
     if (percentual >= 100) return 'bg-green-100 text-green-800';
     if (percentual >= 80) return 'bg-blue-100 text-blue-800';
     if (percentual >= 60) return 'bg-yellow-100 text-yellow-800';
@@ -123,7 +343,7 @@ export class DashboardComponent implements OnInit {
 
   getCorPontoStatus(op: UnidadeResponse): string {
     if (!op.isAtivo) return 'bg-slate-400';
-    const percentual = this.obterPercentual(op);
+    const percentual = op.percentualAtingido;
     if (percentual >= 100) return 'bg-green-400';
     if (percentual >= 80) return 'bg-blue-400';
     if (percentual >= 60) return 'bg-yellow-400';
@@ -133,7 +353,7 @@ export class DashboardComponent implements OnInit {
 
   getTextoStatus(op: UnidadeResponse): string {
     if (!op.isAtivo) return 'Inativa';
-    const percentual = this.obterPercentual(op);
+    const percentual = op.percentualAtingido;
     if (percentual >= 150) return 'Excelente';
     if (percentual >= 120) return 'Ótimo';
     if (percentual >= 100) return 'Meta Batida';

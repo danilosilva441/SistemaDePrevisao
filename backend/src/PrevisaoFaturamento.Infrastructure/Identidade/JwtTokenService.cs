@@ -19,6 +19,8 @@ public class JwtTokenService : ITokenService
 
     public (string Token, int ExpiraEmSegundos) GerarToken(Usuario usuario)
     {
+
+        
         var jwtKey = ObterChaveJwt();
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
@@ -57,4 +59,7 @@ public class JwtTokenService : ITokenService
 
         return jwtKey;
     }
+
+
+
 }

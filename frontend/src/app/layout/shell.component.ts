@@ -1,10 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AuthStore } from '../core/auth/auth.store';
 import { UnidadeStore } from '../core/unidades/unidade.store';
 import { AppHeaderComponent } from './app-header.component';
 import { AppSidebarComponent } from './app-sidebar.component';
 import { LayoutStore } from './layout.store';
+import { SistemaService } from '../core/sistema/sistema.service';
 
 @Component({
   selector: 'app-shell',

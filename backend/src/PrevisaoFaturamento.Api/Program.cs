@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using PrevisaoFaturamento.Api.Infra;
 using PrevisaoFaturamento.Api.Licenciamento;
 using PrevisaoFaturamento.Application.Escalas;
 using PrevisaoFaturamento.Application.Faturamentos;
@@ -17,11 +18,30 @@ using PrevisaoFaturamento.Infrastructure.Faturamentos;
 using PrevisaoFaturamento.Infrastructure.Identidade;
 using PrevisaoFaturamento.Infrastructure.Persistence;
 using PrevisaoFaturamento.Infrastructure.Unidades;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. ProblemDetails (RFC 7807) nativo
 builder.Services.AddProblemDetails();
+// 1. ProblemDetails (RFC 7807), tratamento global de erros, backup e rate limiting
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+builder.Services.AddSingleton<BackupService>();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("auth-strict", opt =>
+    {
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.PermitLimit = 10;
+        opt.QueueLimit = 0;
+    });
+});
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
@@ -68,7 +88,7 @@ Directory.CreateDirectory(pastaDados);
 
 var dbPath =
     builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? $"Data Source={Path.Combine(pastaDados, "previsao_faturamento.db")}";
+    ?? $"Data Source={AppPaths.DatabaseFile}";
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(dbPath));
 
@@ -96,13 +116,18 @@ builder.Services.AddScoped<EscalaUseCases>();
 
 // Licenciamento
 builder.Services.AddSingleton<LicencaService>();
+builder.WebHost.UseUrls("http://127.0.0.1:5005");
+builder.Logging.AddProvider(new FileLoggerProvider(AppPaths.LogsDir));
+
 
 // 5. Autenticação JWT Bearer
-var jwtKey =
-    builder.Configuration["Jwt:Key"]
-    ?? throw new InvalidOperationException(
-        "Chave 'Jwt:Key' não configurada. Execute o comando dotnet user-secrets."
-    );
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || builder.Environment.IsProduction())
+{
+    jwtKey = AppPaths.ObterOuGerarChaveJwt();
+    builder.Configuration["Jwt:Key"] = jwtKey;
+}
+
 
 builder
     .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -125,12 +150,18 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Cria o banco SQLite e aplica todas as migrations pendentes automaticamente ao iniciar
+// Cria o banco SQLite, aplica migrations e ativa o modo WAL
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+    db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
+
+    var backupService = scope.ServiceProvider.GetRequiredService<BackupService>();
+    backupService.ExecutarBackupDiarioSeNecessario();
 }
+
+
 
 app.UseExceptionHandler();
 
@@ -140,12 +171,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseRateLimiter();
+app.UseMiddleware<LicencaMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
-app.UseMiddleware<LicencaMiddleware>();
 
 // Endpoint de saúde (Fase 0.4)
 app.MapGet(

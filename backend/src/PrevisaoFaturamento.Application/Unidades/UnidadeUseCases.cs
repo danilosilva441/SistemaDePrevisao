@@ -54,13 +54,17 @@ public class CriarUnidadeUseCase
         Unidade u,
         Dinheiro? acumuladoMes = null,
         Dinheiro? projecaoMes = null,
-        Dinheiro? metaMes = null
+        Dinheiro? metaMes = null,
+        Dinheiro? mediaDiariaRealizada = null,
+        string tendencia = "ESTAVEL"
     )
     {
         var meta = metaMes ?? u.MetaMensal;
         var acumulado = acumuladoMes ?? Dinheiro.Zero;
         var projecao = projecaoMes ?? u.ProjecaoFaturamento;
+        var mediaDiaria = mediaDiariaRealizada ?? Dinheiro.Zero;
         var percentual = acumulado.CalcularPercentual(meta);
+        var percentualProjetado = projecao.CalcularPercentual(meta);
 
         return new UnidadeResponse(
             u.Id,
@@ -73,59 +77,91 @@ public class CriarUnidadeUseCase
             percentual,
             u.DataInicio,
             u.DataFim,
-            u.IsAtivo
+            u.IsAtivo,
+            percentualProjetado,
+            mediaDiaria.ValorReais,
+            tendencia
         );
     }
+
 }
 
 public class ListarUnidadesUseCase
 {
     private readonly IUnidadeRepository _repository;
     private readonly IFaturamentoDiarioRepository _faturamentoRepository;
+    private readonly MotorPrevisaoService _motorPrevisao;
 
     public ListarUnidadesUseCase(
         IUnidadeRepository repository,
-        IFaturamentoDiarioRepository faturamentoRepository
+        IFaturamentoDiarioRepository faturamentoRepository,
+        MotorPrevisaoService motorPrevisao
     )
     {
         _repository = repository;
         _faturamentoRepository = faturamentoRepository;
+        _motorPrevisao = motorPrevisao;
     }
 
     public async Task<Result<IReadOnlyList<UnidadeResponse>>> ExecutarAsync(
         Guid gestorId,
+        int? ano = null,
+        int? mes = null,
         CancellationToken cancellationToken = default
     )
     {
-        var unidades = await _repository.ListarPorGestorAsync(gestorId, cancellationToken);
-
         var hoje = DateOnly.FromDateTime(DateTime.Now);
-        var diasNoMes = DateTime.DaysInMonth(hoje.Year, hoje.Month);
-        var diasDecorridos = Math.Max(1, hoje.Day);
+        var anoAlvo = ano ?? hoje.Year;
+        var mesAlvo = mes ?? hoje.Month;
 
-        var totaisMensais = await _faturamentoRepository.ObterTotaisMensaisPorUnidadesAsync(
+        if (mesAlvo < 1 || mesAlvo > 12 || anoAlvo < 2000 || anoAlvo > 2100)
+            return Result<IReadOnlyList<UnidadeResponse>>.Failure(
+                "Competência (ano/mês) inválida.",
+                TipoErro.Validacao
+            );
+
+        var unidades = await _repository.ListarPorGestorAsync(gestorId, cancellationToken);
+        if (unidades.Count == 0)
+            return Result<IReadOnlyList<UnidadeResponse>>.Success([]);
+
+        var todosHistoricos = await _faturamentoRepository.ListarPorUnidadesAsync(
             unidades.Select(u => u.Id),
-            hoje.Year,
-            hoje.Month,
             cancellationToken
         );
+
+        var historicosPorUnidade = todosHistoricos
+            .GroupBy(f => f.UnidadeId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<FaturamentoDiario>)g.ToList());
 
         var response = unidades
             .Select(u =>
             {
-                // Dentro do Select de ExecutarAsync:
-                var metaAtual = u.ObterMetaDoMes(hoje.Year, hoje.Month);
-                var acumulado = totaisMensais.GetValueOrDefault(u.Id, Dinheiro.Zero);
-                var diasOpMes = Math.Max(1, u.ContarDiasOperacionais(hoje.Year, hoje.Month));
-                var diasOpDecorridos = Math.Max(
-                    1,
-                    u.ContarDiasOperacionais(hoje.Year, hoje.Month, 1, hoje.Day)
-                );
-                var projecaoCentavos = (long)
-                    Math.Round((decimal)acumulado.Centavos / diasOpDecorridos * diasOpMes);
-                var projecao = Dinheiro.DeCentavos(projecaoCentavos);
+                IReadOnlyList<FaturamentoDiario> historicoUnidade =
+                    historicosPorUnidade.TryGetValue(u.Id, out var lista) ? lista : [];
 
-                return CriarUnidadeUseCase.MapearParaResponse(u, acumulado, projecao, metaAtual);
+                var metaAtual = u.ObterMetaDoMes(anoAlvo, mesAlvo);
+                var totalCentavosMes = historicoUnidade
+                    .Where(f => f.Data.Year == anoAlvo && f.Data.Month == mesAlvo)
+                    .SelectMany(f => f.FaturamentosParciais.Where(p => p.IsAtivo))
+                    .Sum(p => p.Valor.Centavos);
+
+                var acumulado = Dinheiro.DeCentavos(totalCentavosMes);
+                var previsao = _motorPrevisao.Calcular(
+                    u,
+                    historicoUnidade,
+                    anoAlvo,
+                    mesAlvo,
+                    hoje
+                );
+
+                return CriarUnidadeUseCase.MapearParaResponse(
+                    u,
+                    acumulado,
+                    previsao.ProjecaoInteligente,
+                    metaAtual,
+                    previsao.MediaDiariaRealizada,
+                    previsao.Tendencia
+                );
             })
             .ToList();
 
@@ -134,23 +170,79 @@ public class ListarUnidadesUseCase
 
     public async Task<Result<ResumoGeralResponse>> ObterResumoGeralAsync(
         Guid gestorId,
+        int? ano = null,
+        int? mes = null,
         CancellationToken cancellationToken = default
     )
     {
-        var listagem = await ExecutarAsync(gestorId, cancellationToken);
+        var hoje = DateOnly.FromDateTime(DateTime.Now);
+        var anoAlvo = ano ?? hoje.Year;
+        var mesAlvo = mes ?? hoje.Month;
+
+        var listagem = await ExecutarAsync(gestorId, anoAlvo, mesAlvo, cancellationToken);
         if (listagem.IsFailure)
             return Result<ResumoGeralResponse>.Failure(listagem.ErrorMessage!, listagem.TipoErro);
 
-        var ativas = listagem.Data!.Where(u => u.IsAtivo).ToList();
+        var todas = listagem.Data!;
+        var ativas = todas.Where(u => u.IsAtivo).ToList();
 
         var metaTotal = ativas.Sum(u => u.MetaMensal);
         var acumuladoTotal = ativas.Sum(u => u.FaturamentoAcumuladoMes);
         var projecaoTotal = ativas.Sum(u => u.ProjecaoFaturamento);
         var saldoRestante = Math.Max(0m, metaTotal - acumuladoTotal);
+        var mediaDiariaAtual = Math.Round(ativas.Sum(u => u.MediaDiariaRealizada), 2);
 
         var percentualMeta = metaTotal > 0 ? Math.Round(acumuladoTotal / metaTotal * 100m, 1) : 0m;
         var percentualProjetado =
             metaTotal > 0 ? Math.Round(projecaoTotal / metaTotal * 100m, 1) : 0m;
+
+        var classificacaoPrevisao = percentualProjetado switch
+        {
+            >= 95m => "ALTA",
+            >= 70m => "MEDIA",
+            _ => "BAIXA",
+        };
+
+        var totalDiasMes = DateTime.DaysInMonth(anoAlvo, mesAlvo);
+        var ehMesAtual = anoAlvo == hoje.Year && mesAlvo == hoje.Month;
+        var ehMesPassado = anoAlvo < hoje.Year || (anoAlvo == hoje.Year && mesAlvo < hoje.Month);
+
+        var diaReferencia = ehMesAtual ? hoje.Day : ehMesPassado ? totalDiasMes : 0;
+        var diasRestantesMes = ehMesAtual
+            ? Math.Max(0, totalDiasMes - hoje.Day)
+            : ehMesPassado
+                ? 0
+                : totalDiasMes;
+
+        var rankingAtivas = ativas
+            .Where(u => u.MetaMensal > 0)
+            .Select(u => new OperacaoRankingDto(
+                u.Id,
+                u.Nome,
+                u.MetaMensal,
+                u.FaturamentoAcumuladoMes,
+                u.ProjecaoFaturamento,
+                u.PercentualAtingido,
+                u.PercentualProjetado,
+                u.Tendencia
+            ))
+            .ToList();
+
+        // Sem repetição entre os dois quadros:
+        // Melhores = projeção de 80% ou mais; Atenção = projeção abaixo de 80%
+        var topOperacoes = rankingAtivas
+            .Where(u => u.PercentualProjetado >= 80m)
+            .OrderByDescending(u => u.PercentualProjetado)
+            .ThenByDescending(u => u.PercentualAtingido)
+            .Take(3)
+            .ToList();
+
+        var operacoesAtencao = rankingAtivas
+            .Where(u => u.PercentualProjetado < 80m)
+            .OrderBy(u => u.PercentualProjetado)
+            .ThenBy(u => u.PercentualAtingido)
+            .Take(3)
+            .ToList();
 
         return Result<ResumoGeralResponse>.Success(
             new ResumoGeralResponse(
@@ -160,7 +252,17 @@ public class ListarUnidadesUseCase
                 saldoRestante,
                 projecaoTotal,
                 percentualMeta,
-                percentualProjetado
+                percentualProjetado,
+                anoAlvo,
+                mesAlvo,
+                diaReferencia,
+                totalDiasMes,
+                diasRestantesMes,
+                todas.Count,
+                mediaDiariaAtual,
+                classificacaoPrevisao,
+                topOperacoes,
+                operacoesAtencao
             )
         );
     }

@@ -102,4 +102,21 @@ public class FaturamentoDiarioRepository : IFaturamentoDiarioRepository
                 g => Dinheiro.DeCentavos(g.Sum(f => f.CalcularTotalParciaisAtivos().Centavos))
             );
     }
+
+    public async Task<IReadOnlyList<FaturamentoDiario>> ListarPorUnidadesAsync(
+    IEnumerable<Guid> unidadeIds,
+    CancellationToken ct = default
+)
+{
+    var ids = unidadeIds.ToList();
+    if (ids.Count == 0)
+        return [];
+
+    return await _context.FaturamentosDiarios
+        .AsNoTracking()
+        .Include(f => f.FaturamentosParciais)
+        .Where(f => ids.Contains(f.UnidadeId))
+        .ToListAsync(ct);
+}
+
 }

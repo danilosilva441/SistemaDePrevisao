@@ -10,6 +10,8 @@ public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
+   
+
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Unidade> Unidades => Set<Unidade>();
     public DbSet<FaturamentoDiario> FaturamentosDiarios => Set<FaturamentoDiario>();
@@ -22,4 +24,6 @@ public class AppDbContext : DbContext
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
+
+    
 }

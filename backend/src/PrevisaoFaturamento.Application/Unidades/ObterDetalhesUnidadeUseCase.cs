@@ -37,6 +37,9 @@ public record UnidadeDetalhesResponse(
     string Tendencia,
     decimal VariacaoTendenciaPercentual,
     string NivelConfiancaPrevisao,
+    decimal TotalFaturadoMesAnterior,
+    decimal? VariacaoMesAnteriorPercentual,
+    bool ComparativoMesAnteriorParcial,
     int TotalRegistros,
     bool IsAtivo,
     IReadOnlyList<PontoGraficoDiarioDto> SerieGrafico,
@@ -87,6 +90,34 @@ public class ObterDetalhesUnidadeUseCase
             .Sum(p => p.Valor.Centavos);
 
         var totalFaturado = Dinheiro.DeCentavos(totalCentavosMes);
+
+                // Comparativo com o mês anterior (mesmo recorte de dias se for o mês atual em andamento)
+        var ehMesAtual = anoAlvo == hoje.Year && mesAlvo == hoje.Month;
+        var mesAnteriorRef = new DateOnly(anoAlvo, mesAlvo, 1).AddMonths(-1);
+        var diasNoMesAnterior = DateTime.DaysInMonth(mesAnteriorRef.Year, mesAnteriorRef.Month);
+        var diaLimiteComparativo = ehMesAtual
+            ? Math.Min(hoje.Day, diasNoMesAnterior)
+            : diasNoMesAnterior;
+
+        var totalCentavosMesAnterior = historico
+            .Where(f =>
+                f.Data.Year == mesAnteriorRef.Year
+                && f.Data.Month == mesAnteriorRef.Month
+                && f.Data.Day <= diaLimiteComparativo
+            )
+            .SelectMany(f => f.FaturamentosParciais.Where(p => p.IsAtivo))
+            .Sum(p => p.Valor.Centavos);
+
+        var totalFaturadoMesAnterior = Dinheiro.DeCentavos(totalCentavosMesAnterior);
+
+        decimal? variacaoMesAnteriorPercentual = totalCentavosMesAnterior > 0
+            ? Math.Round(
+                (decimal)(totalCentavosMes - totalCentavosMesAnterior) / totalCentavosMesAnterior * 100m,
+                1
+            )
+            : null;
+
+
         var previsao = _motorPrevisao.Calcular(unidade, historico, anoAlvo, mesAlvo, hoje);
 
         var percentualMeta = totalFaturado.CalcularPercentual(metaDoMes);
@@ -145,6 +176,10 @@ public class ObterDetalhesUnidadeUseCase
             previsao.Tendencia,
             previsao.VariacaoTendenciaPercentual,
             previsao.NivelConfianca,
+            totalFaturadoMesAnterior.ValorReais,
+            variacaoMesAnteriorPercentual,
+            ehMesAtual,
+
             lancamentos.Count,
             unidade.IsAtivo,
             serieGrafico,

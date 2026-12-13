@@ -9,11 +9,21 @@
       </p>
     </div>
 
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        (click)="exportarCsv()"
+        [disabled]="exportandoCsv()"
+        class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+      >
+        {{ exportandoCsv() ? 'Exportando...' : 'Exportar CSV' }}
+      </button>
+
       <button (click)="irParaEscalas()"
         class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer">
         Gerenciar Escalas
       </button>
+
 
       <input type="month" [value]="mesSelecionado()" (change)="mudarMes($event)"
         class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm font-medium text-slate-700" />
@@ -37,7 +47,24 @@
         </p>
         <p class="text-xs text-slate-500 mt-1">
           {{ op.totalFaturadoMes | currency:'BRL':'symbol' }} / {{ op.metaMensal | currency:'BRL':'symbol' }}
+          
         </p>
+                <div class="mt-2">
+          @if (op.variacaoMesAnteriorPercentual !== null) {
+            <span
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold"
+              [class]="op.variacaoMesAnteriorPercentual >= 0
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'bg-rose-50 text-rose-700'"
+            >
+              {{ op.variacaoMesAnteriorPercentual > 0 ? '+' : '' }}{{ op.variacaoMesAnteriorPercentual | number:'1.1-1' }}%
+              {{ op.comparativoMesAnteriorParcial ? 'vs. mesmo período ant.' : 'vs. mês anterior' }}
+            </span>
+          } @else {
+            <span class="text-[11px] text-slate-400">Sem base no mês anterior</span>
+          }
+        </div>
+
       </div>
 
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-blue-500">
@@ -58,6 +85,17 @@
         </p>
         <p class="text-xs text-slate-500 mt-1">necessária por dia restante</p>
       </div>
+
+         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-orange-500">
+     <p class="text-sm text-slate-500 mb-1">Média Diária Necessária</p>
+     <p class="text-2xl font-bold text-orange-600">
+       {{ op.mediaDiariaNecessaria | currency:'BRL':'symbol' }}/dia
+     </p>
+     <p class="text-xs text-slate-500 mt-1">
+       {{ op.diasOperacionaisRestantes }} dias úteis restantes • Atual: {{ op.mediaDiariaRealizada | currency:'BRL':'symbol' }}/dia
+     </p>
+   </div>
+
 
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-purple-500">
         <p class="text-sm text-slate-500 mb-1">Registros</p>
@@ -112,6 +150,16 @@
             <span class="text-slate-500">Acumulado (Mês):</span>
             <span class="font-bold text-blue-600">{{ op.totalFaturadoMes | currency:'BRL':'symbol' }}</span>
           </div>
+
+                    <div class="flex justify-between items-center">
+            <span class="text-slate-500">
+              {{ op.comparativoMesAnteriorParcial ? 'Mês Anterior (mesmo período):' : 'Mês Anterior (fechado):' }}
+            </span>
+            <span class="font-semibold text-slate-700">
+              {{ op.totalFaturadoMesAnterior | currency:'BRL':'symbol' }}
+            </span>
+          </div>
+
 
         </div>
         <div class="flex justify-between items-start gap-2">

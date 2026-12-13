@@ -4,6 +4,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import { AuthStore } from '../core/auth/auth.store';
 import { LayoutStore } from './layout.store';
+import { SistemaService } from '../core/sistema/sistema.service';
+
 
 @Component({
   selector: 'app-header',
@@ -86,5 +88,33 @@ export class AppHeaderComponent {
   sair(): void {
     this.showUserMenu.set(false);
     this.authStore.sair();
+  }
+
+    private readonly sistemaService = inject(SistemaService);
+  readonly baixandoBackup = signal(false);
+
+  baixarBackup(): void {
+    if (this.baixandoBackup()) return;
+    this.baixandoBackup.set(true);
+
+    this.sistemaService.baixarBackup().subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const data = new Date().toLocaleDateString('en-CA');
+
+        link.href = url;
+        link.download = `backup-previsao-${data}.db`;
+        link.click();
+        URL.revokeObjectURL(url);
+
+        this.baixandoBackup.set(false);
+        this.showUserMenu.set(false);
+      },
+      error: () => {
+        this.baixandoBackup.set(false);
+        alert('Não foi possível gerar o backup agora.');
+      },
+    });
   }
 }

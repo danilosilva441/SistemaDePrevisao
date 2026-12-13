@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PrevisaoFaturamento.Application.Unidades;
 using PrevisaoFaturamento.Domain.Shared;
+using PrevisaoFaturamento.Api.Infra;
+using PrevisaoFaturamento.Application.Identidade;
 
 namespace PrevisaoFaturamento.Api.Controllers;
 
@@ -54,11 +56,22 @@ public class UnidadesController : ControllerBase
 
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<UnidadeResponse>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> Listar(CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Listar(
+        [FromQuery] int? ano,
+        [FromQuery] int? mes,
+        CancellationToken cancellationToken
+    )
     {
-        var result = await _listarUnidades.ExecutarAsync(ObterGestorId(), cancellationToken);
-        return Ok(result.Data);
+        var result = await _listarUnidades.ExecutarAsync(
+            ObterGestorId(),
+            ano,
+            mes,
+            cancellationToken
+        );
+        return result.IsSuccess ? Ok(result.Data) : ToProblemResult(result);
     }
+
 
     [HttpGet("{id:guid}/detalhes")]
     [ProducesResponseType(typeof(UnidadeDetalhesResponse), StatusCodes.Status200OK)]
@@ -136,14 +149,22 @@ public class UnidadesController : ControllerBase
 
     [HttpGet("resumo-geral")]
     [ProducesResponseType(typeof(ResumoGeralResponse), StatusCodes.Status200OK)]
-    public async Task<IActionResult> ObterResumoGeral(CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ObterResumoGeral(
+        [FromQuery] int? ano,
+        [FromQuery] int? mes,
+        CancellationToken cancellationToken
+    )
     {
         var result = await _listarUnidades.ObterResumoGeralAsync(
             ObterGestorId(),
+            ano,
+            mes,
             cancellationToken
         );
         return result.IsSuccess ? Ok(result.Data) : ToProblemResult(result);
     }
+
 
     [HttpPut("{id:guid}/funcionamento")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -163,4 +184,40 @@ public class UnidadesController : ControllerBase
         );
         return result.IsSuccess ? NoContent() : ToProblemResult(result);
     }
+
+        [HttpGet("{id:guid}/exportar")]
+    public async Task<IActionResult> ExportarCsv(
+        Guid id,
+        [FromQuery] int? ano,
+        [FromQuery] int? mes,
+        CancellationToken ct
+    )
+    {
+        var hoje = DateTime.Now;
+        var anoAlvo = ano ?? hoje.Year;
+        var mesAlvo = mes ?? hoje.Month;
+
+        // Use exatamente a mesma chamada do seu endpoint ObterDetalhes
+        var result = await _obterDetalhesUnidade.ExecutarAsync(
+            id,
+            ObterGestorId(),
+            anoAlvo,
+            mesAlvo,
+            ct
+        );
+
+        if (result.IsFailure)
+            return ToProblemResult(result);
+
+        var bytes = RelatorioCsvService.GerarCsvMensal(result.Data!, anoAlvo, mesAlvo);
+        var nomeSeguro = string.Concat(
+                result.Data!.Nome.Select(c => char.IsLetterOrDigit(c) ? c : '-')
+            )
+            .Trim('-')
+            .ToLowerInvariant();
+
+        var nomeArquivo = $"relatorio-{nomeSeguro}-{anoAlvo}-{mesAlvo:00}.csv";
+        return File(bytes, "text/csv; charset=utf-8", nomeArquivo);
+    }
+
 }

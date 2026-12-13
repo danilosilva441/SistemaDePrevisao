@@ -10,15 +10,18 @@ export interface CriarUnidadeRequest {
 export interface UnidadeResponse {
   id: string;
   nome: string;
-  descricao?: string;
-  endereco?: string;
+  descricao: string | null;
+  endereco: string | null;
   metaMensal: number;
   projecaoFaturamento: number;
   faturamentoAcumuladoMes: number;
   percentualAtingido: number;
   dataInicio: string;
-  dataFim?: string;
+  dataFim: string | null;
   isAtivo: boolean;
+  percentualProjetado: number;
+  mediaDiariaRealizada: number;
+  tendencia: 'SUBINDO' | 'CAINDO' | 'ESTAVEL' | string;
 }
 
 export interface LancamentoResumoDto {
@@ -35,6 +38,17 @@ export interface PontoGraficoDiarioDto {
   valorAcumulado: number;
 }
 
+export interface OperacaoRankingDto {
+  id: string;
+  nome: string;
+  metaMensal: number;
+  faturamentoAcumuladoMes: number;
+  projecaoFaturamento: number;
+  percentualAtingido: number;
+  percentualProjetado: number;
+  tendencia: 'SUBINDO' | 'CAINDO' | 'ESTAVEL' | string;
+}
+
 export interface ResumoGeralResponse {
   totalOperacoesAtivas: number;
   metaTotalMes: number;
@@ -43,6 +57,16 @@ export interface ResumoGeralResponse {
   projecaoTotalMes: number;
   percentualMetaGeral: number;
   percentualProjetadoGeral: number;
+  ano: number;
+  mes: number;
+  diaReferencia: number;
+  totalDiasMes: number;
+  diasRestantesMes: number;
+  totalOperacoes: number;
+  mediaDiariaAtual: number;
+  classificacaoPrevisao: 'ALTA' | 'MEDIA' | 'BAIXA' | string;
+  topOperacoes: OperacaoRankingDto[];
+  operacoesAtencao: OperacaoRankingDto[];
 }
 
 export interface AtualizarFuncionamentoRequest {
@@ -73,6 +97,10 @@ export interface UnidadeDetalhesResponse {
   tendencia: 'SUBINDO' | 'ESTAVEL' | 'CAINDO';
   variacaoTendenciaPercentual: number;
   nivelConfiancaPrevisao: 'BAIXA' | 'MEDIA' | 'ALTA';
+  totalFaturadoMesAnterior: number;
+  variacaoMesAnteriorPercentual: number | null;
+  comparativoMesAnteriorParcial: boolean;
+
   totalRegistros: number;
   isAtivo: boolean;
   serieGrafico: PontoGraficoDiarioDto[];

@@ -219,7 +219,8 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
     this.router.navigate(['/dashboard']);
   }
 
-  readonly mesSelecionado = signal(new Date().toISOString().slice(0, 7)); // yyyy-MM
+  readonly mesSelecionado = signal(new Date().toLocaleDateString('en-CA').slice(0, 7)); // yyyy-MM
+
 
   mudarMes(event: Event): void {
     const valor = (event.target as HTMLInputElement).value;
@@ -337,4 +338,39 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
       .filter(Boolean)
       .join(', ');
   }
+
+    readonly exportandoCsv = signal(false);
+
+  exportarCsv(): void {
+    const op = this.unidadeStore.detalhes();
+    if (!op || this.exportandoCsv()) return;
+
+    const [ano, mes] = this.mesSelecionado().split('-').map(Number);
+    this.exportandoCsv.set(true);
+
+    this.unidadeStore.exportarCsv(this.unidadeId, ano, mes).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const nomeSeguro = op.nome
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-zA-Z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+          .toLowerCase();
+
+        link.href = url;
+        link.download = `relatorio-${nomeSeguro}-${ano}-${String(mes).padStart(2, '0')}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+
+        this.exportandoCsv.set(false);
+      },
+      error: () => {
+        this.exportandoCsv.set(false);
+        alert('Não foi possível exportar o relatório deste mês.');
+      },
+    });
+  }
+
 }

@@ -16,14 +16,16 @@ export interface NovoFaturamentoEvent {
 export class FaturamentoFormComponent {
   private readonly fb = inject(FormBuilder);
 
+  readonly hojeIso = new Date().toLocaleDateString('en-CA');
   readonly errorMessage = input<string | null>(null);
   readonly carregando = input<boolean>(false);
   readonly submitFaturamento = output<NovoFaturamentoEvent>();
 
   readonly form = this.fb.nonNullable.group({
     valor: [0, [Validators.required, Validators.min(0.01)]],
-    data: [new Date().toLocaleDateString('en-CA'), Validators.required]
+    data: [this.hojeIso, Validators.required],
   });
+
 
   onSubmit(): void {
     if (this.form.invalid) return;

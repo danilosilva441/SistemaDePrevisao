@@ -48,7 +48,7 @@ export class FaturamentoStore {
         this._faturamento.set(res);
         this._carregando.set(false);
       }),
-      catchError(err => this.tratarErro(err))
+      catchError((err: HttpErrorResponse) => this.tratarErro(err))
     );
   }
 
@@ -61,7 +61,7 @@ export class FaturamentoStore {
         this._faturamento.set(res);
         this._carregando.set(false);
       }),
-      catchError(err => this.tratarErro(err))
+      catchError((err: HttpErrorResponse) => this.tratarErro(err))
     );
   }
 
@@ -74,7 +74,7 @@ export class FaturamentoStore {
         this._faturamento.set(res);
         this._carregando.set(false);
       }),
-      catchError(err => this.tratarErro(err))
+      catchError((err: HttpErrorResponse) => this.tratarErro(err))
     );
   }
 
@@ -92,10 +92,20 @@ export class FaturamentoStore {
     }
 
     const problem = err.error;
-    const mensagem = problem?.detail || 'Erro ao processar a requisição.';
+    let mensagem = 'Erro ao processar a requisição.';
+
+    if (typeof problem === 'string' && problem.trim()) {
+      mensagem = problem;
+    } else if (problem?.detail) {
+      mensagem = problem.detail;
+    } else if (problem?.title) {
+      mensagem = problem.title;
+    }
+
     this._erro.set(mensagem);
     return throwError(() => err);
   }
+
 
   // Adicione junto aos outros signals privados:
   private readonly _historico = signal<FaturamentoDiarioResponse[]>([]);
@@ -113,7 +123,7 @@ export class FaturamentoStore {
         this._historico.set(res);
         this._carregando.set(false);
       }),
-      catchError(err => this.tratarErro(err))
+      catchError((err: HttpErrorResponse) => this.tratarErro(err))
     );
   }
 
@@ -128,4 +138,6 @@ export class FaturamentoStore {
         catchError((err) => this.tratarErro(err))
       );
   }
+
+  
 }
