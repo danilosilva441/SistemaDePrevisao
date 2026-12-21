@@ -17,18 +17,21 @@ public class UnidadesController : ControllerBase
     private readonly ListarUnidadesUseCase _listarUnidades;
     private readonly DesativarUnidadeUseCase _desativarUnidade;
     private readonly ObterDetalhesUnidadeUseCase _obterDetalhesUnidade;
+    private readonly GerenciarTarifarioUseCase _gerenciarTarifario;
 
     public UnidadesController(
         CriarUnidadeUseCase criarUnidade,
         ListarUnidadesUseCase listarUnidades,
         DesativarUnidadeUseCase desativarUnidade,
-        ObterDetalhesUnidadeUseCase obterDetalhesUnidade
+        ObterDetalhesUnidadeUseCase obterDetalhesUnidade,
+        GerenciarTarifarioUseCase gerenciarTarifario
     )
     {
         _criarUnidade = criarUnidade;
         _listarUnidades = listarUnidades;
         _desativarUnidade = desativarUnidade;
         _obterDetalhesUnidade = obterDetalhesUnidade;
+        _gerenciarTarifario = gerenciarTarifario;
     }
 
     private Guid ObterGestorId()
@@ -219,5 +222,41 @@ public class UnidadesController : ControllerBase
         var nomeArquivo = $"relatorio-{nomeSeguro}-{anoAlvo}-{mesAlvo:00}.csv";
         return File(bytes, "text/csv; charset=utf-8", nomeArquivo);
     }
+
+        [HttpPatch("{id:guid}/controle-vagas")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AtualizarControleVagas(
+        Guid id,
+        [FromBody] AtualizarControleVagasRequest request,
+        CancellationToken ct)
+    {
+        var result = await _gerenciarTarifario.AtualizarControleVagasAsync(
+            id, ObterGestorId(), request.PossuiControleVagas, ct);
+        return result.IsSuccess ? NoContent() : ToProblemResult(result);
+    }
+
+    [HttpGet("{id:guid}/tarifario")]
+    [ProducesResponseType(typeof(TarifarioUnidadeResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ObterTarifario(Guid id, CancellationToken ct)
+    {
+        var result = await _gerenciarTarifario.ObterAsync(id, ObterGestorId(), ct);
+        return result.IsSuccess ? Ok(result.Data) : ToProblemResult(result);
+    }
+
+    [HttpPut("{id:guid}/tarifario")]
+    [ProducesResponseType(typeof(TarifarioUnidadeResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SalvarTarifario(
+        Guid id,
+        [FromBody] SalvarTarifarioRequest request,
+        CancellationToken ct)
+    {
+        var result = await _gerenciarTarifario.SalvarAsync(id, ObterGestorId(), request, ct);
+        return result.IsSuccess ? Ok(result.Data) : ToProblemResult(result);
+    }
+
 
 }

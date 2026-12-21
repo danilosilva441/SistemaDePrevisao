@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PrevisaoFaturamento.Domain.Shared;
 using PrevisaoFaturamento.Domain.Unidades;
+using PrevisaoFaturamento.Domain.Vagas;
 
 namespace PrevisaoFaturamento.Infrastructure.Unidades;
 
@@ -45,6 +46,9 @@ public class UnidadeConfiguration : IEntityTypeConfiguration<Unidade>
         builder.Property(u => u.CriadoEm).IsRequired();
 
         builder.Property(u => u.AtualizadoEm);
+
+        builder.Property(u => u.PossuiControleVagas).HasDefaultValue(false);
+
 
         // Índice para buscas rápidas por Gestor
         builder.HasIndex(u => u.UsuarioId);

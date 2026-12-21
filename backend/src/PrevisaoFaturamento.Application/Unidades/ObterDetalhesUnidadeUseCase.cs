@@ -43,7 +43,12 @@ public record UnidadeDetalhesResponse(
     int TotalRegistros,
     bool IsAtivo,
     IReadOnlyList<PontoGraficoDiarioDto> SerieGrafico,
-    IReadOnlyList<LancamentoResumoDto> Lancamentos);
+    IReadOnlyList<LancamentoResumoDto> Lancamentos,
+    bool PossuiControleVagas,
+    TarifaOperacaoDto? Tarifa,
+    IReadOnlyList<PlanoMensalistaDto> PlanosMensalistas,
+    AnaliseTarifariaPrevisaoDto? AnaliseTarifaria);
+
 
 
 public class ObterDetalhesUnidadeUseCase
@@ -51,15 +56,19 @@ public class ObterDetalhesUnidadeUseCase
     private readonly IUnidadeRepository _unidadeRepo;
     private readonly IFaturamentoDiarioRepository _faturamentoRepo;
     private readonly MotorPrevisaoService _motorPrevisao;
+    private readonly ITarifarioRepository _tarifarioRepo;
 
     public ObterDetalhesUnidadeUseCase(
         IUnidadeRepository unidadeRepo,
         IFaturamentoDiarioRepository faturamentoRepo,
-        MotorPrevisaoService motorPrevisao)
+        MotorPrevisaoService motorPrevisao,
+        ITarifarioRepository tarifarioRepo)
     {
         _unidadeRepo = unidadeRepo;
         _faturamentoRepo = faturamentoRepo;
         _motorPrevisao = motorPrevisao;
+        _tarifarioRepo = tarifarioRepo;
+        
     }
 
     public async Task<Result<UnidadeDetalhesResponse>> ExecutarAsync(
@@ -130,6 +139,17 @@ public class ObterDetalhesUnidadeUseCase
             ? (long)Math.Round((decimal)saldoRestanteCentavos / previsao.DiasOperacionaisRestantes)
             : 0;
         var mediaNecessaria = Dinheiro.DeCentavos(mediaNecessariaCentavos);
+        var tarifa = await _tarifarioRepo.ObterTarifaAsync(unidadeId, ct);
+var planos = await _tarifarioRepo.ListarPlanosAsync(unidadeId, ct);
+var tarifarioMapeado = GerenciarTarifarioUseCase.MapearResponse(unidadeId, tarifa, planos);
+
+var analiseTarifaria = _motorPrevisao.CalcularAnaliseTarifaria(
+    tarifa,
+    planos,
+    metaDoMes,
+    mediaNecessaria,
+    previsao.DiasOperacionaisMes);
+
 
         var serieGrafico = new List<PontoGraficoDiarioDto>();
         long acumuladoCentavos = 0;
@@ -179,11 +199,17 @@ public class ObterDetalhesUnidadeUseCase
             totalFaturadoMesAnterior.ValorReais,
             variacaoMesAnteriorPercentual,
             ehMesAtual,
+            
 
             lancamentos.Count,
             unidade.IsAtivo,
             serieGrafico,
-            lancamentos);
+            lancamentos,
+            unidade.PossuiControleVagas,
+tarifarioMapeado.Tarifa,
+tarifarioMapeado.PlanosMensalistas,
+analiseTarifaria
+);
 
         return Result<UnidadeDetalhesResponse>.Success(response);
     }

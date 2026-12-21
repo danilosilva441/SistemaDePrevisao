@@ -1,3 +1,10 @@
+import {
+  AnaliseTarifariaPrevisaoDto,
+  PlanoMensalistaDto,
+  TarifaOperacaoDto
+} from '../vagas/vagas.models';
+
+
 export interface CriarUnidadeRequest {
   nome: string;
   descricao?: string;
@@ -5,6 +12,8 @@ export interface CriarUnidadeRequest {
   metaMensal: number;
   dataInicio?: string;
   dataFim?: string;
+  possuiControleVagas?: boolean;
+
 }
 
 export interface UnidadeResponse {
@@ -22,6 +31,8 @@ export interface UnidadeResponse {
   percentualProjetado: number;
   mediaDiariaRealizada: number;
   tendencia: 'SUBINDO' | 'CAINDO' | 'ESTAVEL' | string;
+  possuiControleVagas?: boolean;
+
 }
 
 export interface LancamentoResumoDto {
@@ -105,4 +116,12 @@ export interface UnidadeDetalhesResponse {
   isAtivo: boolean;
   serieGrafico: PontoGraficoDiarioDto[];
   lancamentos: LancamentoResumoDto[];
+
+  possuiControleVagas: boolean;
+tarifa: TarifaOperacaoDto | null;
+planosMensalistas: PlanoMensalistaDto[];
+analiseTarifaria: AnaliseTarifariaPrevisaoDto | null;
+
 }
+
+

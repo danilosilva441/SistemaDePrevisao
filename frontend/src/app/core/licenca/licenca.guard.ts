@@ -3,7 +3,9 @@ import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { LicencaService } from './licenca.service';
 
-export const licencaGuard: CanActivateFn = () => {
+export const licencaGuard: CanActivateFn = (_route, state) => {
+  if (state.url.startsWith('/ativacao')) return true;
+
   const licencaService = inject(LicencaService);
   const router = inject(Router);
 

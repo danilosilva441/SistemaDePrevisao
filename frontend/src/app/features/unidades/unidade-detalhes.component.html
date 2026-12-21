@@ -3,11 +3,9 @@
   @if (unidadeStore.detalhes(); as op) {
 
   <!-- ============================================================
-         CABEÇALHO: título à esquerda, ações à direita
-         ============================================================ -->
-  <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-6 gap-4">
-
-    <!-- Título + voltar -->
+       CABEÇALHO
+       ============================================================ -->
+  <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 gap-4">
     <div class="min-w-0">
       <button type="button" (click)="voltar()" class="inline-flex items-center text-blue-600 hover:text-blue-800
                  font-medium text-sm transition-colors cursor-pointer mb-2
@@ -23,10 +21,14 @@
       </p>
     </div>
 
-    <!-- Ações -->
     <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
       <input type="month" [value]="mesSelecionado()" (change)="mudarMes($event)" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm font-medium text-slate-700
                  focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+      <button type="button" (click)="abrirModalTarifario()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium
+                 px-3.5 py-2 rounded-lg transition-colors cursor-pointer">
+        Tarifário & Mensalistas
+      </button>
 
       <button type="button" (click)="irParaEscalas()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium
                  px-4 py-2 rounded-lg transition-colors cursor-pointer
@@ -43,14 +45,42 @@
     </div>
   </div>
 
+  <!-- ============================================================
+       ABAS DA OPERAÇÃO
+       ============================================================ -->
+  <div class="flex items-center gap-2 border-b border-slate-200 mb-6">
+    <button
+      type="button"
+      (click)="abaAtiva.set('geral')"
+      class="px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer"
+      [class]="abaAtiva() === 'geral'
+        ? 'border-blue-600 text-blue-600'
+        : 'border-transparent text-slate-500 hover:text-slate-700'">
+      Visão Geral & Faturamento
+    </button>
+
+    @if (op.possuiControleVagas) {
+      <button
+        type="button"
+        (click)="abaAtiva.set('vagas')"
+        class="px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer"
+        [class]="abaAtiva() === 'vagas'
+          ? 'border-blue-600 text-blue-600'
+          : 'border-transparent text-slate-500 hover:text-slate-700'">
+        Controle de Vagas
+      </button>
+    }
+  </div>
+
+  @if (abaAtiva() === 'vagas' && op.possuiControleVagas) {
+    <app-unidade-vagas [unidadeIdInput]="op.id" />
+  } @else {
   <div class="space-y-6">
 
     <!-- ============================================================
-           KPIs — 5 cards, grid adaptativo
-           ============================================================ -->
+         KPIs — 5 cards
+         ============================================================ -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-
-      <!-- 1. Meta Atingida -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-500">
         <p class="text-sm text-slate-500 mb-1">Meta Atingida</p>
         <p class="text-2xl font-bold" [class.text-emerald-600]="op.percentualMeta >= 100"
@@ -67,8 +97,7 @@
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold" [class]="op.variacaoMesAnteriorPercentual >= 0
                   ? 'bg-emerald-50 text-emerald-700'
                   : 'bg-rose-50 text-rose-700'">
-            {{ op.variacaoMesAnteriorPercentual > 0 ? '+' : '' }}{{ op.variacaoMesAnteriorPercentual | number:'1.1-1'
-            }}%
+            {{ op.variacaoMesAnteriorPercentual > 0 ? '+' : '' }}{{ op.variacaoMesAnteriorPercentual | number:'1.1-1' }}%
             {{ op.comparativoMesAnteriorParcial ? 'vs. mesmo período ant.' : 'vs. mês anterior' }}
           </span>
           } @else {
@@ -77,7 +106,6 @@
         </div>
       </div>
 
-      <!-- 2. Saldo Restante -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-blue-500">
         <p class="text-sm text-slate-500 mb-1">Saldo Restante</p>
         <p class="text-2xl font-bold text-blue-600">
@@ -86,7 +114,6 @@
         <p class="text-xs text-slate-500 mt-1">para bater a meta</p>
       </div>
 
-      <!-- 3. Média Diária Realizada -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-orange-500">
         <p class="text-sm text-slate-500 mb-1">Média Diária Realizada</p>
         <p class="text-2xl font-bold text-orange-600">
@@ -97,7 +124,6 @@
         </p>
       </div>
 
-      <!-- 4. Média Diária Necessária -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-amber-500">
         <p class="text-sm text-slate-500 mb-1">Média Diária Necessária</p>
         <p class="text-2xl font-bold text-amber-600">
@@ -108,7 +134,6 @@
         </p>
       </div>
 
-      <!-- 5. Registros -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-purple-500">
         <p class="text-sm text-slate-500 mb-1">Registros</p>
         <p class="text-2xl font-bold text-purple-600">{{ op.totalRegistros }}</p>
@@ -117,9 +142,101 @@
     </div>
 
     <!-- ============================================================
-           GRÁFICOS
-           ⚠️ Chart.js precisa de maintainAspectRatio: false no TS
-           ============================================================ -->
+         INTELIGÊNCIA TARIFÁRIA (Apoio à Meta)
+         ============================================================ -->
+    @if (op.analiseTarifaria; as analise) {
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-3.5">
+          <p class="text-xs text-amber-800 font-medium">Equivalência / Dia Restante (Diárias)</p>
+          <p class="text-lg font-bold text-amber-700 mt-1 tabular-nums">
+            @if (analise.diariasEquivalentesDiaRestante !== null) {
+              {{ analise.diariasEquivalentesDiaRestante }} diárias/dia
+            } @else {
+              Não aplicável
+            }
+          </p>
+          @if (op.tarifa && op.tarifa.valorDiaria > 0) {
+            <p class="text-[11px] text-amber-800/80 mt-0.5">
+              Diária {{ op.tarifa.horasDiaria }}h a {{ op.tarifa.valorDiaria | currency:'BRL':'symbol' }}
+            </p>
+          } @else {
+            <p class="text-[11px] text-amber-800/70 mt-0.5">
+              Operação sem cobrança de diária
+            </p>
+          }
+        </div>
+
+        <button type="button" (click)="abrirModalTarifario()"
+          class="text-xs font-semibold text-blue-600 hover:text-blue-800 underline cursor-pointer">
+          Editar Tarifário
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3.5">
+          <p class="text-xs text-emerald-800 font-medium">Base Mensalistas ({{ analise.totalMensalistasAtivos }} ativos)</p>
+          <p class="text-lg font-bold text-emerald-700 mt-1 tabular-nums">
+            {{ analise.receitaRecorrenteMensalistas | currency:'BRL':'symbol' }}
+          </p>
+          <p class="text-[11px] text-emerald-700/80 mt-0.5">
+            {{ analise.percentualMetaPorMensalistas | number:'1.1-1' }}% da meta mensal
+            @if (analise.ticketMedioMensalista > 0) {
+              · ticket médio {{ analise.ticketMedioMensalista | currency:'BRL':'symbol' }}
+            }
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-blue-200 bg-blue-50/50 p-3.5">
+          <p class="text-xs text-blue-800 font-medium">Meta Líquida de Rotativo</p>
+          <p class="text-lg font-bold text-blue-700 mt-1 tabular-nums">
+            {{ analise.metaRotativoMensal | currency:'BRL':'symbol' }}
+          </p>
+          <p class="text-[11px] text-blue-700/80 mt-0.5">
+            {{ analise.metaDiariaRotativo | currency:'BRL':'symbol' }}/dia operacional
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-3.5">
+          <p class="text-xs text-amber-800 font-medium">Equivalência / Dia Restante (Diárias)</p>
+          <p class="text-lg font-bold text-amber-700 mt-1 tabular-nums">
+            @if (analise.diariasEquivalentesDiaRestante !== null) {
+              {{ analise.diariasEquivalentesDiaRestante }} diárias/dia
+            } @else {
+              —
+            }
+          </p>
+          @if (op.tarifa; as t) {
+            <p class="text-[11px] text-amber-800/80 mt-0.5">
+              Diária {{ t.horasDiaria }}h a {{ t.valorDiaria | currency:'BRL':'symbol' }}
+            </p>
+          }
+        </div>
+
+        <div class="rounded-lg border border-indigo-200 bg-indigo-50/50 p-3.5">
+          <p class="text-xs text-indigo-800 font-medium">Equivalência / Dia Restante (Avulsos)</p>
+          <p class="text-lg font-bold text-indigo-700 mt-1 tabular-nums">
+            @if (analise.ticketsDuasHorasEquivalentesDiaRestante !== null) {
+              {{ analise.ticketsDuasHorasEquivalentesDiaRestante }} tickets (2h)
+            } @else if (analise.primeirasHorasEquivalentesDiaRestante !== null) {
+              {{ analise.primeirasHorasEquivalentesDiaRestante }} tickets (1h)
+            } @else {
+              —
+            }
+          </p>
+          @if (analise.primeirasHorasEquivalentesDiaRestante !== null) {
+            <p class="text-[11px] text-indigo-800/80 mt-0.5">
+              ou {{ analise.primeirasHorasEquivalentesDiaRestante }} entradas de 1ª hora/dia
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+    }
+
+    <!-- ============================================================
+         GRÁFICOS
+         ============================================================ -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <h2 class="text-sm font-bold text-slate-700 mb-3">Evolução no Mês</h2>
@@ -149,17 +266,13 @@
     </div>
 
     <!-- ============================================================
-           CONTEÚDO PRINCIPAL
-           ============================================================ -->
+         CONTEÚDO PRINCIPAL
+         ============================================================ -->
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
-      <!-- ========== RESUMO DA OPERAÇÃO ========== -->
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200
-            flex flex-col xl:h-155">
-
-        <!-- Conteúdo (rola se necessário) -->
+      <!-- RESUMO DA OPERAÇÃO -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col xl:h-155">
         <div class="flex-1 min-h-0 overflow-y-auto space-y-4 pr-1">
-
           <div>
             <h2 class="text-lg font-bold text-slate-900 mb-1">Informações da Operação</h2>
             <p class="text-sm text-slate-600 leading-relaxed">
@@ -167,7 +280,6 @@
             </p>
           </div>
 
-          <!-- Bloco de metas -->
           <div class="pt-4 border-t border-slate-200 space-y-3 text-sm">
             <div class="flex justify-between items-center gap-3">
               <span class="text-slate-500">Meta Mensal ({{ mesSelecionado() }}):</span>
@@ -220,6 +332,46 @@
             </div>
           </div>
 
+          <!-- Tarifário Resumido -->
+          <div class="flex justify-between items-start gap-3 pt-4 border-t border-slate-200 text-sm">
+            <span class="text-slate-500">Tarifário:</span>
+            <div class="text-right">
+              @if (op.tarifa; as t) {
+                <div class="font-medium text-slate-800 text-xs">
+                  1ªh {{ t.valorPrimeiraHora | currency:'BRL':'symbol' }} ·
+                  Add {{ t.valorHoraAdicional | currency:'BRL':'symbol' }} ·
+                  Diária ({{ t.horasDiaria }}h) {{ t.valorDiaria | currency:'BRL':'symbol' }}
+                </div>
+              } @else {
+                <div class="text-xs text-slate-400">Não configurado</div>
+              }
+              <button type="button" (click)="abrirModalTarifario()"
+                class="text-xs text-blue-600 hover:text-blue-800 underline cursor-pointer mt-1">
+                {{ op.tarifa ? 'Editar tarifário' : 'Configurar tarifário' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Controle de Vagas Toggle -->
+          <div class="flex justify-between items-center gap-3 pt-4 border-t border-slate-200 text-sm">
+            <div>
+              <span class="text-slate-700 font-medium block">Controle de Vagas</span>
+              <span class="text-xs text-slate-500">
+                {{ op.possuiControleVagas ? 'Aba de vagas habilitada' : 'Desativado nesta operação' }}
+              </span>
+            </div>
+            <button
+              type="button"
+              [disabled]="alternandoControleVagas()"
+              (click)="alternarControleVagas()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+              [class]="op.possuiControleVagas
+                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'">
+              {{ op.possuiControleVagas ? 'Ativado' : 'Ativar' }}
+            </button>
+          </div>
+
           <!-- Projeção -->
           <div class="flex justify-between items-center gap-3 pt-4 border-t border-slate-200">
             <span class="text-slate-500 text-sm">Projeção para fim do Mês:</span>
@@ -236,10 +388,10 @@
           <!-- Tendência + Confiança -->
           <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-200">
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold" [class]="op.tendencia === 'SUBINDO'
-            ? 'bg-emerald-100 text-emerald-700'
-            : op.tendencia === 'CAINDO'
-              ? 'bg-rose-100 text-rose-700'
-              : 'bg-slate-100 text-slate-600'">
+              ? 'bg-emerald-100 text-emerald-700'
+              : op.tendencia === 'CAINDO'
+                ? 'bg-rose-100 text-rose-700'
+                : 'bg-slate-100 text-slate-600'">
               Tendência: {{ op.tendencia }}
               @if (op.variacaoTendenciaPercentual !== 0) {
               ({{ op.variacaoTendenciaPercentual > 0 ? '+' : '' }}{{ op.variacaoTendenciaPercentual }}%)
@@ -251,7 +403,6 @@
           </div>
         </div>
 
-        <!-- Botão — fixo no rodapé -->
         <div class="pt-4 border-t border-slate-200 shrink-0">
           <button type="button" (click)="alternarStatusUnidade()"
             [class]="op.isAtivo ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'" class="w-full text-white text-sm font-semibold py-2.5 px-4 rounded-lg transition-colors cursor-pointer
@@ -261,11 +412,8 @@
         </div>
       </div>
 
-      <!-- ========== FATURAMENTOS ========== -->
-      <div class="xl:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200
-            flex flex-col xl:h-155">
-
-        <!-- Header -->
+      <!-- FATURAMENTOS -->
+      <div class="xl:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col xl:h-155">
         <div class="flex items-center justify-between mb-3 shrink-0">
           <h2 class="text-lg font-bold text-slate-900">Faturamentos Registrados</h2>
           <span class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
@@ -273,12 +421,8 @@
           </span>
         </div>
 
-        <!-- Lista/Tabela — rola internamente -->
         <div class="flex-1 min-h-0 overflow-y-auto mb-3 pr-1">
-
           @if (op.lancamentos.length > 0) {
-
-          <!-- Mobile -->
           <ul class="md:hidden space-y-2">
             @for (item of op.lancamentos; track item.id) {
             <li class="border border-slate-200 rounded-lg p-3">
@@ -303,12 +447,10 @@
             }
           </ul>
 
-          <!-- Desktop -->
           <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-sm">
               <caption class="sr-only">Faturamentos registrados</caption>
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-xs
-                        sticky top-0 z-10">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-xs sticky top-0 z-10">
                 <tr>
                   <th scope="col" class="px-3 py-2.5 font-semibold">Data</th>
                   <th scope="col" class="px-3 py-2.5 font-semibold">Valor</th>
@@ -339,7 +481,6 @@
               </tbody>
             </table>
           </div>
-
           } @else {
           <div class="text-center py-8 border-2 border-dashed border-slate-200 rounded-lg text-slate-500 text-sm">
             Nenhum faturamento registrado para esta operação.
@@ -347,7 +488,6 @@
           }
         </div>
 
-        <!-- Formulário — fixo no rodapé -->
         <div class="shrink-0 pt-3 border-t border-slate-200">
           @if (op.isAtivo) {
           <app-faturamento-form [errorMessage]="faturamentoStore.erro()" [carregando]="faturamentoStore.carregando()"
@@ -361,6 +501,7 @@
       </div>
     </div>
   </div>
+  }
 
   } @else {
   <div class="text-center py-12 text-slate-500">Carregando operação...</div>
@@ -378,8 +519,8 @@
         <h2 id="titulo-modal-meta" class="text-base font-bold text-slate-900">
           Meta de {{ mesSelecionado() }}
         </h2>
-        <button type="button" (click)="modalMetaAberto.set(false)" class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer
-                   focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" aria-label="Fechar">
+        <button type="button" (click)="modalMetaAberto.set(false)"
+          class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer" aria-label="Fechar">
           &times;
         </button>
       </div>
@@ -390,8 +531,8 @@
             Valor da Meta (R$) *
           </label>
           <input id="input-meta" type="number" step="0.01" min="1" [value]="valorNovaMeta()"
-            (input)="valorNovaMeta.set($any($event.target).valueAsNumber)" class="w-full px-3 py-2 border border-slate-300 rounded-lg
-                     focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            (input)="valorNovaMeta.set($any($event.target).valueAsNumber)"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -399,8 +540,8 @@
             class="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
             Cancelar
           </button>
-          <button type="button" (click)="salvarMetaDoMes()" [disabled]="!valorNovaMeta() || valorNovaMeta() <= 0" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg
-                     disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+          <button type="button" (click)="salvarMetaDoMes()" [disabled]="!valorNovaMeta() || valorNovaMeta() <= 0"
+            class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50 cursor-pointer">
             Salvar Meta
           </button>
         </div>
@@ -421,8 +562,8 @@
         <h2 id="titulo-modal-funcionamento" class="text-base font-bold text-slate-900">
           Dias e Horário de Funcionamento
         </h2>
-        <button type="button" (click)="modalFuncionamentoAberto.set(false)" class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer
-                   focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" aria-label="Fechar">
+        <button type="button" (click)="modalFuncionamentoAberto.set(false)"
+          class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer" aria-label="Fechar">
           &times;
         </button>
       </div>
@@ -433,10 +574,11 @@
           <div class="grid grid-cols-7 gap-1.5">
             @for (dia of diasSemanaOpcoes; track dia.valor) {
             <button type="button" (click)="toggleDiaFuncionamento(dia.valor)"
-              [attr.aria-pressed]="diasSelecionados().includes(dia.valor)" class="py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer
-                         focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" [class]="diasSelecionados().includes(dia.valor)
-                    ? 'bg-blue-600 border-blue-600 text-white'
-                    : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'">
+              [attr.aria-pressed]="diasSelecionados().includes(dia.valor)"
+              class="py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer"
+              [class]="diasSelecionados().includes(dia.valor)
+                ? 'bg-blue-600 border-blue-600 text-white'
+                : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'">
               {{ dia.label }}
             </button>
             }
@@ -445,20 +587,16 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="input-abertura" class="block text-sm font-medium text-slate-700 mb-1">
-              Abertura *
-            </label>
+            <label for="input-abertura" class="block text-sm font-medium text-slate-700 mb-1">Abertura *</label>
             <input id="input-abertura" type="time" [value]="horarioAberturaEdit()"
-              (input)="horarioAberturaEdit.set($any($event.target).value)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm
-                       focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              (input)="horarioAberturaEdit.set($any($event.target).value)"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
           </div>
           <div>
-            <label for="input-fechamento" class="block text-sm font-medium text-slate-700 mb-1">
-              Fechamento *
-            </label>
+            <label for="input-fechamento" class="block text-sm font-medium text-slate-700 mb-1">Fechamento *</label>
             <input id="input-fechamento" type="time" [value]="horarioFechamentoEdit()"
-              (input)="horarioFechamentoEdit.set($any($event.target).value)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm
-                       focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              (input)="horarioFechamentoEdit.set($any($event.target).value)"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
           </div>
         </div>
 
@@ -467,11 +605,188 @@
             class="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
             Cancelar
           </button>
-          <button type="button" [disabled]="diasSelecionados().length === 0" (click)="salvarFuncionamento()" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg
-                     disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+          <button type="button" [disabled]="diasSelecionados().length === 0" (click)="salvarFuncionamento()"
+            class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50 cursor-pointer">
             Salvar
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ============================================================
+       MODAL: TARIFÁRIO E PLANOS DE MENSALISTAS
+       ============================================================ -->
+  @if (modalTarifarioAberto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+    (click)="modalTarifarioAberto.set(false)" role="presentation">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden"
+      (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-tarifario">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div>
+          <h2 id="titulo-modal-tarifario" class="text-base font-bold text-slate-900">
+            Tarifário e Planos de Mensalistas
+          </h2>
+          <p class="text-xs text-slate-500">
+            Usado para calcular receita recorrente e equivalências de meta da operação.
+          </p>
+        </div>
+        <button type="button" (click)="modalTarifarioAberto.set(false)"
+          class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer" aria-label="Fechar">
+          &times;
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 overflow-y-auto flex-1 min-h-0">
+        <!-- Cobrança Rotativa (Por Hora) -->
+        <div class="rounded-lg border border-slate-200 p-4 space-y-3">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+                Cobrança Rotativa (Por Hora)
+              </span>
+              <span class="text-xs text-slate-500">
+                Desmarque se esta operação trabalhar apenas com diária ou mensalistas.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              [ngModel]="cobraRotativo()"
+              (ngModelChange)="aoAlternarCobraRotativo($event)"
+              class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+          </label>
+
+          @if (cobraRotativo()) {
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">1ª Hora (R$) *</label>
+                <input type="number" step="0.01" min="0.01" [(ngModel)]="formTarifario.valorPrimeiraHora"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Hora Adicional (R$)</label>
+                <input type="number" step="0.01" min="0" [(ngModel)]="formTarifario.valorHoraAdicional"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tolerância (min)</label>
+                <input type="number" min="0" max="120" [(ngModel)]="formTarifario.toleranciaMinutos"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Cobrança de Diária -->
+        <div class="rounded-lg border border-slate-200 p-4 space-y-3">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+                Cobrança de Diária
+              </span>
+              <span class="text-xs text-slate-500">
+                Ative apenas nas operações que oferecem tarifa fechada de diária (ex.: 12h).
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              [ngModel]="cobraDiaria()"
+              (ngModelChange)="aoAlternarCobraDiaria($event)"
+              class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+          </label>
+
+          @if (cobraDiaria()) {
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Valor da Diária (R$) *</label>
+                <input type="number" step="0.01" min="0.01" [(ngModel)]="formTarifario.valorDiaria"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Duração da Diária (horas) *</label>
+                <input type="number" min="1" max="24" [(ngModel)]="formTarifario.horasDiaria"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+            </div>
+          }
+        </div>
+
+
+        <!-- Planos de Mensalistas -->
+        <div class="pt-4 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Planos de Mensalistas</h3>
+              <p class="text-xs text-slate-500">Cadastre faixas diferentes (ex.: Padrão R$ 190, Antigos R$ 170).</p>
+            </div>
+            <button type="button" (click)="adicionarPlanoMensalista()"
+              class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg cursor-pointer">
+              + Adicionar Faixa
+            </button>
+          </div>
+
+          <div class="space-y-2.5">
+            @for (plano of formTarifario.planosMensalistas; track $index) {
+              <div class="grid grid-cols-12 gap-2 items-end rounded-lg border border-slate-200 p-3 bg-slate-50/50">
+                <div class="col-span-12 sm:col-span-5">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nome da Faixa</label>
+                  <input type="text" [(ngModel)]="plano.nome" placeholder="Ex: Mensalista Padrão"
+                    class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white" />
+                </div>
+                <div class="col-span-5 sm:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Valor (R$)</label>
+                  <input type="number" step="0.01" min="0.01" [(ngModel)]="plano.valorMensal"
+                    class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white" />
+                </div>
+                <div class="col-span-4 sm:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Qtd. Ativos</label>
+                  <input type="number" min="0" [(ngModel)]="plano.quantidadeAtivos"
+                    class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white" />
+                </div>
+                <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-2 pb-1">
+                  <label class="flex items-center gap-1 text-xs text-slate-600 cursor-pointer">
+                    <input type="checkbox" [(ngModel)]="plano.ativo" class="rounded border-slate-300" />
+                    Ativo
+                  </label>
+                  <button type="button" (click)="removerPlanoMensalista($index)"
+                    class="text-rose-600 hover:text-rose-800 text-xs font-semibold cursor-pointer" title="Remover">
+                    &times;
+                  </button>
+                </div>
+              </div>
+            } @empty {
+              <p class="text-xs text-slate-400 text-center py-3 border border-dashed border-slate-200 rounded-lg">
+                Nenhuma faixa de mensalista adicionada.
+              </p>
+            }
+          </div>
+        </div>
+
+        <!-- Observações -->
+        <div class="pt-4 border-t border-slate-200">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Observações (opcional)</label>
+          <textarea rows="2" [(ngModel)]="formTarifario.observacoes"
+            placeholder="Ex: Reajuste previsto, convênios especiais..."
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+        </div>
+
+        @if (erroTarifario(); as erro) {
+          <div class="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs">
+            {{ erro }}
+          </div>
+        }
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2 shrink-0">
+        <button type="button" (click)="modalTarifarioAberto.set(false)"
+          class="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" [disabled]="salvandoTarifario()" (click)="salvarTarifario()"
+          class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg disabled:opacity-50 cursor-pointer">
+          {{ salvandoTarifario() ? 'Salvando...' : 'Salvar Tarifário' }}
+        </button>
       </div>
     </div>
   </div>

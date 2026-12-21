@@ -118,7 +118,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     descricao: [''],
     endereco: [''],
     metaMensal: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    possuiControleVagas: [false],
   });
+
 
   readonly formLancamentoRapido = this.fb.nonNullable.group({
     unidadeId: ['', Validators.required],
@@ -185,7 +187,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const raw = this.formUnidade.getRawValue();
 
     this.unidadeStore
-      .criar({ ...raw, dataInicio: this.hojeIso } as any)
+      .criar({
+        ...raw,
+        metaMensal: Number(String(raw.metaMensal).replace(',', '.')),
+        dataInicio: this.hojeIso,
+      })
       .subscribe({
         next: () => {
           this.formUnidade.reset({
@@ -193,6 +199,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             descricao: '',
             endereco: '',
             metaMensal: null,
+            possuiControleVagas: false,
           });
           this.modalAberto.set(false);
           this.carregarDados();

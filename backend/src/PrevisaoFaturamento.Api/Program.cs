@@ -22,6 +22,9 @@ using PrevisaoFaturamento.Infrastructure.Faturamentos;
 using PrevisaoFaturamento.Infrastructure.Identidade;
 using PrevisaoFaturamento.Infrastructure.Persistence;
 using PrevisaoFaturamento.Infrastructure.Unidades;
+using PrevisaoFaturamento.Infrastructure.Vagas;
+using PrevisaoFaturamento.Application.Vagas;
+using PrevisaoFaturamento.Domain.Vagas;
 
 var contentRoot = Directory.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot"))
     ? AppContext.BaseDirectory
@@ -120,6 +123,9 @@ builder.Services.AddScoped<IFaturamentoDiarioRepository, FaturamentoDiarioReposi
 builder.Services.AddScoped<FaturamentoUseCases>();
 builder.Services.AddScoped<ObterDetalhesUnidadeUseCase>();
 builder.Services.AddSingleton<MotorPrevisaoService>();
+builder.Services.AddScoped<ITarifarioRepository, TarifarioRepository>();
+builder.Services.AddScoped<GerenciarTarifarioUseCase>();
+
 
 // Escalas
 builder.Services.AddScoped<IFuncionarioRepository, FuncionarioRepository>();
@@ -129,6 +135,13 @@ builder.Services.AddScoped<EscalaUseCases>();
 builder.Services.AddSingleton<LicencaService>();
 builder.WebHost.UseUrls("http://127.0.0.1:5005");
 builder.Logging.AddProvider(new FileLoggerProvider(AppPaths.LogsDir));
+
+//Vagas
+builder.Services.AddScoped<IVagaRepository, VagaRepository>();
+builder.Services.AddScoped<IVagaExcelService, VagaExcelService>();
+builder.Services.AddScoped<IVagaPdfService, VagaPdfService>();
+builder.Services.AddScoped<VagaService>();
+
 
 // 5. Autenticação JWT Bearer
 var jwtKey = builder.Configuration["Jwt:Key"];

@@ -45,6 +45,8 @@ public class CriarUnidadeUseCase
             return Result<UnidadeResponse>.Failure(unidadeResult.ErrorMessage!, TipoErro.Validacao);
 
         var unidade = unidadeResult.Data!;
+        unidade.ConfigurarControleVagas(request.PossuiControleVagas);
+
         await _repository.AdicionarAsync(unidade, cancellationToken);
 
         return Result<UnidadeResponse>.Success(MapearParaResponse(unidade));
@@ -56,7 +58,8 @@ public class CriarUnidadeUseCase
         Dinheiro? projecaoMes = null,
         Dinheiro? metaMes = null,
         Dinheiro? mediaDiariaRealizada = null,
-        string tendencia = "ESTAVEL"
+        string tendencia = "ESTAVEL",
+        bool possuiControleVagas = false
     )
     {
         var meta = metaMes ?? u.MetaMensal;

@@ -1,5 +1,7 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, OnDestroy, OnInit, effect, inject, signal, viewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   BarController,
@@ -14,11 +16,14 @@ import {
   PointElement,
   Tooltip,
 } from 'chart.js';
+import { Subscription } from 'rxjs';
 import { FaturamentoStore } from '../../core/faturamentos/faturamento.store';
 import { PontoGraficoDiarioDto } from '../../core/unidades/unidade.models';
 import { UnidadeStore } from '../../core/unidades/unidade.store';
+import { SalvarTarifarioRequest } from '../../core/vagas/vagas.models';
+import { VagasService } from '../../core/vagas/vagas.service';
+import { UnidadeVagasComponent } from '../vagas/unidade-vagas.component';
 import { FaturamentoFormComponent, NovoFaturamentoEvent } from './faturamento-form.component';
-import { Subscription } from 'rxjs';
 
 Chart.register(
   BarController,
@@ -36,13 +41,14 @@ Chart.register(
 @Component({
   selector: 'app-unidade-detalhes',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, FaturamentoFormComponent],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, FormsModule, FaturamentoFormComponent, UnidadeVagasComponent],
   templateUrl: './unidade-detalhes.component.html',
   styleUrls: ['./unidade-detalhes.component.css'],
 })
 export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly vagasService = inject(VagasService);
   readonly unidadeStore = inject(UnidadeStore);
   readonly faturamentoStore = inject(FaturamentoStore);
 
@@ -52,8 +58,28 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
   private lineChart?: Chart;
   private barChart?: Chart;
   private unidadeId = '';
-
   private routeSub?: Subscription;
+
+  readonly abaAtiva = signal<'geral' | 'vagas'>('geral');
+  readonly alternandoControleVagas = signal(false);
+
+  // Modal de Tarifário e Mensalistas
+  readonly modalTarifarioAberto = signal(false);
+  readonly salvandoTarifario = signal(false);
+  readonly erroTarifario = signal<string | null>(null);
+  readonly cobraRotativo = signal(true);
+  readonly cobraDiaria = signal(false);
+
+
+  formTarifario: SalvarTarifarioRequest = {
+    valorPrimeiraHora: 10,
+    valorHoraAdicional: 4,
+    valorDiaria: 30,
+    horasDiaria: 12,
+    toleranciaMinutos: 15,
+    observacoes: '',
+    planosMensalistas: [],
+  };
 
   constructor() {
     effect(() => {
@@ -61,9 +87,19 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
       const lCanvas = this.lineCanvas()?.nativeElement;
       const bCanvas = this.barCanvas()?.nativeElement;
 
-      if (!detalhes) return;
-      if (lCanvas) this.renderLineChart(lCanvas, detalhes.serieGrafico, detalhes.metaMensal);
-      if (bCanvas) this.renderBarChart(bCanvas, detalhes.serieGrafico);
+      if (!detalhes || !lCanvas) {
+        this.lineChart?.destroy();
+        this.lineChart = undefined;
+      } else {
+        this.renderLineChart(lCanvas, detalhes.serieGrafico, detalhes.metaMensal);
+      }
+
+      if (!detalhes || !bCanvas) {
+        this.barChart?.destroy();
+        this.barChart = undefined;
+      } else {
+        this.renderBarChart(bCanvas, detalhes.serieGrafico);
+      }
     });
   }
 
@@ -75,6 +111,7 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
         return;
       }
       this.unidadeId = id;
+      this.abaAtiva.set('geral');
       this.carregarDetalhes();
     });
   }
@@ -128,11 +165,7 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { position: 'bottom' } },
-        scales: {
-          y: {
-            beginAtZero: true,
-          },
-        },
+        scales: { y: { beginAtZero: true } },
       },
     });
   }
@@ -163,14 +196,201 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { position: 'bottom' } },
-        scales: {
-          y: {
-            beginAtZero: true,
-          },
-        },
+        scales: { y: { beginAtZero: true } },
       },
     });
   }
+
+  // ---- Controle de Vagas ----
+
+  alternarControleVagas(): void {
+    const op = this.unidadeStore.detalhes();
+    if (!op || this.alternandoControleVagas()) return;
+
+    const novoEstado = !op.possuiControleVagas;
+    this.alternandoControleVagas.set(true);
+
+    this.vagasService.atualizarControleVagas(op.id, novoEstado).subscribe({
+      next: () => {
+        this.alternandoControleVagas.set(false);
+        if (!novoEstado && this.abaAtiva() === 'vagas') {
+          this.abaAtiva.set('geral');
+        }
+        this.carregarDetalhes();
+        this.unidadeStore.listar().subscribe();
+      },
+      error: () => {
+        this.alternandoControleVagas.set(false);
+        alert('Não foi possível alterar o controle de vagas.');
+      },
+    });
+  }
+
+  // ---- Tarifário e Planos de Mensalistas ----
+
+  abrirModalTarifario(): void {
+    const op = this.unidadeStore.detalhes();
+    if (!op) return;
+
+    const temTarifa = op.tarifa !== null;
+    const possuiRotativo = temTarifa ? op.tarifa!.valorPrimeiraHora > 0 : true;
+    const possuiDiaria = temTarifa ? op.tarifa!.valorDiaria > 0 : false;
+
+    this.cobraRotativo.set(possuiRotativo);
+    this.cobraDiaria.set(possuiDiaria);
+    this.erroTarifario.set(null);
+
+    this.formTarifario = {
+      valorPrimeiraHora: op.tarifa?.valorPrimeiraHora ?? 10,
+      valorHoraAdicional: op.tarifa?.valorHoraAdicional ?? 4,
+      valorDiaria: op.tarifa?.valorDiaria ?? 0,
+      horasDiaria: possuiDiaria ? (op.tarifa?.horasDiaria ?? 12) : 0,
+      toleranciaMinutos: possuiRotativo ? (op.tarifa?.toleranciaMinutos ?? 15) : 0,
+      observacoes: op.tarifa?.observacoes ?? '',
+      planosMensalistas:
+        op.planosMensalistas.length > 0
+          ? op.planosMensalistas.map((p) => ({
+              nome: p.nome,
+              valorMensal: p.valorMensal,
+              quantidadeAtivos: p.quantidadeAtivos,
+              ativo: p.ativo,
+            }))
+          : [
+              { nome: 'Mensalista Padrão', valorMensal: 190, quantidadeAtivos: 0, ativo: true },
+            ],
+    };
+
+    this.modalTarifarioAberto.set(true);
+  }
+
+  aoAlternarCobraRotativo(ativo: boolean): void {
+    this.cobraRotativo.set(ativo);
+    if (!ativo) {
+      this.formTarifario.valorPrimeiraHora = 0;
+      this.formTarifario.valorHoraAdicional = 0;
+      this.formTarifario.toleranciaMinutos = 0;
+    } else if (this.formTarifario.toleranciaMinutos === 0) {
+      this.formTarifario.toleranciaMinutos = 15;
+    }
+  }
+
+  aoAlternarCobraDiaria(ativo: boolean): void {
+    this.cobraDiaria.set(ativo);
+    if (ativo) {
+      if (!this.formTarifario.horasDiaria || this.formTarifario.horasDiaria < 1) {
+        this.formTarifario.horasDiaria = 12;
+      }
+    } else {
+      this.formTarifario.valorDiaria = 0;
+      this.formTarifario.horasDiaria = 0;
+    }
+  }
+
+  salvarTarifario(): void {
+    const numeroOuZero = (v: unknown): number => {
+      if (v === null || v === undefined || v === '') return 0;
+      const n = Number(String(v).replace(',', '.'));
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    const valorPrimeiraHora = this.cobraRotativo() ? numeroOuZero(this.formTarifario.valorPrimeiraHora) : 0;
+    const valorHoraAdicional = this.cobraRotativo() ? numeroOuZero(this.formTarifario.valorHoraAdicional) : 0;
+    const toleranciaMinutos = this.cobraRotativo() ? Math.trunc(numeroOuZero(this.formTarifario.toleranciaMinutos)) : 0;
+
+    if (this.cobraRotativo() && valorPrimeiraHora <= 0) {
+      this.erroTarifario.set('Informe o valor da 1ª hora ou desmarque a cobrança rotativa.');
+      return;
+    }
+
+    if (this.cobraRotativo() && (toleranciaMinutos < 0 || toleranciaMinutos > 120)) {
+      this.erroTarifario.set('A tolerância deve estar entre 0 e 120 minutos.');
+      return;
+    }
+
+    const valorDiaria = this.cobraDiaria() ? numeroOuZero(this.formTarifario.valorDiaria) : 0;
+    const horasDiaria = this.cobraDiaria() ? Math.trunc(numeroOuZero(this.formTarifario.horasDiaria)) : 0;
+
+    if (this.cobraDiaria() && valorDiaria <= 0) {
+      this.erroTarifario.set('Informe o valor da diária ou desmarque a cobrança de diária.');
+      return;
+    }
+
+    if (this.cobraDiaria() && (horasDiaria < 1 || horasDiaria > 24)) {
+      this.erroTarifario.set('As horas da diária devem estar entre 1 e 24.');
+      return;
+    }
+
+    const planosPreenchidos = this.formTarifario.planosMensalistas
+      .filter((p) => p.nome.trim().length > 0)
+      .map((p) => ({
+        nome: p.nome.trim(),
+        valorMensal: numeroOuZero(p.valorMensal),
+        quantidadeAtivos: Math.max(0, Math.trunc(numeroOuZero(p.quantidadeAtivos))),
+        ativo: Boolean(p.ativo),
+      }));
+
+    const planoInvalido = planosPreenchidos.find((p) => p.valorMensal <= 0);
+    if (planoInvalido) {
+      this.erroTarifario.set(`Informe um valor mensal maior que zero para "${planoInvalido.nome}".`);
+      return;
+    }
+
+    const payload: SalvarTarifarioRequest = {
+      valorPrimeiraHora,
+      valorHoraAdicional,
+      valorDiaria,
+      horasDiaria,
+      toleranciaMinutos,
+      observacoes: this.formTarifario.observacoes?.trim() || null,
+      planosMensalistas: planosPreenchidos,
+    };
+
+    this.salvandoTarifario.set(true);
+    this.erroTarifario.set(null);
+
+    this.vagasService.salvarTarifario(this.unidadeId, payload).subscribe({
+      next: () => {
+        this.salvandoTarifario.set(false);
+        this.modalTarifarioAberto.set(false);
+        this.carregarDetalhes();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.salvandoTarifario.set(false);
+        this.erroTarifario.set(this.extrairMensagemErro(err, 'Não foi possível salvar o tarifário.'));
+      },
+    });
+  }
+
+
+  adicionarPlanoMensalista(): void {
+    this.formTarifario.planosMensalistas = [
+      ...this.formTarifario.planosMensalistas,
+      { nome: '', valorMensal: 190, quantidadeAtivos: 0, ativo: true },
+    ];
+  }
+
+  removerPlanoMensalista(indice: number): void {
+    this.formTarifario.planosMensalistas = this.formTarifario.planosMensalistas.filter(
+      (_, i) => i !== indice
+    );
+  }
+
+  private extrairMensagemErro(err: HttpErrorResponse, padrao: string): string {
+    const corpo = err.error as
+      | { detail?: string; title?: string; errors?: Record<string, string[]> }
+      | null;
+
+    if (corpo?.errors) {
+      const mensagens = Object.entries(corpo.errors)
+        .flatMap(([campo, msgs]) => msgs.map((m) => `${campo}: ${m}`));
+      if (mensagens.length > 0) return mensagens.join(' | ');
+    }
+
+    return corpo?.detail ?? corpo?.title ?? padrao;
+  }
+
+
+  // ---- Faturamentos, Metas e Funcionamento ----
 
   salvarFaturamento(event: NovoFaturamentoEvent): void {
     const agora = new Date();
@@ -219,8 +439,7 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
     this.router.navigate(['/dashboard']);
   }
 
-  readonly mesSelecionado = signal(new Date().toLocaleDateString('en-CA').slice(0, 7)); // yyyy-MM
-
+  readonly mesSelecionado = signal(new Date().toLocaleDateString('en-CA').slice(0, 7));
 
   mudarMes(event: Event): void {
     const valor = (event.target as HTMLInputElement).value;
@@ -339,7 +558,7 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
       .join(', ');
   }
 
-    readonly exportandoCsv = signal(false);
+  readonly exportandoCsv = signal(false);
 
   exportarCsv(): void {
     const op = this.unidadeStore.detalhes();
@@ -372,5 +591,4 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
       },
     });
   }
-
 }

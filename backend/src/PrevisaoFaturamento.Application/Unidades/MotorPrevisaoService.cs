@@ -189,4 +189,61 @@ public class MotorPrevisaoService
 
         return (tendencia, variacao);
     }
+
+        public AnaliseTarifariaPrevisaoDto? CalcularAnaliseTarifaria(
+        TarifaOperacao? tarifa,
+        IReadOnlyList<PlanoMensalista> planos,
+        Dinheiro metaDoMes,
+        Dinheiro mediaDiariaNecessaria,
+        int diasOperacionaisMes)
+    {
+        var planosAtivos = planos.Where(p => p.Ativo && p.QuantidadeAtivos > 0).ToList();
+        var temTarifaAtiva = tarifa is { ValorPrimeiraHora: > 0 } or { ValorDiaria: > 0 };
+
+        if (!temTarifaAtiva && planosAtivos.Count == 0)
+            return null;
+
+        var receitaMensalistas = planosAtivos.Sum(p => p.ReceitaMensalEstimada);
+        var totalMensalistas = planosAtivos.Sum(p => p.QuantidadeAtivos);
+
+        var ticketMedioMensalista = totalMensalistas > 0
+            ? Math.Round(receitaMensalistas / totalMensalistas, 2)
+            : 0m;
+
+        var percentualMetaMensalistas = metaDoMes.ValorReais > 0
+            ? Math.Round(receitaMensalistas / metaDoMes.ValorReais * 100m, 1)
+            : 0m;
+
+        var metaRotativoMensal = Math.Max(0m, metaDoMes.ValorReais - receitaMensalistas);
+        var metaDiariaRotativo = diasOperacionaisMes > 0
+            ? Math.Round(metaRotativoMensal / diasOperacionaisMes, 2)
+            : 0m;
+
+        var necessarioDia = mediaDiariaNecessaria.ValorReais;
+
+        int? diariasEq = tarifa is { ValorDiaria: > 0 }
+            ? (int)Math.Ceiling(necessarioDia / tarifa.ValorDiaria)
+            : null;
+
+        int? primeirasHorasEq = tarifa is { ValorPrimeiraHora: > 0 }
+            ? (int)Math.Ceiling(necessarioDia / tarifa.ValorPrimeiraHora)
+            : null;
+
+        int? ticketsDuasHorasEq = tarifa is { ValorPrimeiraHora: > 0, ValorHoraAdicional: > 0 }
+            ? (int)Math.Ceiling(necessarioDia / (tarifa.ValorPrimeiraHora + tarifa.ValorHoraAdicional))
+            : null;
+
+        return new AnaliseTarifariaPrevisaoDto(
+            ReceitaRecorrenteMensalistas: receitaMensalistas,
+            TotalMensalistasAtivos: totalMensalistas,
+            TicketMedioMensalista: ticketMedioMensalista,
+            PercentualMetaPorMensalistas: percentualMetaMensalistas,
+            MetaRotativoMensal: metaRotativoMensal,
+            MetaDiariaRotativo: metaDiariaRotativo,
+            DiariasEquivalentesDiaRestante: diariasEq,
+            PrimeirasHorasEquivalentesDiaRestante: primeirasHorasEq,
+            TicketsDuasHorasEquivalentesDiaRestante: ticketsDuasHorasEq);
+    }
+
+
 }

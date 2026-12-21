@@ -1,12 +1,13 @@
 namespace PrevisaoFaturamento.Application.Unidades;
 
 public record CriarUnidadeRequest(
-    string Nome, 
-    string? Descricao, 
-    string? Endereco, 
-    decimal MetaMensal, 
-    DateOnly? DataInicio, 
-    DateOnly? DataFim);
+    string Nome,
+    string? Descricao,
+    string? Endereco,
+    decimal MetaMensal,
+    DateOnly? DataInicio,
+    DateOnly? DataFim,
+    bool PossuiControleVagas = false);
 
 public record AtualizarUnidadeRequest(
     string Nome, 
@@ -30,8 +31,10 @@ public record UnidadeResponse(
     bool IsAtivo,
     decimal PercentualProjetado,
     decimal MediaDiariaRealizada,
-    string Tendencia
+    string Tendencia,
+    bool PossuiControleVagas = false
 );
+
 
 public record OperacaoRankingDto(
     Guid Id,

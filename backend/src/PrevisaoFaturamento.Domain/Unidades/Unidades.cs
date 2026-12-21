@@ -1,4 +1,5 @@
 using PrevisaoFaturamento.Domain.Shared;
+using PrevisaoFaturamento.Domain.Vagas;
 
 namespace PrevisaoFaturamento.Domain.Unidades;
 
@@ -28,6 +29,21 @@ public class Unidade : Entity
 
     // Construtor vazio para o EF Core
     private Unidade() { }
+
+
+public bool PossuiControleVagas { get; private set; }
+
+public TarifaOperacao? Tarifa { get; private set; }
+public ICollection<PlanoMensalista> PlanosMensalistas { get; private set; } = new List<PlanoMensalista>();
+public ICollection<VagaEstacionamento> Vagas { get; private set; } = new List<VagaEstacionamento>();
+public ICollection<CorLocalizacaoVaga> CoresLocalizacoes { get; private set; } = new List<CorLocalizacaoVaga>();
+
+public void ConfigurarControleVagas(bool ativo)
+{
+    PossuiControleVagas = ativo;
+}
+
+
 
     private Unidade(
         Guid usuarioId,
@@ -219,6 +235,8 @@ public class Unidade : Entity
 
         return total;
     }
+
+    
 }
 
 public class MetaMensalUnidade : Entity

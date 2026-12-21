@@ -233,6 +233,82 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
                     b.ToTable("MetasMensaisUnidades", (string)null);
                 });
 
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Unidades.PlanoMensalista", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("QuantidadeAtivos")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("UnidadeId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ValorMensal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnidadeId", "Nome");
+
+                    b.ToTable("PlanosMensalistas", (string)null);
+                });
+
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Unidades.TarifaOperacao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("HorasDiaria")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Observacoes")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ToleranciaMinutos")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("UnidadeId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ValorDiaria")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ValorHoraAdicional")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ValorPrimeiraHora")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnidadeId")
+                        .IsUnique();
+
+                    b.ToTable("TarifasOperacoes", (string)null);
+                });
+
             modelBuilder.Entity("PrevisaoFaturamento.Domain.Unidades.Unidade", b =>
                 {
                     b.Property<Guid>("Id")
@@ -284,6 +360,11 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("PossuiControleVagas")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
                     b.Property<long>("ProjecaoFaturamento")
                         .HasColumnType("INTEGER");
 
@@ -295,6 +376,79 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("Unidades", (string)null);
+                });
+
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Vagas.CorLocalizacaoVaga", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CorFundoHex")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Localizacao")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("OrdemExibicao")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("UnidadeId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnidadeId", "Localizacao")
+                        .IsUnique();
+
+                    b.ToTable("CoresLocalizacoesVagas", (string)null);
+                });
+
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Vagas.VagaEstacionamento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Empresa")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Localizacao")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Sala")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("UnidadeId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnidadeId", "Numero")
+                        .IsUnique();
+
+                    b.HasIndex("UnidadeId", "Localizacao", "Sala");
+
+                    b.ToTable("VagasEstacionamento", (string)null);
                 });
 
             modelBuilder.Entity("PrevisaoFaturamento.Domain.Escalas.Ausencia", b =>
@@ -324,6 +478,50 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Unidades.PlanoMensalista", b =>
+                {
+                    b.HasOne("PrevisaoFaturamento.Domain.Unidades.Unidade", "Unidade")
+                        .WithMany("PlanosMensalistas")
+                        .HasForeignKey("UnidadeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Unidade");
+                });
+
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Unidades.TarifaOperacao", b =>
+                {
+                    b.HasOne("PrevisaoFaturamento.Domain.Unidades.Unidade", "Unidade")
+                        .WithOne("Tarifa")
+                        .HasForeignKey("PrevisaoFaturamento.Domain.Unidades.TarifaOperacao", "UnidadeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Unidade");
+                });
+
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Vagas.CorLocalizacaoVaga", b =>
+                {
+                    b.HasOne("PrevisaoFaturamento.Domain.Unidades.Unidade", "Unidade")
+                        .WithMany("CoresLocalizacoes")
+                        .HasForeignKey("UnidadeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Unidade");
+                });
+
+            modelBuilder.Entity("PrevisaoFaturamento.Domain.Vagas.VagaEstacionamento", b =>
+                {
+                    b.HasOne("PrevisaoFaturamento.Domain.Unidades.Unidade", "Unidade")
+                        .WithMany("Vagas")
+                        .HasForeignKey("UnidadeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Unidade");
+                });
+
             modelBuilder.Entity("PrevisaoFaturamento.Domain.Escalas.Funcionario", b =>
                 {
                     b.Navigation("Ausencias");
@@ -336,7 +534,15 @@ namespace PrevisaoFaturamento.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PrevisaoFaturamento.Domain.Unidades.Unidade", b =>
                 {
+                    b.Navigation("CoresLocalizacoes");
+
                     b.Navigation("MetasMensais");
+
+                    b.Navigation("PlanosMensalistas");
+
+                    b.Navigation("Tarifa");
+
+                    b.Navigation("Vagas");
                 });
 #pragma warning restore 612, 618
         }
