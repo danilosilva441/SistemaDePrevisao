@@ -3,70 +3,116 @@
   @if (unidadeStore.detalhes(); as op) {
 
   <!-- ============================================================
-       CABEÇALHO
+       CABEÇALHO DA OPERAÇÃO
        ============================================================ -->
-  <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 gap-4">
+  <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-5 gap-4">
     <div class="min-w-0">
-      <button type="button" (click)="voltar()" class="inline-flex items-center text-blue-600 hover:text-blue-800
-                 font-medium text-sm transition-colors cursor-pointer mb-2
-                 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
-        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      <button
+        type="button"
+        (click)="voltar()"
+        class="inline-flex items-center gap-1 text-[#0B5FFF] hover:text-blue-800
+               font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer mb-2
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF] rounded">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
         </svg>
         Voltar para Operações
       </button>
-      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 truncate">{{ op.nome }}</h1>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 truncate">
+          {{ op.nome }}
+        </h1>
+        @if (!op.isAtivo) {
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 text-slate-600">
+          Inativa
+        </span>
+        }
+      </div>
+
       <p class="text-slate-500 text-sm mt-1">
         {{ op.descricao || op.endereco || 'Acompanhamento de metas e faturamentos' }}
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
-      <input type="month" [value]="mesSelecionado()" (change)="mudarMes($event)" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm font-medium text-slate-700
-                 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+    <!-- Pílula de competência + Ações da Operação -->
+    <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+      <div
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl
+               bg-white/85 backdrop-blur-md border border-blue-200/80
+               text-xs font-semibold text-slate-700 shadow-[0_4px_14px_rgba(15,42,96,0.05)] capitalize">
+        <span class="w-2 h-2 rounded-full bg-[#0B5FFF] ring-4 ring-blue-500/15" aria-hidden="true"></span>
+        <span>{{ mesCompetenciaLabel() }}</span>
+      </div>
 
-      <button type="button" (click)="abrirModalTarifario()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium
-                 px-3.5 py-2 rounded-lg transition-colors cursor-pointer">
-        Tarifário & Mensalistas
+      <button
+        type="button"
+        (click)="abrirModalTarifario()"
+        class="inline-flex items-center gap-1.5 bg-white/85 backdrop-blur-md hover:bg-white
+               text-slate-700 hover:text-[#0B5FFF] border border-blue-200/80 hover:border-blue-300
+               text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-2xs transition cursor-pointer
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]">
+        <svg class="w-4 h-4 text-[#0B5FFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
+            d="M7 7h.01M7 3h5a1.99 1.99 0 011.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+        </svg>
+        Tarifário &amp; Mensalistas
       </button>
 
-      <button type="button" (click)="irParaEscalas()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium
-                 px-4 py-2 rounded-lg transition-colors cursor-pointer
-                 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
-        Gerenciar Escalas
+      <button
+        type="button"
+        (click)="irParaEscalas()"
+        class="inline-flex items-center gap-1.5 bg-linear-to-b from-indigo-500 to-indigo-600
+               hover:brightness-105 text-white text-xs sm:text-sm font-semibold
+               px-3.5 py-2 rounded-xl shadow-[0_6px_14px_rgba(79,70,229,0.26)] transition cursor-pointer
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
+            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        Escalas
       </button>
 
-      <button type="button" (click)="exportarCsv()" [disabled]="exportandoCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium
-                 px-4 py-2 rounded-lg transition-colors
-                 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer
-                 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+      <button
+        type="button"
+        (click)="exportarCsv()"
+        [disabled]="exportandoCsv()"
+        class="inline-flex items-center gap-1.5 bg-linear-to-b from-emerald-500 to-emerald-600
+               hover:brightness-105 text-white text-xs sm:text-sm font-semibold
+               px-3.5 py-2 rounded-xl shadow-[0_6px_14px_rgba(16,185,129,0.26)] transition
+               disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
         {{ exportandoCsv() ? 'Exportando...' : 'Exportar CSV' }}
       </button>
     </div>
   </div>
 
   <!-- ============================================================
-       ABAS DA OPERAÇÃO
+       ABAS DA OPERAÇÃO (PÍLULA GLASSY)
        ============================================================ -->
-  <div class="flex items-center gap-2 border-b border-slate-200 mb-6">
+  <div class="inline-flex items-center p-1 rounded-xl bg-blue-100/55 border border-blue-200/70 gap-1 mb-6">
     <button
       type="button"
       (click)="abaAtiva.set('geral')"
-      class="px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer"
+      class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer"
       [class]="abaAtiva() === 'geral'
-        ? 'border-blue-600 text-blue-600'
-        : 'border-transparent text-slate-500 hover:text-slate-700'">
-      Visão Geral & Faturamento
+        ? 'bg-white text-[#0B5FFF] shadow-xs'
+        : 'text-slate-600 hover:text-slate-900'">
+      Visão Geral &amp; Faturamento
     </button>
 
     @if (op.possuiControleVagas) {
       <button
         type="button"
         (click)="abaAtiva.set('vagas')"
-        class="px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer"
+        class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer"
         [class]="abaAtiva() === 'vagas'
-          ? 'border-blue-600 text-blue-600'
-          : 'border-transparent text-slate-500 hover:text-slate-700'">
+          ? 'bg-white text-[#0B5FFF] shadow-xs'
+          : 'text-slate-600 hover:text-slate-900'">
         Controle de Vagas
       </button>
     }
@@ -78,25 +124,42 @@
   <div class="space-y-6">
 
     <!-- ============================================================
-         KPIs — 5 cards
+         KPIs — 5 CARDS GLASSY
          ============================================================ -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-500">
-        <p class="text-sm text-slate-500 mb-1">Meta Atingida</p>
-        <p class="text-2xl font-bold" [class.text-emerald-600]="op.percentualMeta >= 100"
+
+      <!-- Meta Atingida -->
+      <div
+        class="bg-white/85 backdrop-blur-md p-4 rounded-2xl border border-blue-200/70
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)] hover:border-blue-300/80 transition-all">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Meta Atingida</p>
+          <span class="w-7 h-7 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 grid place-items-center shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+
+        <p
+          class="text-2xl font-bold mt-2 tabular-nums"
+          [class.text-emerald-600]="op.percentualMeta >= 100"
           [class.text-amber-500]="op.percentualMeta >= 70 && op.percentualMeta < 100"
           [class.text-rose-600]="op.percentualMeta < 70">
           {{ op.percentualMeta | number:'1.1-1' }}%
         </p>
-        <p class="text-xs text-slate-500 mt-1">
+        <p class="text-xs text-slate-500 mt-1 tabular-nums">
           {{ op.totalFaturadoMes | currency:'BRL':'symbol' }} /
           {{ op.metaMensal | currency:'BRL':'symbol' }}
         </p>
+
         <div class="mt-2">
           @if (op.variacaoMesAnteriorPercentual !== null) {
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold" [class]="op.variacaoMesAnteriorPercentual >= 0
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'bg-rose-50 text-rose-700'">
+          <span
+            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+            [class]="op.variacaoMesAnteriorPercentual >= 0
+              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+              : 'bg-rose-50 text-rose-700 border border-rose-200/70'">
             {{ op.variacaoMesAnteriorPercentual > 0 ? '+' : '' }}{{ op.variacaoMesAnteriorPercentual | number:'1.1-1' }}%
             {{ op.comparativoMesAnteriorParcial ? 'vs. mesmo período ant.' : 'vs. mês anterior' }}
           </span>
@@ -106,37 +169,76 @@
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-blue-500">
-        <p class="text-sm text-slate-500 mb-1">Saldo Restante</p>
-        <p class="text-2xl font-bold text-blue-600">
+      <!-- Saldo Restante -->
+      <div
+        class="bg-white/85 backdrop-blur-md p-4 rounded-2xl border border-blue-200/70
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)] hover:border-blue-300/80 transition-all">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Saldo Restante</p>
+          <span class="w-7 h-7 rounded-xl bg-blue-50 border border-blue-200/80 text-[#0B5FFF] grid place-items-center shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <p class="text-2xl font-bold text-[#0B5FFF] mt-2 tabular-nums">
           {{ op.saldoRestante | currency:'BRL':'symbol' }}
         </p>
         <p class="text-xs text-slate-500 mt-1">para bater a meta</p>
       </div>
 
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-orange-500">
-        <p class="text-sm text-slate-500 mb-1">Média Diária Realizada</p>
-        <p class="text-2xl font-bold text-orange-600">
-          {{ op.mediaDiariaRealizada | currency:'BRL':'symbol' }}/dia
+      <!-- Média Diária Realizada -->
+      <div
+        class="bg-white/85 backdrop-blur-md p-4 rounded-2xl border border-blue-200/70
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)] hover:border-blue-300/80 transition-all">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Média Realizada</p>
+          <span class="w-7 h-7 rounded-xl bg-orange-50 border border-orange-200/70 text-orange-600 grid place-items-center shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </span>
+        </div>
+        <p class="text-2xl font-bold text-orange-600 mt-2 tabular-nums">
+          {{ op.mediaDiariaRealizada | currency:'BRL':'symbol' }}<span class="text-xs font-semibold">/dia</span>
         </p>
         <p class="text-xs text-slate-500 mt-1">
-          {{ op.diasOperacionaisRestantes }} dias úteis restantes
+          <strong class="text-slate-700">{{ op.diasOperacionaisRestantes }}</strong> dias úteis restantes
         </p>
       </div>
 
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-amber-500">
-        <p class="text-sm text-slate-500 mb-1">Média Diária Necessária</p>
-        <p class="text-2xl font-bold text-amber-600">
-          {{ op.mediaDiariaNecessaria | currency:'BRL':'symbol' }}/dia
+      <!-- Média Diária Necessária -->
+      <div
+        class="bg-white/85 backdrop-blur-md p-4 rounded-2xl border border-blue-200/70
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)] hover:border-blue-300/80 transition-all">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Média Necessária</p>
+          <span class="w-7 h-7 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-600 grid place-items-center shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <p class="text-2xl font-bold text-amber-600 mt-2 tabular-nums">
+          {{ op.mediaDiariaNecessaria | currency:'BRL':'symbol' }}<span class="text-xs font-semibold">/dia</span>
         </p>
-        <p class="text-xs text-slate-500 mt-1">
-          para bater a meta nos dias restantes
-        </p>
+        <p class="text-xs text-slate-500 mt-1">nos dias restantes</p>
       </div>
 
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-purple-500">
-        <p class="text-sm text-slate-500 mb-1">Registros</p>
-        <p class="text-2xl font-bold text-purple-600">{{ op.totalRegistros }}</p>
+      <!-- Registros -->
+      <div
+        class="bg-white/85 backdrop-blur-md p-4 rounded-2xl border border-blue-200/70
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)] hover:border-blue-300/80 transition-all">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Registros</p>
+          <span class="w-7 h-7 rounded-xl bg-purple-50 border border-purple-200/70 text-purple-600 grid place-items-center shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </span>
+        </div>
+        <p class="text-2xl font-bold text-purple-600 mt-2 tabular-nums">{{ op.totalRegistros }}</p>
         <p class="text-xs text-slate-500 mt-1">faturamentos lançados</p>
       </div>
     </div>
@@ -145,10 +247,57 @@
          INTELIGÊNCIA TARIFÁRIA (Apoio à Meta)
          ============================================================ -->
     @if (op.analiseTarifaria; as analise) {
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-3.5">
-          <p class="text-xs text-amber-800 font-medium">Equivalência / Dia Restante (Diárias)</p>
+    <div
+      class="bg-white/85 backdrop-blur-md rounded-2xl border border-blue-200/70 p-5
+             shadow-[0_8px_24px_rgba(15,42,96,0.05)]">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Inteligência Tarifária</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Composição recorrente de mensalistas e equivalências diárias para atingir a meta
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="abrirModalTarifario()"
+          class="px-3 py-1.5 rounded-xl bg-blue-50/80 hover:bg-blue-100/80 border border-blue-200/70
+                 text-xs font-semibold text-[#0B5FFF] transition cursor-pointer">
+          Editar Tarifário
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+        <!-- Base Mensalistas -->
+        <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/55 p-3.5">
+          <p class="text-xs text-emerald-800 font-semibold">
+            Base Mensalistas ({{ analise.totalMensalistasAtivos }} ativos)
+          </p>
+          <p class="text-lg font-bold text-emerald-700 mt-1 tabular-nums">
+            {{ analise.receitaRecorrenteMensalistas | currency:'BRL':'symbol' }}
+          </p>
+          <p class="text-[11px] text-emerald-700/80 mt-0.5">
+            {{ analise.percentualMetaPorMensalistas | number:'1.1-1' }}% da meta mensal
+            @if (analise.ticketMedioMensalista > 0) {
+              · ticket médio {{ analise.ticketMedioMensalista | currency:'BRL':'symbol' }}
+            }
+          </p>
+        </div>
+
+        <!-- Meta Líquida de Rotativo -->
+        <div class="rounded-xl border border-blue-200/80 bg-blue-50/55 p-3.5">
+          <p class="text-xs text-blue-900 font-semibold">Meta Líquida de Rotativo</p>
+          <p class="text-lg font-bold text-[#0B5FFF] mt-1 tabular-nums">
+            {{ analise.metaRotativoMensal | currency:'BRL':'symbol' }}
+          </p>
+          <p class="text-[11px] text-blue-800/80 mt-0.5 tabular-nums">
+            {{ analise.metaDiariaRotativo | currency:'BRL':'symbol' }}/dia operacional
+          </p>
+        </div>
+
+        <!-- Equivalência Diárias -->
+        <div class="rounded-xl border border-amber-200/80 bg-amber-50/55 p-3.5">
+          <p class="text-xs text-amber-900 font-semibold">Equivalência / Dia Restante (Diárias)</p>
           <p class="text-lg font-bold text-amber-700 mt-1 tabular-nums">
             @if (analise.diariasEquivalentesDiaRestante !== null) {
               {{ analise.diariasEquivalentesDiaRestante }} diárias/dia
@@ -167,54 +316,9 @@
           }
         </div>
 
-        <button type="button" (click)="abrirModalTarifario()"
-          class="text-xs font-semibold text-blue-600 hover:text-blue-800 underline cursor-pointer">
-          Editar Tarifário
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-        <div class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3.5">
-          <p class="text-xs text-emerald-800 font-medium">Base Mensalistas ({{ analise.totalMensalistasAtivos }} ativos)</p>
-          <p class="text-lg font-bold text-emerald-700 mt-1 tabular-nums">
-            {{ analise.receitaRecorrenteMensalistas | currency:'BRL':'symbol' }}
-          </p>
-          <p class="text-[11px] text-emerald-700/80 mt-0.5">
-            {{ analise.percentualMetaPorMensalistas | number:'1.1-1' }}% da meta mensal
-            @if (analise.ticketMedioMensalista > 0) {
-              · ticket médio {{ analise.ticketMedioMensalista | currency:'BRL':'symbol' }}
-            }
-          </p>
-        </div>
-
-        <div class="rounded-lg border border-blue-200 bg-blue-50/50 p-3.5">
-          <p class="text-xs text-blue-800 font-medium">Meta Líquida de Rotativo</p>
-          <p class="text-lg font-bold text-blue-700 mt-1 tabular-nums">
-            {{ analise.metaRotativoMensal | currency:'BRL':'symbol' }}
-          </p>
-          <p class="text-[11px] text-blue-700/80 mt-0.5">
-            {{ analise.metaDiariaRotativo | currency:'BRL':'symbol' }}/dia operacional
-          </p>
-        </div>
-
-        <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-3.5">
-          <p class="text-xs text-amber-800 font-medium">Equivalência / Dia Restante (Diárias)</p>
-          <p class="text-lg font-bold text-amber-700 mt-1 tabular-nums">
-            @if (analise.diariasEquivalentesDiaRestante !== null) {
-              {{ analise.diariasEquivalentesDiaRestante }} diárias/dia
-            } @else {
-              —
-            }
-          </p>
-          @if (op.tarifa; as t) {
-            <p class="text-[11px] text-amber-800/80 mt-0.5">
-              Diária {{ t.horasDiaria }}h a {{ t.valorDiaria | currency:'BRL':'symbol' }}
-            </p>
-          }
-        </div>
-
-        <div class="rounded-lg border border-indigo-200 bg-indigo-50/50 p-3.5">
-          <p class="text-xs text-indigo-800 font-medium">Equivalência / Dia Restante (Avulsos)</p>
+        <!-- Equivalência Avulsos -->
+        <div class="rounded-xl border border-indigo-200/80 bg-indigo-50/55 p-3.5">
+          <p class="text-xs text-indigo-900 font-semibold">Equivalência / Dia Restante (Avulsos)</p>
           <p class="text-lg font-bold text-indigo-700 mt-1 tabular-nums">
             @if (analise.ticketsDuasHorasEquivalentesDiaRestante !== null) {
               {{ analise.ticketsDuasHorasEquivalentesDiaRestante }} tickets (2h)
@@ -235,30 +339,40 @@
     }
 
     <!-- ============================================================
-         GRÁFICOS
+         GRÁFICOS (GLASSY)
          ============================================================ -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <h2 class="text-sm font-bold text-slate-700 mb-3">Evolução no Mês</h2>
+      <div
+        class="bg-white/85 backdrop-blur-md p-5 rounded-2xl border border-blue-200/70
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)]">
+        <div class="mb-3">
+          <h2 class="text-sm font-bold text-slate-900">Evolução no Mês</h2>
+          <p class="text-xs text-slate-500">Progresso acumulado frente à meta mensal</p>
+        </div>
         <div class="relative h-60 w-full">
           @if (op.serieGrafico.length > 0) {
           <canvas #lineCanvas class="w-full h-full"></canvas>
           } @else {
-          <div class="h-full flex items-center justify-center text-slate-400 text-sm">
-            Nenhum dado no mês atual para exibir
+          <div class="h-full flex items-center justify-center rounded-xl border border-dashed border-blue-200/80 bg-blue-50/30 text-slate-400 text-sm">
+            Nenhum dado no mês selecionado para exibir
           </div>
           }
         </div>
       </div>
 
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <h2 class="text-sm font-bold text-slate-700 mb-3">Comparativo por Dia</h2>
+      <div
+        class="bg-white/85 backdrop-blur-md p-5 rounded-2xl border border-blue-200/70
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)]">
+        <div class="mb-3">
+          <h2 class="text-sm font-bold text-slate-900">Comparativo por Dia</h2>
+          <p class="text-xs text-slate-500">Distribuição do faturamento diário</p>
+        </div>
         <div class="relative h-60 w-full">
           @if (op.serieGrafico.length > 0) {
           <canvas #barCanvas class="w-full h-full"></canvas>
           } @else {
-          <div class="h-full flex items-center justify-center text-slate-400 text-sm">
-            Nenhum dado no mês atual para exibir
+          <div class="h-full flex items-center justify-center rounded-xl border border-dashed border-blue-200/80 bg-blue-50/30 text-slate-400 text-sm">
+            Nenhum dado no mês selecionado para exibir
           </div>
           }
         </div>
@@ -266,29 +380,33 @@
     </div>
 
     <!-- ============================================================
-         CONTEÚDO PRINCIPAL
+         CONTEÚDO PRINCIPAL (RESUMO + FATURAMENTOS)
          ============================================================ -->
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
       <!-- RESUMO DA OPERAÇÃO -->
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col xl:h-155">
+      <div
+        class="bg-white/85 backdrop-blur-md p-5 rounded-2xl border border-blue-200/70
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)] flex flex-col xl:h-155">
         <div class="flex-1 min-h-0 overflow-y-auto space-y-4 pr-1">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 mb-1">Informações da Operação</h2>
+            <h2 class="text-base font-bold text-slate-900 mb-1">Informações da Operação</h2>
             <p class="text-sm text-slate-600 leading-relaxed">
               {{ op.descricao || 'Sem descrição.' }}
             </p>
           </div>
 
-          <div class="pt-4 border-t border-slate-200 space-y-3 text-sm">
+          <div class="pt-4 border-t border-blue-100 space-y-3 text-sm">
             <div class="flex justify-between items-center gap-3">
               <span class="text-slate-500">Meta Mensal ({{ mesSelecionado() }}):</span>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="font-bold text-emerald-600 text-base tabular-nums">
                   {{ op.metaMensal | currency:'BRL':'symbol' }}
                 </span>
-                <button type="button" (click)="abrirModalMeta()"
-                  class="text-xs font-medium text-blue-600 hover:text-blue-800 underline cursor-pointer">
+                <button
+                  type="button"
+                  (click)="abrirModalMeta()"
+                  class="px-2 py-0.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[11px] font-semibold text-[#0B5FFF] transition cursor-pointer">
                   Editar
                 </button>
               </div>
@@ -296,7 +414,7 @@
 
             <div class="flex justify-between items-center gap-3">
               <span class="text-slate-500">Acumulado (Mês):</span>
-              <span class="font-bold text-blue-600 text-base tabular-nums">
+              <span class="font-bold text-[#0B5FFF] text-base tabular-nums">
                 {{ op.totalFaturadoMes | currency:'BRL':'symbol' }}
               </span>
             </div>
@@ -312,10 +430,10 @@
           </div>
 
           <!-- Funcionamento -->
-          <div class="flex justify-between items-start gap-3 pt-4 border-t border-slate-200">
+          <div class="flex justify-between items-start gap-3 pt-4 border-t border-blue-100">
             <span class="text-slate-500 text-sm">Funcionamento:</span>
             <div class="text-right">
-              <div class="font-medium text-slate-800 text-sm">
+              <div class="font-semibold text-slate-800 text-sm">
                 {{ formatarDiasFuncionamento(op.diasFuncionamento) }}
               </div>
               <div class="flex items-center justify-end gap-2 text-xs text-slate-500 mt-1">
@@ -324,8 +442,10 @@
                   às
                   {{ (op.horarioFechamento ?? '00:00').slice(0, 5) }}
                 </span>
-                <button type="button" (click)="abrirModalFuncionamento()"
-                  class="text-blue-600 hover:text-blue-800 underline cursor-pointer">
+                <button
+                  type="button"
+                  (click)="abrirModalFuncionamento()"
+                  class="text-[#0B5FFF] hover:text-blue-800 font-semibold underline cursor-pointer">
                   Editar
                 </button>
               </div>
@@ -333,29 +453,35 @@
           </div>
 
           <!-- Tarifário Resumido -->
-          <div class="flex justify-between items-start gap-3 pt-4 border-t border-slate-200 text-sm">
+          <div class="flex justify-between items-start gap-3 pt-4 border-t border-blue-100 text-sm">
             <span class="text-slate-500">Tarifário:</span>
             <div class="text-right">
               @if (op.tarifa; as t) {
-                <div class="font-medium text-slate-800 text-xs">
+                <div class="font-medium text-slate-800 text-xs tabular-nums">
                   1ªh {{ t.valorPrimeiraHora | currency:'BRL':'symbol' }} ·
                   Add {{ t.valorHoraAdicional | currency:'BRL':'symbol' }} ·
-                  Diária ({{ t.horasDiaria }}h) {{ t.valorDiaria | currency:'BRL':'symbol' }}
+                  @if (t.valorDiaria > 0) {
+                    Diária ({{ t.horasDiaria }}h) {{ t.valorDiaria | currency:'BRL':'symbol' }}
+                  } @else {
+                    Sem diária
+                  }
                 </div>
               } @else {
                 <div class="text-xs text-slate-400">Não configurado</div>
               }
-              <button type="button" (click)="abrirModalTarifario()"
-                class="text-xs text-blue-600 hover:text-blue-800 underline cursor-pointer mt-1">
+              <button
+                type="button"
+                (click)="abrirModalTarifario()"
+                class="text-xs font-semibold text-[#0B5FFF] hover:text-blue-800 underline cursor-pointer mt-1">
                 {{ op.tarifa ? 'Editar tarifário' : 'Configurar tarifário' }}
               </button>
             </div>
           </div>
 
           <!-- Controle de Vagas Toggle -->
-          <div class="flex justify-between items-center gap-3 pt-4 border-t border-slate-200 text-sm">
+          <div class="flex justify-between items-center gap-3 pt-4 border-t border-blue-100 text-sm">
             <div>
-              <span class="text-slate-700 font-medium block">Controle de Vagas</span>
+              <span class="text-slate-800 font-semibold block">Controle de Vagas</span>
               <span class="text-xs text-slate-500">
                 {{ op.possuiControleVagas ? 'Aba de vagas habilitada' : 'Desativado nesta operação' }}
               </span>
@@ -364,34 +490,36 @@
               type="button"
               [disabled]="alternandoControleVagas()"
               (click)="alternarControleVagas()"
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer disabled:opacity-50"
               [class]="op.possuiControleVagas
-                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'">
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                : 'bg-blue-50 text-[#0B5FFF] border border-blue-200 hover:bg-blue-100'">
               {{ op.possuiControleVagas ? 'Ativado' : 'Ativar' }}
             </button>
           </div>
 
           <!-- Projeção -->
-          <div class="flex justify-between items-center gap-3 pt-4 border-t border-slate-200">
-            <span class="text-slate-500 text-sm">Projeção para fim do Mês:</span>
+          <div class="flex justify-between items-center gap-3 pt-4 border-t border-blue-100">
+            <span class="text-slate-500 text-sm">Projeção fim do mês:</span>
             <div class="text-right shrink-0">
               <span class="font-bold text-slate-900 text-base tabular-nums">
                 {{ op.projecaoFaturamento | currency:'BRL':'symbol' }}
               </span>
-              <span class="ml-1 text-xs font-semibold text-indigo-600">
+              <span class="ml-1 text-xs font-bold text-indigo-600 tabular-nums">
                 ({{ op.percentualProjetado }}%)
               </span>
             </div>
           </div>
 
           <!-- Tendência + Confiança -->
-          <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-200">
-            <span class="px-2.5 py-1 rounded-full text-xs font-semibold" [class]="op.tendencia === 'SUBINDO'
-              ? 'bg-emerald-100 text-emerald-700'
-              : op.tendencia === 'CAINDO'
-                ? 'bg-rose-100 text-rose-700'
-                : 'bg-slate-100 text-slate-600'">
+          <div class="flex items-center justify-between gap-3 pt-3 border-t border-blue-100">
+            <span
+              class="px-2.5 py-1 rounded-full text-xs font-semibold"
+              [class]="op.tendencia === 'SUBINDO'
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                : op.tendencia === 'CAINDO'
+                  ? 'bg-rose-50 text-rose-700 border border-rose-200/70'
+                  : 'bg-slate-100 text-slate-600'">
               Tendência: {{ op.tendencia }}
               @if (op.variacaoTendenciaPercentual !== 0) {
               ({{ op.variacaoTendenciaPercentual > 0 ? '+' : '' }}{{ op.variacaoTendenciaPercentual }}%)
@@ -403,29 +531,41 @@
           </div>
         </div>
 
-        <div class="pt-4 border-t border-slate-200 shrink-0">
-          <button type="button" (click)="alternarStatusUnidade()"
-            [class]="op.isAtivo ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'" class="w-full text-white text-sm font-semibold py-2.5 px-4 rounded-lg transition-colors cursor-pointer
-             focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+        <div class="pt-4 border-t border-blue-100 shrink-0">
+          <button
+            type="button"
+            (click)="alternarStatusUnidade()"
+            [class]="op.isAtivo
+              ? 'bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600'
+              : 'bg-linear-to-b from-emerald-500 to-emerald-600 hover:brightness-105 text-white shadow-xs'"
+            class="w-full text-sm font-semibold py-2.5 px-4 rounded-xl transition-all cursor-pointer
+                   focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
             {{ op.isAtivo ? 'Desativar Operação' : 'Reativar Operação' }}
           </button>
         </div>
       </div>
 
       <!-- FATURAMENTOS -->
-      <div class="xl:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col xl:h-155">
+      <div
+        class="xl:col-span-2 bg-white/85 backdrop-blur-md p-5 rounded-2xl border border-blue-200/70
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)] flex flex-col xl:h-155">
         <div class="flex items-center justify-between mb-3 shrink-0">
-          <h2 class="text-lg font-bold text-slate-900">Faturamentos Registrados</h2>
-          <span class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Faturamentos Registrados</h2>
+            <p class="text-xs text-slate-500">Histórico de lançamentos na competência selecionada</p>
+          </div>
+          <span class="text-xs font-bold text-[#0B5FFF] bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-full">
             {{ op.totalRegistros }} registros
           </span>
         </div>
 
         <div class="flex-1 min-h-0 overflow-y-auto mb-3 pr-1">
           @if (op.lancamentos.length > 0) {
+
+          <!-- Lista Mobile -->
           <ul class="md:hidden space-y-2">
             @for (item of op.lancamentos; track item.id) {
-            <li class="border border-slate-200 rounded-lg p-3">
+            <li class="border border-blue-100/90 bg-white/80 rounded-xl p-3">
               <div class="flex justify-between items-start gap-2 mb-1">
                 <span class="text-xs font-mono font-bold text-slate-500">
                   {{ item.data | date:'dd/MM/yyyy' }}
@@ -435,11 +575,13 @@
                 </span>
               </div>
               <div class="flex justify-between items-center mt-2">
-                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0B5FFF] border border-blue-200/70">
                   {{ item.origem }}
                 </span>
-                <button type="button" (click)="excluirFaturamento(item.data, item.id)"
-                  class="text-rose-600 hover:text-rose-800 text-xs font-medium cursor-pointer">
+                <button
+                  type="button"
+                  (click)="excluirFaturamento(item.data, item.id)"
+                  class="text-rose-600 hover:text-rose-800 text-xs font-semibold cursor-pointer">
                   Excluir
                 </button>
               </div>
@@ -447,32 +589,37 @@
             }
           </ul>
 
-          <div class="hidden md:block overflow-x-auto">
+          <!-- Tabela Desktop -->
+          <div class="hidden md:block overflow-x-auto rounded-xl border border-blue-100/80">
             <table class="w-full text-left text-sm">
               <caption class="sr-only">Faturamentos registrados</caption>
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-xs sticky top-0 z-10">
+              <thead class="bg-linear-to-r from-blue-50/90 via-slate-50/90 to-blue-50/50 border-b border-blue-100 text-slate-500 uppercase text-[11px] sticky top-0 z-10">
                 <tr>
-                  <th scope="col" class="px-3 py-2.5 font-semibold">Data</th>
-                  <th scope="col" class="px-3 py-2.5 font-semibold">Valor</th>
-                  <th scope="col" class="px-3 py-2.5 font-semibold">Origem</th>
-                  <th scope="col" class="px-3 py-2.5 font-semibold text-right">Ações</th>
+                  <th scope="col" class="px-4 py-3 font-bold tracking-wider">Data</th>
+                  <th scope="col" class="px-4 py-3 font-bold tracking-wider">Valor</th>
+                  <th scope="col" class="px-4 py-3 font-bold tracking-wider">Origem</th>
+                  <th scope="col" class="px-4 py-3 font-bold tracking-wider text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-200">
+              <tbody class="divide-y divide-blue-100/70 bg-white/70">
                 @for (item of op.lancamentos; track item.id) {
-                <tr class="hover:bg-slate-50 transition-colors">
-                  <td class="px-3 py-2.5 text-slate-700">{{ item.data | date:'dd/MM/yyyy' }}</td>
-                  <td class="px-3 py-2.5 font-semibold text-emerald-600 tabular-nums">
+                <tr class="hover:bg-blue-50/45 transition-colors">
+                  <td class="px-4 py-2.5 text-slate-700 font-medium tabular-nums">
+                    {{ item.data | date:'dd/MM/yyyy' }}
+                  </td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-600 tabular-nums">
                     {{ item.valor | currency:'BRL':'symbol' }}
                   </td>
-                  <td class="px-3 py-2.5">
-                    <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                  <td class="px-4 py-2.5">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0B5FFF] border border-blue-200/70">
                       {{ item.origem }}
                     </span>
                   </td>
-                  <td class="px-3 py-2.5 text-right">
-                    <button type="button" (click)="excluirFaturamento(item.data, item.id)"
-                      class="text-rose-600 hover:text-rose-800 text-xs font-medium cursor-pointer">
+                  <td class="px-4 py-2.5 text-right">
+                    <button
+                      type="button"
+                      (click)="excluirFaturamento(item.data, item.id)"
+                      class="px-2.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold transition cursor-pointer">
                       Excluir
                     </button>
                   </td>
@@ -482,18 +629,20 @@
             </table>
           </div>
           } @else {
-          <div class="text-center py-8 border-2 border-dashed border-slate-200 rounded-lg text-slate-500 text-sm">
-            Nenhum faturamento registrado para esta operação.
+          <div class="text-center py-10 border-2 border-dashed border-blue-200/80 bg-blue-50/25 rounded-xl text-slate-500 text-sm">
+            Nenhum faturamento registrado para esta operação nesta competência.
           </div>
           }
         </div>
 
-        <div class="shrink-0 pt-3 border-t border-slate-200">
+        <div class="shrink-0 pt-3 border-t border-blue-100">
           @if (op.isAtivo) {
-          <app-faturamento-form [errorMessage]="faturamentoStore.erro()" [carregando]="faturamentoStore.carregando()"
+          <app-faturamento-form
+            [errorMessage]="faturamentoStore.erro()"
+            [carregando]="faturamentoStore.carregando()"
             (submitFaturamento)="salvarFaturamento($event)" />
           } @else {
-          <div class="text-center py-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-sm">
+          <div class="text-center py-3.5 bg-amber-50/80 border border-amber-200/80 rounded-xl text-amber-800 text-sm font-medium">
             Esta operação está desativada. Reative para registrar faturamentos.
           </div>
           }
@@ -504,44 +653,83 @@
   }
 
   } @else {
-  <div class="text-center py-12 text-slate-500">Carregando operação...</div>
+  <div
+    class="bg-white/85 backdrop-blur-md rounded-2xl border border-blue-200/70
+           shadow-[0_8px_24px_rgba(15,42,96,0.05)] p-12 text-center">
+    <div
+      class="inline-block animate-spin rounded-full h-8 w-8 border-2 border-blue-200 border-t-[#0B5FFF] mb-3"
+      role="status"
+      aria-label="Carregando">
+    </div>
+    <p class="text-slate-600 text-sm font-medium">Carregando operação...</p>
+  </div>
   }
 
   <!-- ============================================================
-       MODAL: META DO MÊS
+       MODAL: META DO MÊS (GLASSY)
        ============================================================ -->
   @if (modalMetaAberto()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-    (click)="modalMetaAberto.set(false)" role="presentation">
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden" (click)="$event.stopPropagation()"
-      role="dialog" aria-modal="true" aria-labelledby="titulo-modal-meta">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-xs p-4"
+    (click)="modalMetaAberto.set(false)"
+    role="presentation">
+    <div
+      class="bg-white/95 backdrop-blur-xl rounded-2xl border border-blue-200/80
+             shadow-2xl shadow-blue-950/15 w-full max-w-sm overflow-hidden"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-meta">
+
+      <div
+        class="px-6 py-4 bg-linear-to-bl from-blue-400/20 via-blue-50/75 to-white
+               border-b border-blue-200/70 flex items-center justify-between">
         <h2 id="titulo-modal-meta" class="text-base font-bold text-slate-900">
           Meta de {{ mesSelecionado() }}
         </h2>
-        <button type="button" (click)="modalMetaAberto.set(false)"
-          class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer" aria-label="Fechar">
-          &times;
+        <button
+          type="button"
+          (click)="modalMetaAberto.set(false)"
+          class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white border border-blue-200/70
+                 text-slate-500 hover:text-slate-800 grid place-items-center transition cursor-pointer"
+          aria-label="Fechar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
       </div>
 
       <div class="p-6 space-y-4">
         <div>
-          <label for="input-meta" class="block text-sm font-medium text-slate-700 mb-1">
+          <label for="input-meta" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
             Valor da Meta (R$) *
           </label>
-          <input id="input-meta" type="number" step="0.01" min="1" [value]="valorNovaMeta()"
+          <input
+            id="input-meta"
+            type="number"
+            step="0.01"
+            min="1"
+            [value]="valorNovaMeta()"
             (input)="valorNovaMeta.set($any($event.target).valueAsNumber)"
-            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/90 text-sm tabular-nums
+                   focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" (click)="modalMetaAberto.set(false)"
-            class="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-blue-100">
+          <button
+            type="button"
+            (click)="modalMetaAberto.set(false)"
+            class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100/90 hover:bg-slate-200/80 rounded-xl transition cursor-pointer">
             Cancelar
           </button>
-          <button type="button" (click)="salvarMetaDoMes()" [disabled]="!valorNovaMeta() || valorNovaMeta() <= 0"
-            class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50 cursor-pointer">
+          <button
+            type="button"
+            (click)="salvarMetaDoMes()"
+            [disabled]="!valorNovaMeta() || valorNovaMeta() <= 0"
+            class="px-5 py-2 text-sm font-semibold text-white
+                   bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] hover:brightness-105
+                   rounded-xl shadow-[0_6px_14px_rgba(11,95,255,0.28)] transition
+                   disabled:opacity-50 cursor-pointer">
             Salvar Meta
           </button>
         </div>
@@ -551,34 +739,54 @@
   }
 
   <!-- ============================================================
-       MODAL: FUNCIONAMENTO
+       MODAL: FUNCIONAMENTO (GLASSY)
        ============================================================ -->
   @if (modalFuncionamentoAberto()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-    (click)="modalFuncionamentoAberto.set(false)" role="presentation">
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden" (click)="$event.stopPropagation()"
-      role="dialog" aria-modal="true" aria-labelledby="titulo-modal-funcionamento">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-xs p-4"
+    (click)="modalFuncionamentoAberto.set(false)"
+    role="presentation">
+    <div
+      class="bg-white/95 backdrop-blur-xl rounded-2xl border border-blue-200/80
+             shadow-2xl shadow-blue-950/15 w-full max-w-md overflow-hidden"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-funcionamento">
+
+      <div
+        class="px-6 py-4 bg-linear-to-bl from-blue-400/20 via-blue-50/75 to-white
+               border-b border-blue-200/70 flex items-center justify-between">
         <h2 id="titulo-modal-funcionamento" class="text-base font-bold text-slate-900">
           Dias e Horário de Funcionamento
         </h2>
-        <button type="button" (click)="modalFuncionamentoAberto.set(false)"
-          class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer" aria-label="Fechar">
-          &times;
+        <button
+          type="button"
+          (click)="modalFuncionamentoAberto.set(false)"
+          class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white border border-blue-200/70
+                 text-slate-500 hover:text-slate-800 grid place-items-center transition cursor-pointer"
+          aria-label="Fechar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
       </div>
 
       <div class="p-6 space-y-4">
         <div>
-          <span class="block text-sm font-medium text-slate-700 mb-2">Dias de Operação *</span>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
+            Dias de Operação *
+          </span>
           <div class="grid grid-cols-7 gap-1.5">
             @for (dia of diasSemanaOpcoes; track dia.valor) {
-            <button type="button" (click)="toggleDiaFuncionamento(dia.valor)"
+            <button
+              type="button"
+              (click)="toggleDiaFuncionamento(dia.valor)"
               [attr.aria-pressed]="diasSelecionados().includes(dia.valor)"
-              class="py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer"
+              class="py-2 text-xs font-semibold rounded-xl border transition-all cursor-pointer"
               [class]="diasSelecionados().includes(dia.valor)
-                ? 'bg-blue-600 border-blue-600 text-white'
-                : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'">
+                ? 'bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] border-[#0B5FFF] text-white shadow-xs'
+                : 'bg-white border-blue-200/80 text-slate-600 hover:bg-blue-50/70'">
               {{ dia.label }}
             </button>
             }
@@ -587,26 +795,46 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="input-abertura" class="block text-sm font-medium text-slate-700 mb-1">Abertura *</label>
-            <input id="input-abertura" type="time" [value]="horarioAberturaEdit()"
+            <label for="input-abertura" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Abertura *
+            </label>
+            <input
+              id="input-abertura"
+              type="time"
+              [value]="horarioAberturaEdit()"
               (input)="horarioAberturaEdit.set($any($event.target).value)"
-              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/90 text-sm
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] transition" />
           </div>
           <div>
-            <label for="input-fechamento" class="block text-sm font-medium text-slate-700 mb-1">Fechamento *</label>
-            <input id="input-fechamento" type="time" [value]="horarioFechamentoEdit()"
+            <label for="input-fechamento" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Fechamento *
+            </label>
+            <input
+              id="input-fechamento"
+              type="time"
+              [value]="horarioFechamentoEdit()"
               (input)="horarioFechamentoEdit.set($any($event.target).value)"
-              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/90 text-sm
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] transition" />
           </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" (click)="modalFuncionamentoAberto.set(false)"
-            class="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
+        <div class="flex justify-end gap-2.5 pt-4 border-t border-blue-100">
+          <button
+            type="button"
+            (click)="modalFuncionamentoAberto.set(false)"
+            class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100/90 hover:bg-slate-200/80 rounded-xl transition cursor-pointer">
             Cancelar
           </button>
-          <button type="button" [disabled]="diasSelecionados().length === 0" (click)="salvarFuncionamento()"
-            class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50 cursor-pointer">
+          <button
+            type="button"
+            [disabled]="diasSelecionados().length === 0"
+            (click)="salvarFuncionamento()"
+            class="px-5 py-2 text-sm font-semibold text-white
+                   bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] hover:brightness-105
+                   rounded-xl shadow-[0_6px_14px_rgba(11,95,255,0.28)] transition
+                   disabled:opacity-50 cursor-pointer">
             Salvar
           </button>
         </div>
@@ -616,34 +844,50 @@
   }
 
   <!-- ============================================================
-       MODAL: TARIFÁRIO E PLANOS DE MENSALISTAS
+       MODAL: TARIFÁRIO E PLANOS DE MENSALISTAS (GLASSY)
        ============================================================ -->
   @if (modalTarifarioAberto()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-    (click)="modalTarifarioAberto.set(false)" role="presentation">
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden"
-      (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-tarifario">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-xs p-4"
+    (click)="modalTarifarioAberto.set(false)"
+    role="presentation">
+    <div
+      class="bg-white/95 backdrop-blur-xl rounded-2xl border border-blue-200/80
+             shadow-2xl shadow-blue-950/15 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-tarifario">
+
+      <div
+        class="px-6 py-4 bg-linear-to-bl from-blue-400/20 via-blue-50/75 to-white
+               border-b border-blue-200/70 flex items-center justify-between shrink-0">
         <div>
           <h2 id="titulo-modal-tarifario" class="text-base font-bold text-slate-900">
             Tarifário e Planos de Mensalistas
           </h2>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-500 mt-0.5">
             Usado para calcular receita recorrente e equivalências de meta da operação.
           </p>
         </div>
-        <button type="button" (click)="modalTarifarioAberto.set(false)"
-          class="text-slate-400 hover:text-slate-600 text-2xl leading-none cursor-pointer" aria-label="Fechar">
-          &times;
+        <button
+          type="button"
+          (click)="modalTarifarioAberto.set(false)"
+          class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white border border-blue-200/70
+                 text-slate-500 hover:text-slate-800 grid place-items-center transition cursor-pointer"
+          aria-label="Fechar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
       </div>
 
       <div class="p-6 space-y-5 overflow-y-auto flex-1 min-h-0">
         <!-- Cobrança Rotativa (Por Hora) -->
-        <div class="rounded-lg border border-slate-200 p-4 space-y-3">
+        <div class="rounded-xl border border-blue-200/80 bg-blue-50/30 p-4 space-y-3">
           <label class="flex items-center justify-between gap-3 cursor-pointer">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-800 block">
                 Cobrança Rotativa (Por Hora)
               </span>
               <span class="text-xs text-slate-500">
@@ -654,35 +898,50 @@
               type="checkbox"
               [ngModel]="cobraRotativo()"
               (ngModelChange)="aoAlternarCobraRotativo($event)"
-              class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              class="h-4 w-4 rounded border-blue-300 text-[#0B5FFF] focus:ring-[#0B5FFF]" />
           </label>
 
           @if (cobraRotativo()) {
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-blue-100">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">1ª Hora (R$) *</label>
-                <input type="number" step="0.01" min="0.01" [(ngModel)]="formTarifario.valorPrimeiraHora"
-                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  [(ngModel)]="formTarifario.valorPrimeiraHora"
+                  class="w-full px-3 py-2 border border-blue-200 bg-white rounded-xl text-sm tabular-nums
+                         focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Hora Adicional (R$)</label>
-                <input type="number" step="0.01" min="0" [(ngModel)]="formTarifario.valorHoraAdicional"
-                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  [(ngModel)]="formTarifario.valorHoraAdicional"
+                  class="w-full px-3 py-2 border border-blue-200 bg-white rounded-xl text-sm tabular-nums
+                         focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Tolerância (min)</label>
-                <input type="number" min="0" max="120" [(ngModel)]="formTarifario.toleranciaMinutos"
-                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                <input
+                  type="number"
+                  min="0"
+                  max="120"
+                  [(ngModel)]="formTarifario.toleranciaMinutos"
+                  class="w-full px-3 py-2 border border-blue-200 bg-white rounded-xl text-sm tabular-nums
+                         focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" />
               </div>
             </div>
           }
         </div>
 
         <!-- Cobrança de Diária -->
-        <div class="rounded-lg border border-slate-200 p-4 space-y-3">
+        <div class="rounded-xl border border-blue-200/80 bg-blue-50/30 p-4 space-y-3">
           <label class="flex items-center justify-between gap-3 cursor-pointer">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-800 block">
                 Cobrança de Diária
               </span>
               <span class="text-xs text-slate-500">
@@ -693,70 +952,101 @@
               type="checkbox"
               [ngModel]="cobraDiaria()"
               (ngModelChange)="aoAlternarCobraDiaria($event)"
-              class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              class="h-4 w-4 rounded border-blue-300 text-[#0B5FFF] focus:ring-[#0B5FFF]" />
           </label>
 
           @if (cobraDiaria()) {
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-blue-100">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Valor da Diária (R$) *</label>
-                <input type="number" step="0.01" min="0.01" [(ngModel)]="formTarifario.valorDiaria"
-                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  [(ngModel)]="formTarifario.valorDiaria"
+                  class="w-full px-3 py-2 border border-blue-200 bg-white rounded-xl text-sm tabular-nums
+                         focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Duração da Diária (horas) *</label>
-                <input type="number" min="1" max="24" [(ngModel)]="formTarifario.horasDiaria"
-                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                <input
+                  type="number"
+                  min="1"
+                  max="24"
+                  [(ngModel)]="formTarifario.horasDiaria"
+                  class="w-full px-3 py-2 border border-blue-200 bg-white rounded-xl text-sm tabular-nums
+                         focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" />
               </div>
             </div>
           }
         </div>
 
-
         <!-- Planos de Mensalistas -->
-        <div class="pt-4 border-t border-slate-200">
-          <div class="flex items-center justify-between mb-3">
+        <div class="pt-4 border-t border-blue-100">
+          <div class="flex items-center justify-between mb-3 gap-2">
             <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Planos de Mensalistas</h3>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Planos de Mensalistas</h3>
               <p class="text-xs text-slate-500">Cadastre faixas diferentes (ex.: Padrão R$ 190, Antigos R$ 170).</p>
             </div>
-            <button type="button" (click)="adicionarPlanoMensalista()"
-              class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg cursor-pointer">
+            <button
+              type="button"
+              (click)="adicionarPlanoMensalista()"
+              class="px-3 py-1.5 text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-[#0B5FFF]
+                     border border-blue-200/70 rounded-xl transition cursor-pointer shrink-0">
               + Adicionar Faixa
             </button>
           </div>
 
           <div class="space-y-2.5">
             @for (plano of formTarifario.planosMensalistas; track $index) {
-              <div class="grid grid-cols-12 gap-2 items-end rounded-lg border border-slate-200 p-3 bg-slate-50/50">
+              <div class="grid grid-cols-12 gap-2 items-end rounded-xl border border-blue-200/70 p-3 bg-blue-50/30">
                 <div class="col-span-12 sm:col-span-5">
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nome da Faixa</label>
-                  <input type="text" [(ngModel)]="plano.nome" placeholder="Ex: Mensalista Padrão"
-                    class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white" />
+                  <input
+                    type="text"
+                    [(ngModel)]="plano.nome"
+                    placeholder="Ex: Mensalista Padrão"
+                    class="w-full px-2.5 py-1.5 border border-blue-200 rounded-xl text-sm bg-white
+                           focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" />
                 </div>
                 <div class="col-span-5 sm:col-span-3">
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">Valor (R$)</label>
-                  <input type="number" step="0.01" min="0.01" [(ngModel)]="plano.valorMensal"
-                    class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white" />
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    [(ngModel)]="plano.valorMensal"
+                    class="w-full px-2.5 py-1.5 border border-blue-200 rounded-xl text-sm bg-white tabular-nums
+                           focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" />
                 </div>
                 <div class="col-span-4 sm:col-span-2">
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">Qtd. Ativos</label>
-                  <input type="number" min="0" [(ngModel)]="plano.quantidadeAtivos"
-                    class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white" />
+                  <input
+                    type="number"
+                    min="0"
+                    [(ngModel)]="plano.quantidadeAtivos"
+                    class="w-full px-2.5 py-1.5 border border-blue-200 rounded-xl text-sm bg-white tabular-nums
+                           focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" />
                 </div>
                 <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-2 pb-1">
                   <label class="flex items-center gap-1 text-xs text-slate-600 cursor-pointer">
-                    <input type="checkbox" [(ngModel)]="plano.ativo" class="rounded border-slate-300" />
+                    <input
+                      type="checkbox"
+                      [(ngModel)]="plano.ativo"
+                      class="rounded border-blue-300 text-[#0B5FFF] focus:ring-[#0B5FFF]" />
                     Ativo
                   </label>
-                  <button type="button" (click)="removerPlanoMensalista($index)"
-                    class="text-rose-600 hover:text-rose-800 text-xs font-semibold cursor-pointer" title="Remover">
+                  <button
+                    type="button"
+                    (click)="removerPlanoMensalista($index)"
+                    class="w-6 h-6 rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700 grid place-items-center text-sm font-bold cursor-pointer"
+                    title="Remover">
                     &times;
                   </button>
                 </div>
               </div>
             } @empty {
-              <p class="text-xs text-slate-400 text-center py-3 border border-dashed border-slate-200 rounded-lg">
+              <p class="text-xs text-slate-400 text-center py-4 border border-dashed border-blue-200 rounded-xl bg-blue-50/20">
                 Nenhuma faixa de mensalista adicionada.
               </p>
             }
@@ -764,27 +1054,40 @@
         </div>
 
         <!-- Observações -->
-        <div class="pt-4 border-t border-slate-200">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Observações (opcional)</label>
-          <textarea rows="2" [(ngModel)]="formTarifario.observacoes"
+        <div class="pt-4 border-t border-blue-100">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Observações (opcional)
+          </label>
+          <textarea
+            rows="2"
+            [(ngModel)]="formTarifario.observacoes"
             placeholder="Ex: Reajuste previsto, convênios especiais..."
-            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+            class="w-full px-3.5 py-2.5 border border-blue-200 bg-white/90 rounded-xl text-sm
+                   focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]"></textarea>
         </div>
 
         @if (erroTarifario(); as erro) {
-          <div class="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs">
+          <div class="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-medium">
             {{ erro }}
           </div>
         }
       </div>
 
-      <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2 shrink-0">
-        <button type="button" (click)="modalTarifarioAberto.set(false)"
-          class="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
+      <div class="px-6 py-4 border-t border-blue-100 bg-slate-50/60 flex justify-end gap-2.5 shrink-0">
+        <button
+          type="button"
+          (click)="modalTarifarioAberto.set(false)"
+          class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100/90 hover:bg-slate-200/80 rounded-xl transition cursor-pointer">
           Cancelar
         </button>
-        <button type="button" [disabled]="salvandoTarifario()" (click)="salvarTarifario()"
-          class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg disabled:opacity-50 cursor-pointer">
+        <button
+          type="button"
+          [disabled]="salvandoTarifario()"
+          (click)="salvarTarifario()"
+          class="px-5 py-2 text-sm font-semibold text-white
+                 bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] hover:brightness-105
+                 rounded-xl shadow-[0_6px_14px_rgba(11,95,255,0.28)] transition
+                 disabled:opacity-50 cursor-pointer">
           {{ salvandoTarifario() ? 'Salvando...' : 'Salvar Tarifário' }}
         </button>
       </div>

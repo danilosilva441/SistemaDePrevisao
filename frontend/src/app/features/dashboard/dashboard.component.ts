@@ -3,7 +3,6 @@ import {
   Component,
   ElementRef,
   OnDestroy,
-  OnInit,
   computed,
   effect,
   inject,
@@ -25,11 +24,13 @@ import {
 import { FaturamentoStore } from '../../core/faturamentos/faturamento.store';
 import { UnidadeResponse } from '../../core/unidades/unidade.models';
 import { UnidadeStore } from '../../core/unidades/unidade.store';
+import { LayoutStore } from '../../layout/layout.store';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
 type Classificacao = 'ALTA' | 'MEDIA' | 'BAIXA';
 type Tendencia = 'SUBINDO' | 'CAINDO' | 'ESTAVEL';
+
 
 interface FaixaStatus {
   min: number;
@@ -69,11 +70,12 @@ const FAIXAS_PROGRESSO: { min: number; cor: string }[] = [
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css'],
 })
-export class DashboardComponent implements OnInit, OnDestroy {
+export class DashboardComponent implements OnDestroy {
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   readonly unidadeStore = inject(UnidadeStore);
   readonly faturamentoStore = inject(FaturamentoStore);
+  readonly layoutStore = inject(LayoutStore);
 
   /** ✅ `Math` exposto como propriedade (sem usar `Math.min` no template) */
   readonly Math = Math;
@@ -82,7 +84,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private comparativoChart?: Chart;
 
   readonly hojeIso = new Date().toLocaleDateString('en-CA');
-  readonly mesSelecionado = signal(this.hojeIso.slice(0, 7));
+  readonly mesSelecionado = this.layoutStore.mesSelecionado;
   readonly termoBusca = signal('');
   readonly filtroStatus = signal<'ATIVAS' | 'INATIVAS'>('ATIVAS');
 
@@ -128,6 +130,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
     data: [this.hojeIso, Validators.required],
   });
 
+  readonly mesCompetenciaLabel = computed(() => {
+  const [ano, mes] = this.mesSelecionado().split('-').map(Number);
+  if (!ano || !mes) return this.mesSelecionado();
+  return new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', {
+    month: 'long',
+    year: 'numeric',
+  });
+});
+
   constructor() {
     // ✅ Gráfico: só re-renderiza se o canvas ou a lista de ATIVAS mudar
     effect(() => {
@@ -143,28 +154,38 @@ export class DashboardComponent implements OnInit, OnDestroy {
       // `untracked` para não re-disparar o effect quando o chart mudar
       untracked(() => this.renderComparativoChart(canvas, ativas));
     });
-  }
 
-  ngOnInit(): void {
-    this.carregarDados();
+    effect(() => {
+  const mes = this.mesSelecionado();
+  untracked(() => this.carregarDados(mes));
+});
+
+effect(() => {
+  const acao = this.layoutStore.acaoDashboard();
+  if (!acao) return;
+
+  untracked(() => {
+    if (acao === 'NOVA_OPERACAO') {
+      this.modalAberto.set(true);
+    } else if (acao === 'LANCAR_FATURAMENTO') {
+      this.abrirModalLancamentoRapido();
+    }
+    this.layoutStore.limparAcao();
+  });
+});
   }
 
   ngOnDestroy(): void {
     this.comparativoChart?.destroy();
   }
 
-  carregarDados(): void {
-    const [ano, mes] = this.mesSelecionado().split('-').map(Number);
+  carregarDados(mesRef = this.mesSelecionado()): void {
+    const [ano, mes] = mesRef.split('-').map(Number);
     this.unidadeStore.listar(ano, mes).subscribe({ error: () => {} });
     this.unidadeStore.obterResumoGeral(ano, mes).subscribe({ error: () => {} });
   }
 
-  mudarMes(event: Event): void {
-    const valor = (event.target as HTMLInputElement).value;
-    if (!valor) return;
-    this.mesSelecionado.set(valor);
-    this.carregarDados();
-  }
+
 
   atualizarBusca(event: Event): void {
     this.termoBusca.set((event.target as HTMLInputElement).value);
@@ -245,6 +266,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
 
     const { unidadeId, valor, data } = this.formLancamentoRapido.getRawValue();
+    const valorNumerico = Number(String(valor).replace(',', '.'));
+    if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) return;
+
     const agora = new Date();
     const hh = String(agora.getHours()).padStart(2, '0');
     const mm = String(agora.getMinutes()).padStart(2, '0');
@@ -255,7 +279,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     this.faturamentoStore
       .adicionarParcial(unidadeId!, data, {
-        valor: valor!,
+        valor: valorNumerico,
         horaInicio: inicio.toISOString(),
         horaFim: fim.toISOString(),
         origem: 'AVULSO',
@@ -354,40 +378,51 @@ export class DashboardComponent implements OnInit, OnDestroy {
           {
             label: 'Meta Mensal',
             data: ativas.map((u) => u.metaMensal),
-            backgroundColor: '#cbd5e1',
+            backgroundColor: 'rgba(148, 163, 184, 0.45)',
             borderColor: '#94a3b8',
             borderWidth: 1,
-            borderRadius: 4,
+            borderRadius: 6,
           },
           {
             label: 'Acumulado',
             data: ativas.map((u) => u.faturamentoAcumuladoMes),
-            backgroundColor: '#2563eb',
-            borderColor: '#1d4ed8',
+            backgroundColor: 'rgba(11, 95, 255, 0.85)',
+            borderColor: '#0b5fff',
             borderWidth: 1,
-            borderRadius: 4,
+            borderRadius: 6,
           },
           {
             label: 'Projeção',
             data: ativas.map((u) => u.projecaoFaturamento),
-            backgroundColor: '#10b981',
-            borderColor: '#059669',
+            backgroundColor: 'rgba(34, 197, 94, 0.82)',
+            borderColor: '#16a34a',
             borderWidth: 1,
-            borderRadius: 4,
+            borderRadius: 6,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: false, // ✅ `.exe` em PC fraco — sem animação
+        animation: false,
         plugins: {
-          legend: { position: 'bottom' },
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              padding: 16,
+              color: '#475569',
+            },
+          },
           tooltip: {
+            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+            padding: 10,
+            cornerRadius: 10,
             callbacks: {
               label: (ctx) => {
                 const valor = Number(ctx.parsed.y ?? 0);
-                return `${ctx.dataset.label}: ${valor.toLocaleString('pt-BR', {
+                return ` ${ctx.dataset.label}: ${valor.toLocaleString('pt-BR', {
                   style: 'currency',
                   currency: 'BRL',
                 })}`;
@@ -396,9 +431,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
           },
         },
         scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#475569' },
+          },
           y: {
             beginAtZero: true,
+            grid: { color: 'rgba(148, 163, 184, 0.16)' },
             ticks: {
+              color: '#64748b',
               callback: (value) =>
                 Number(value).toLocaleString('pt-BR', {
                   style: 'currency',
@@ -411,4 +452,5 @@ export class DashboardComponent implements OnInit, OnDestroy {
       },
     });
   }
+
 }

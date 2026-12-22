@@ -1,35 +1,98 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="shrink-0 pt-3 border-t border-slate-200">
+<form
+  [formGroup]="form"
+  (ngSubmit)="onSubmit()"
+  novalidate
+  class="rounded-xl bg-blue-50/45 border border-blue-200/70 p-3.5">
 
-  <!-- Título menor + hint -->
-  <div class="flex items-center justify-between mb-2">
-    <h3 class="text-sm font-semibold text-slate-900">Adicionar Faturamento</h3>
+  <!-- Cabeçalho compacto -->
+  <div class="flex items-center justify-between gap-2 mb-2.5">
+    <div class="flex items-center gap-2">
+      <span class="w-6 h-6 rounded-lg bg-emerald-100/90 border border-emerald-200/80 text-emerald-600 grid place-items-center shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 5v14M5 12h14" />
+        </svg>
+      </span>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+        Adicionar Faturamento
+      </h3>
+    </div>
     <span class="text-[11px] text-slate-400">* obrigatório</span>
   </div>
 
-  <div class="grid grid-cols-2 md:grid-cols-[1fr_1fr_auto] gap-2 items-end">
+  <!-- Campos + Botão alinhados -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[1fr_1fr_auto] gap-2.5 items-end">
+    <!-- Valor -->
     <div>
-      <label for="f-valor" class="block text-xs font-medium text-slate-700 mb-1">Valor (R$)</label>
-      <input id="f-valor" type="number" step="0.01" min="0.01" inputmode="decimal" formControlName="valor"
-        placeholder="0,00" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg
-               focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+      <label
+        for="f-valor"
+        class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+        Valor *
+      </label>
+      <div class="relative">
+        <span
+          class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none"
+          aria-hidden="true">
+          R$
+        </span>
+        <input
+          id="f-valor"
+          type="number"
+          step="0.01"
+          min="0.01"
+          inputmode="decimal"
+          formControlName="valor"
+          placeholder="0,00"
+          class="w-full h-9.5 pl-9 pr-3 text-sm tabular-nums bg-white/95 text-slate-900
+                 border border-blue-200 rounded-xl shadow-2xs placeholder:text-slate-400
+                 focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+      </div>
     </div>
 
+    <!-- Data -->
     <div>
-      <label for="f-data" class="block text-xs font-medium text-slate-700 mb-1">Data</label>
-      <input id="f-data" type="date" formControlName="data" [max]="hojeIso" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg
-               focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+      <label
+        for="f-data"
+        class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+        Data *
+      </label>
+      <input
+        id="f-data"
+        type="date"
+        formControlName="data"
+        [max]="hojeIso"
+        class="w-full h-9.5 px-3 text-sm tabular-nums bg-white/95 text-slate-900
+               border border-blue-200 rounded-xl shadow-2xs
+               focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
     </div>
 
-    <button type="submit" [disabled]="form.invalid || carregando()" class="col-span-2 md:col-span-1 h-8.5 px-4 bg-blue-600 hover:bg-blue-700
-             text-white text-sm font-semibold rounded-lg transition-colors
+    <!-- Botão Registrar -->
+    <button
+      type="submit"
+      [disabled]="form.invalid || carregando()"
+      class="sm:col-span-2 md:col-span-1 h-9.5 px-4 inline-flex items-center justify-center gap-1.5
+             bg-linear-to-b from-emerald-500 to-emerald-600 hover:brightness-105
+             text-white text-sm font-semibold rounded-xl
+             shadow-[0_6px_14px_rgba(16,185,129,0.26)] transition
              disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer
-             active:scale-[0.98]">
-      {{ carregando() ? 'Salvando...' : 'Registrar' }}
+             active:scale-[0.98]
+             focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+      @if (carregando()) {
+      <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"></circle>
+        <path d="M22 12a10 10 0 00-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+      </svg>
+      <span>Salvando...</span>
+      } @else {
+      <span>Registrar</span>
+      }
     </button>
   </div>
 
+  <!-- Alerta de erro -->
   @if (errorMessage(); as erro) {
-  <div class="mt-2 p-2 bg-red-50 border border-red-200 text-red-700 rounded-lg text-xs" role="alert"
+  <div
+    class="mt-2.5 p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-medium"
+    role="alert"
     aria-live="assertive">
     <strong>Erro:</strong> {{ erro }}
   </div>

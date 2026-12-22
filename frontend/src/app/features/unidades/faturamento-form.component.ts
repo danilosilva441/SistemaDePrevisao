@@ -22,14 +22,22 @@ export class FaturamentoFormComponent {
   readonly submitFaturamento = output<NovoFaturamentoEvent>();
 
   readonly form = this.fb.nonNullable.group({
-    valor: [0, [Validators.required, Validators.min(0.01)]],
+    valor: [null as number | null, [Validators.required, Validators.min(0.01)]],
     data: [this.hojeIso, Validators.required],
   });
 
-
   onSubmit(): void {
-    if (this.form.invalid) return;
-    this.submitFaturamento.emit(this.form.getRawValue());
-    this.form.patchValue({ valor: 0 });
+    if (this.form.invalid || this.carregando()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const { valor, data } = this.form.getRawValue();
+    if (valor === null || valor <= 0) return;
+
+    this.submitFaturamento.emit({ valor, data });
+    this.form.patchValue({ valor: null });
+    this.form.controls.valor.markAsPristine();
+    this.form.controls.valor.markAsUntouched();
   }
 }

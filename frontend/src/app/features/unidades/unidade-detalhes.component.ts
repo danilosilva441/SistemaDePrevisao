@@ -1,6 +1,17 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, OnDestroy, OnInit, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -22,6 +33,7 @@ import { PontoGraficoDiarioDto } from '../../core/unidades/unidade.models';
 import { UnidadeStore } from '../../core/unidades/unidade.store';
 import { SalvarTarifarioRequest } from '../../core/vagas/vagas.models';
 import { VagasService } from '../../core/vagas/vagas.service';
+import { LayoutStore } from '../../layout/layout.store';
 import { UnidadeVagasComponent } from '../vagas/unidade-vagas.component';
 import { FaturamentoFormComponent, NovoFaturamentoEvent } from './faturamento-form.component';
 
@@ -51,14 +63,26 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
   private readonly vagasService = inject(VagasService);
   readonly unidadeStore = inject(UnidadeStore);
   readonly faturamentoStore = inject(FaturamentoStore);
+  readonly layoutStore = inject(LayoutStore);
 
   readonly lineCanvas = viewChild<ElementRef<HTMLCanvasElement>>('lineCanvas');
   readonly barCanvas = viewChild<ElementRef<HTMLCanvasElement>>('barCanvas');
 
   private lineChart?: Chart;
   private barChart?: Chart;
-  private unidadeId = '';
   private routeSub?: Subscription;
+
+  private readonly unidadeId = signal('');
+  readonly mesSelecionado = this.layoutStore.mesSelecionado;
+
+  readonly mesCompetenciaLabel = computed(() => {
+    const [ano, mes] = this.mesSelecionado().split('-').map(Number);
+    if (!ano || !mes) return this.mesSelecionado();
+    return new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', {
+      month: 'long',
+      year: 'numeric',
+    });
+  });
 
   readonly abaAtiva = signal<'geral' | 'vagas'>('geral');
   readonly alternandoControleVagas = signal(false);
@@ -70,7 +94,6 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
   readonly cobraRotativo = signal(true);
   readonly cobraDiaria = signal(false);
 
-
   formTarifario: SalvarTarifarioRequest = {
     valorPrimeiraHora: 10,
     valorHoraAdicional: 4,
@@ -81,7 +104,37 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
     planosMensalistas: [],
   };
 
+  readonly modalMetaAberto = signal(false);
+  readonly valorNovaMeta = signal<number>(0);
+
+  readonly diasSemanaOpcoes = [
+    { valor: 0, label: 'Dom' },
+    { valor: 1, label: 'Seg' },
+    { valor: 2, label: 'Ter' },
+    { valor: 3, label: 'Qua' },
+    { valor: 4, label: 'Qui' },
+    { valor: 5, label: 'Sex' },
+    { valor: 6, label: 'Sáb' },
+  ];
+
+  readonly modalFuncionamentoAberto = signal(false);
+  readonly diasSelecionados = signal<number[]>([1, 2, 3, 4, 5, 6]);
+  readonly horarioAberturaEdit = signal('08:00');
+  readonly horarioFechamentoEdit = signal('18:00');
+
+  readonly exportandoCsv = signal(false);
+
   constructor() {
+    // Recarrega automaticamente quando mudar a unidade na URL OU o mês na sidebar
+    effect(() => {
+      const id = this.unidadeId();
+      const mes = this.mesSelecionado();
+      if (!id) return;
+
+      untracked(() => this.carregarDetalhes(id, mes));
+    });
+
+    // Atualiza gráficos quando os detalhes ou os canvas mudam
     effect(() => {
       const detalhes = this.unidadeStore.detalhes();
       const lCanvas = this.lineCanvas()?.nativeElement;
@@ -91,14 +144,14 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
         this.lineChart?.destroy();
         this.lineChart = undefined;
       } else {
-        this.renderLineChart(lCanvas, detalhes.serieGrafico, detalhes.metaMensal);
+        untracked(() => this.renderLineChart(lCanvas, detalhes.serieGrafico, detalhes.metaMensal));
       }
 
       if (!detalhes || !bCanvas) {
         this.barChart?.destroy();
         this.barChart = undefined;
       } else {
-        this.renderBarChart(bCanvas, detalhes.serieGrafico);
+        untracked(() => this.renderBarChart(bCanvas, detalhes.serieGrafico));
       }
     });
   }
@@ -110,9 +163,8 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
         this.voltar();
         return;
       }
-      this.unidadeId = id;
       this.abaAtiva.set('geral');
-      this.carregarDetalhes();
+      this.unidadeId.set(id);
     });
   }
 
@@ -123,10 +175,18 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
     this.routeSub?.unsubscribe();
   }
 
-  private carregarDetalhes(): void {
+  private getAnoMes(): [number, number] {
     const [ano, mes] = this.mesSelecionado().split('-').map(Number);
-    this.unidadeStore.obterDetalhes(this.unidadeId, ano, mes).subscribe();
+    return [ano, mes];
   }
+
+  private carregarDetalhes(id = this.unidadeId(), mesRef = this.mesSelecionado()): void {
+    if (!id) return;
+    const [ano, mes] = mesRef.split('-').map(Number);
+    this.unidadeStore.obterDetalhes(id, ano, mes).subscribe();
+  }
+
+  // ---- Gráficos (harmonizados com o tema DS SysTech) ----
 
   private renderLineChart(
     canvas: HTMLCanvasElement,
@@ -144,16 +204,18 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
           {
             label: 'Progresso Acumulado',
             data: serie.map((p) => p.valorAcumulado),
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.12)',
-            borderWidth: 2,
+            borderColor: '#22c55e',
+            backgroundColor: 'rgba(34, 197, 94, 0.12)',
+            borderWidth: 2.5,
+            pointRadius: 3,
+            pointBackgroundColor: '#16a34a',
             fill: true,
             tension: 0.35,
           },
           {
             label: 'Meta Mensal',
             data: serie.map(() => meta),
-            borderColor: '#ef4444',
+            borderColor: '#f43f5e',
             borderWidth: 2,
             borderDash: [5, 5],
             fill: false,
@@ -164,8 +226,51 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: 'bottom' } },
-        scales: { y: { beginAtZero: true } },
+        animation: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              padding: 14,
+              color: '#475569',
+            },
+          },
+          tooltip: {
+            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+            padding: 10,
+            cornerRadius: 10,
+            callbacks: {
+              label: (ctx) => {
+                const valor = Number(ctx.parsed.y ?? 0);
+                return ` ${ctx.dataset.label}: ${valor.toLocaleString('pt-BR', {
+                  style: 'currency',
+                  currency: 'BRL',
+                })}`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#64748b' },
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(148, 163, 184, 0.16)' },
+            ticks: {
+              color: '#64748b',
+              callback: (value) =>
+                Number(value).toLocaleString('pt-BR', {
+                  style: 'currency',
+                  currency: 'BRL',
+                  maximumFractionDigits: 0,
+                }),
+            },
+          },
+        },
       },
     });
   }
@@ -185,18 +290,61 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
           {
             label: 'Faturamento Diário',
             data: serie.map((p) => p.valorDia),
-            backgroundColor: '#38bdf8',
-            borderColor: '#0284c7',
+            backgroundColor: 'rgba(11, 95, 255, 0.82)',
+            borderColor: '#0b5fff',
             borderWidth: 1,
-            borderRadius: 4,
+            borderRadius: 6,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: 'bottom' } },
-        scales: { y: { beginAtZero: true } },
+        animation: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              padding: 14,
+              color: '#475569',
+            },
+          },
+          tooltip: {
+            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+            padding: 10,
+            cornerRadius: 10,
+            callbacks: {
+              label: (ctx) => {
+                const valor = Number(ctx.parsed.y ?? 0);
+                return ` ${ctx.dataset.label}: ${valor.toLocaleString('pt-BR', {
+                  style: 'currency',
+                  currency: 'BRL',
+                })}`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#64748b' },
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(148, 163, 184, 0.16)' },
+            ticks: {
+              color: '#64748b',
+              callback: (value) =>
+                Number(value).toLocaleString('pt-BR', {
+                  style: 'currency',
+                  currency: 'BRL',
+                  maximumFractionDigits: 0,
+                }),
+            },
+          },
+        },
       },
     });
   }
@@ -216,8 +364,9 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
         if (!novoEstado && this.abaAtiva() === 'vagas') {
           this.abaAtiva.set('geral');
         }
+        const [ano, mes] = this.getAnoMes();
         this.carregarDetalhes();
-        this.unidadeStore.listar().subscribe();
+        this.unidadeStore.listar(ano, mes).subscribe();
       },
       error: () => {
         this.alternandoControleVagas.set(false);
@@ -348,7 +497,7 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
     this.salvandoTarifario.set(true);
     this.erroTarifario.set(null);
 
-    this.vagasService.salvarTarifario(this.unidadeId, payload).subscribe({
+    this.vagasService.salvarTarifario(this.unidadeId(), payload).subscribe({
       next: () => {
         this.salvandoTarifario.set(false);
         this.modalTarifarioAberto.set(false);
@@ -360,7 +509,6 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
       },
     });
   }
-
 
   adicionarPlanoMensalista(): void {
     this.formTarifario.planosMensalistas = [
@@ -389,7 +537,6 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
     return corpo?.detail ?? corpo?.title ?? padrao;
   }
 
-
   // ---- Faturamentos, Metas e Funcionamento ----
 
   salvarFaturamento(event: NovoFaturamentoEvent): void {
@@ -402,7 +549,7 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
     const fim = new Date(inicio.getTime() + 60_000);
 
     this.faturamentoStore
-      .adicionarParcial(this.unidadeId, event.data, {
+      .adicionarParcial(this.unidadeId(), event.data, {
         valor: event.valor,
         horaInicio: inicio.toISOString(),
         horaFim: fim.toISOString(),
@@ -416,7 +563,7 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
   excluirFaturamento(data: string, parcialId: string): void {
     if (!confirm('Deseja excluir este lançamento de faturamento?')) return;
 
-    this.faturamentoStore.removerParcial(this.unidadeId, data, parcialId).subscribe({
+    this.faturamentoStore.removerParcial(this.unidadeId(), data, parcialId).subscribe({
       next: () => this.carregarDetalhes(),
     });
   }
@@ -432,25 +579,12 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
   }
 
   irParaEscalas(): void {
-    this.router.navigate(['/unidades', this.unidadeId, 'escalas']);
+    this.router.navigate(['/unidades', this.unidadeId(), 'escalas']);
   }
 
   voltar(): void {
     this.router.navigate(['/dashboard']);
   }
-
-  readonly mesSelecionado = signal(new Date().toLocaleDateString('en-CA').slice(0, 7));
-
-  mudarMes(event: Event): void {
-    const valor = (event.target as HTMLInputElement).value;
-    if (valor) {
-      this.mesSelecionado.set(valor);
-      this.carregarDetalhes();
-    }
-  }
-
-  readonly modalMetaAberto = signal(false);
-  readonly valorNovaMeta = signal<number>(0);
 
   abrirModalMeta(): void {
     const op = this.unidadeStore.detalhes();
@@ -463,12 +597,12 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
     const valor = Number(this.valorNovaMeta());
     if (Number.isNaN(valor) || valor <= 0) return;
 
-    const [ano, mes] = this.mesSelecionado().split('-').map(Number);
-    this.unidadeStore.definirMetaMensal(this.unidadeId, ano, mes, valor).subscribe({
+    const [ano, mes] = this.getAnoMes();
+    this.unidadeStore.definirMetaMensal(this.unidadeId(), ano, mes, valor).subscribe({
       next: () => {
         this.modalMetaAberto.set(false);
         this.carregarDetalhes();
-        this.unidadeStore.listar().subscribe();
+        this.unidadeStore.listar(ano, mes).subscribe();
       },
     });
   }
@@ -477,32 +611,25 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
     const op = this.unidadeStore.detalhes();
     if (!op) return;
 
+    const [ano, mes] = this.getAnoMes();
+
     if (op.isAtivo) {
       if (!confirm(`Deseja desativar a operação "${op.nome}"?`)) return;
       this.unidadeStore.desativar(op.id).subscribe({
-        next: () => this.carregarDetalhes(),
+        next: () => {
+          this.carregarDetalhes();
+          this.unidadeStore.listar(ano, mes).subscribe();
+        },
       });
     } else {
       this.unidadeStore.reativar(op.id).subscribe({
-        next: () => this.carregarDetalhes(),
+        next: () => {
+          this.carregarDetalhes();
+          this.unidadeStore.listar(ano, mes).subscribe();
+        },
       });
     }
   }
-
-  readonly diasSemanaOpcoes = [
-    { valor: 0, label: 'Dom' },
-    { valor: 1, label: 'Seg' },
-    { valor: 2, label: 'Ter' },
-    { valor: 3, label: 'Qua' },
-    { valor: 4, label: 'Qui' },
-    { valor: 5, label: 'Sex' },
-    { valor: 6, label: 'Sáb' },
-  ];
-
-  readonly modalFuncionamentoAberto = signal(false);
-  readonly diasSelecionados = signal<number[]>([1, 2, 3, 4, 5, 6]);
-  readonly horarioAberturaEdit = signal('08:00');
-  readonly horarioFechamentoEdit = signal('18:00');
 
   abrirModalFuncionamento(): void {
     const op = this.unidadeStore.detalhes();
@@ -532,9 +659,10 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
     if (dias.length === 0) return;
 
     const normalizarHora = (h: string) => (h.length === 5 ? `${h}:00` : h);
+    const [ano, mes] = this.getAnoMes();
 
     this.unidadeStore
-      .atualizarFuncionamento(this.unidadeId, {
+      .atualizarFuncionamento(this.unidadeId(), {
         diasFuncionamento: dias.join(','),
         horarioAbertura: normalizarHora(this.horarioAberturaEdit()),
         horarioFechamento: normalizarHora(this.horarioFechamentoEdit()),
@@ -543,8 +671,8 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
         next: () => {
           this.modalFuncionamentoAberto.set(false);
           this.carregarDetalhes();
-          this.unidadeStore.listar().subscribe();
-          this.unidadeStore.obterResumoGeral().subscribe();
+          this.unidadeStore.listar(ano, mes).subscribe();
+          this.unidadeStore.obterResumoGeral(ano, mes).subscribe();
         },
       });
   }
@@ -558,16 +686,14 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
       .join(', ');
   }
 
-  readonly exportandoCsv = signal(false);
-
   exportarCsv(): void {
     const op = this.unidadeStore.detalhes();
     if (!op || this.exportandoCsv()) return;
 
-    const [ano, mes] = this.mesSelecionado().split('-').map(Number);
+    const [ano, mes] = this.getAnoMes();
     this.exportandoCsv.set(true);
 
-    this.unidadeStore.exportarCsv(this.unidadeId, ano, mes).subscribe({
+    this.unidadeStore.exportarCsv(this.unidadeId(), ano, mes).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');

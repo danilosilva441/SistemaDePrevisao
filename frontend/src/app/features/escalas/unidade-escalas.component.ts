@@ -7,7 +7,9 @@ import {
   inject,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toPng } from 'html-to-image';
@@ -18,6 +20,8 @@ import {
 } from '../../core/escalas/escala.models';
 import { EscalaStore } from '../../core/escalas/escala.store';
 import { UnidadeStore } from '../../core/unidades/unidade.store';
+import { LayoutStore } from '../../layout/layout.store';
+import { CompetenciaPickerComponent } from '../../shared/pages/competencia-picker.component';
 
 interface DiaMes {
   dia: number;
@@ -35,33 +39,37 @@ interface StatusDia {
 @Component({
   selector: 'app-unidade-escalas',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, CompetenciaPickerComponent],
   templateUrl: './unidade-escalas.component.html',
   styleUrls: ['./unidade-escalas.component.css'],
 })
 export class UnidadeEscalasComponent implements OnInit {
   readonly TipoAusencia = TipoAusencia;
+  readonly TipoEscala = TipoEscala;
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   readonly unidadeStore = inject(UnidadeStore);
   readonly escalaStore = inject(EscalaStore);
+  readonly layoutStore = inject(LayoutStore);
 
-
+  private readonly pickers = viewChildren(CompetenciaPickerComponent);
   readonly areaPrint = viewChild<ElementRef<HTMLElement>>('areaPrint');
 
-  private unidadeId = '';
-  readonly mesSelecionado = signal(new Date().toISOString().slice(0, 7));
+  readonly hojeIso = new Date().toLocaleDateString('en-CA');
+
+  private readonly unidadeId = signal('');
+  readonly mesSelecionado = this.layoutStore.mesSelecionado;
   readonly modalFuncionarioAberto = signal(false);
   readonly funcionarioAusencia = signal<FuncionarioResponse | null>(null);
   readonly exportando = signal(false);
 
-  /** ✅ Confirmação customizada (substitui confirm() nativo) */
+  /** Confirmação customizada (substitui confirm() nativo) */
   readonly confirmacaoRemocao = signal<FuncionarioResponse | null>(null);
 
   readonly unidade = computed(
-    () => this.unidadeStore.unidades().find((u) => u.id === this.unidadeId) ?? null,
+    () => this.unidadeStore.unidades().find((u) => u.id === this.unidadeId()) ?? null,
   );
 
   readonly tituloMes = computed(() => {
@@ -107,27 +115,26 @@ export class UnidadeEscalasComponent implements OnInit {
     observacao: [''],
   });
 
-  /** ✅ Escala atual do formulário (para esconder "Folgas" no 12x36) */
-  readonly tipoEscalaSelecionado = computed(() => {
-    return this.formFuncionario.controls.tipoEscala.value;
-  });
+  /** Escala reativa do formulário (oculta "Folgas" automaticamente em 12x36) */
+  readonly tipoEscalaSelecionado = toSignal(
+    this.formFuncionario.controls.tipoEscala.valueChanges,
+    { initialValue: this.formFuncionario.controls.tipoEscala.value },
+  );
 
   ngOnInit(): void {
-    this.unidadeId = this.route.snapshot.paramMap.get('id') ?? '';
-    if (!this.unidadeId) {
+    const id = this.route.snapshot.paramMap.get('id') ?? '';
+    if (!id) {
       this.router.navigate(['/dashboard']);
       return;
     }
 
-    if (this.unidadeStore.unidades().length === 0) {
-      this.unidadeStore.listar().subscribe();
-    }
-    this.escalaStore.listar(this.unidadeId).subscribe();
-  }
+    this.unidadeId.set(id);
 
-  mudarMes(event: Event): void {
-    const valor = (event.target as HTMLInputElement).value;
-    if (valor) this.mesSelecionado.set(valor);
+    if (this.unidadeStore.unidades().length === 0) {
+      const [ano, mes] = this.mesSelecionado().split('-').map(Number);
+      this.unidadeStore.listar(ano, mes).subscribe();
+    }
+    this.escalaStore.listar(id).subscribe();
   }
 
   salvarFuncionario(): void {
@@ -138,7 +145,7 @@ export class UnidadeEscalasComponent implements OnInit {
     const raw = this.formFuncionario.getRawValue();
 
     this.escalaStore
-      .criarFuncionario(this.unidadeId, {
+      .criarFuncionario(this.unidadeId(), {
         ...raw,
         horarioEntrada:
           raw.horarioEntrada.length === 5
@@ -174,22 +181,20 @@ export class UnidadeEscalasComponent implements OnInit {
     if (!func || this.formAusencia.invalid) return;
 
     this.escalaStore
-      .registrarAusencia(this.unidadeId, func.id, this.formAusencia.getRawValue())
+      .registrarAusencia(this.unidadeId(), func.id, this.formAusencia.getRawValue())
       .subscribe({
         next: () => this.funcionarioAusencia.set(null),
       });
   }
 
-  /** ✅ Abre confirmação customizada em vez de confirm() nativo */
   removerFuncionario(f: FuncionarioResponse): void {
     this.confirmacaoRemocao.set(f);
   }
 
-  /** ✅ Confirma remoção */
   confirmarRemocao(): void {
     const f = this.confirmacaoRemocao();
     if (!f) return;
-    this.escalaStore.desativarFuncionario(this.unidadeId, f.id).subscribe({
+    this.escalaStore.desativarFuncionario(this.unidadeId(), f.id).subscribe({
       next: () => {
         this.confirmacaoRemocao.set(null);
         this.fecharCalendario();
@@ -247,8 +252,7 @@ export class UnidadeEscalasComponent implements OnInit {
       : { sigla: 'T', classe: 'bg-emerald-50 text-emerald-700', titulo: 'Trabalho' };
   }
 
-  /** ✅ Matriz pré-calculada (performance — evita recalcular no template) */
-  readonly gradeMensal = computed<Map<string, Map<string, StatusDia>>>(() => {
+  readonly gradeMensal = computed(() => {
     const mapa = new Map<string, Map<string, StatusDia>>();
     const dias = this.diasDoMes();
     for (const f of this.escalaStore.funcionarios()) {
@@ -261,7 +265,6 @@ export class UnidadeEscalasComponent implements OnInit {
     return mapa;
   });
 
-  /** Status para uma célula da grade geral */
   statusNaGrade(funcId: string, dataIso: string): StatusDia {
     return (
       this.gradeMensal().get(funcId)?.get(dataIso) ?? {
@@ -278,7 +281,6 @@ export class UnidadeEscalasComponent implements OnInit {
 
     this.exportando.set(true);
     try {
-      // ✅ Captura largura total (tabela pode ser mais larga que o container)
       const dataUrl = await toPng(el, {
         backgroundColor: '#ffffff',
         pixelRatio: 2,
@@ -290,14 +292,14 @@ export class UnidadeEscalasComponent implements OnInit {
       link.href = dataUrl;
       link.click();
     } catch {
-      // silencioso — pode adicionar toast
+      // silencioso
     } finally {
       this.exportando.set(false);
     }
   }
 
   voltar(): void {
-    this.router.navigate(['/unidades', this.unidadeId]);
+    this.router.navigate(['/unidades', this.unidadeId()]);
   }
 
   // ============ Pincel / drag-to-paint ============
@@ -337,11 +339,11 @@ export class UnidadeEscalasComponent implements OnInit {
 
     if (pincel === 'LIMPAR') {
       this.escalaStore
-        .limparAusencias(this.unidadeId, funcId, dataInicio, dataFim)
+        .limparAusencias(this.unidadeId(), funcId, dataInicio, dataFim)
         .subscribe();
     } else {
       this.escalaStore
-        .registrarAusencia(this.unidadeId, funcId, {
+        .registrarAusencia(this.unidadeId(), funcId, {
           tipo: pincel,
           dataInicio,
           dataFim,
@@ -350,15 +352,19 @@ export class UnidadeEscalasComponent implements OnInit {
     }
   }
 
-  /** ✅ Captura pointerup (funciona mouse + touch + caneta) */
   @HostListener('document:pointerup')
   onPointerUpGlobal(): void {
     if (this.arrastandoFuncId()) this.finalizarArraste();
   }
 
-  /** ✅ Fecha modais com ESC */
   @HostListener('document:keydown.escape')
   onEsc(): void {
+    const pickerAberto = this.pickers().find((p) => p.aberto());
+    if (pickerAberto) {
+      pickerAberto.fechar();
+      return;
+    }
+
     if (this.confirmacaoRemocao()) {
       this.cancelarRemocao();
       return;
@@ -389,8 +395,7 @@ export class UnidadeEscalasComponent implements OnInit {
     return this.escalaStore.funcionarios().find((f) => f.id === id) ?? null;
   });
 
-  /** ✅ Grade do calendário individual pré-calculada (performance) */
-  readonly gradeIndividual = computed<Map<string, StatusDia>>(() => {
+  readonly gradeIndividual = computed(() => {
     const f = this.funcionarioEditando();
     if (!f) return new Map();
     const mapa = new Map<string, StatusDia>();
@@ -430,12 +435,10 @@ export class UnidadeEscalasComponent implements OnInit {
     this.funcionarioEditandoId.set(null);
   }
 
-  /** Helper: formata horário com fallback */
   formatarHora(h: string | null | undefined): string {
     return (h ?? '00:00').slice(0, 5);
   }
 
-  /** Helper: valida campo do form de funcionário */
   campoFuncionarioInvalido(campo: string): boolean {
     const c = this.formFuncionario.get(campo);
     return !!c && c.invalid && (c.dirty || c.touched);

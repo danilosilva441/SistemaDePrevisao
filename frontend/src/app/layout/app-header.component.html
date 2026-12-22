@@ -1,9 +1,11 @@
 <!-- ============================================================
-     HEADER — barra superior fixa (h-16)
-     Em .exe: shrink-0 garante que não encolhe no flex do shell
+     HEADER — barra superior fixa (h-16) harmonizada com Glassy Sidebar
      ============================================================ -->
-<header class="bg-linear-to-bl from-blue-400/30 via-blue-50/60 to-white
-         border-b border-slate-200 h-16 shrink-0" role="banner">
+<header
+  class="bg-linear-to-bl from-blue-400/25 via-blue-50/75 to-white/90
+         backdrop-blur-md border-b border-blue-200/70
+         shadow-[0_1px_12px_rgba(15,42,96,0.04)] h-16 shrink-0 relative z-30"
+  role="banner">
   <div class="px-4 sm:px-6 lg:px-8 h-full">
     <div class="flex justify-between items-center h-full gap-3">
 
@@ -13,22 +15,28 @@
       <div class="flex items-center min-w-0 gap-2 sm:gap-3">
 
         <!-- Botão do menu mobile (só aparece < lg) -->
-        <button type="button" (click)="layoutStore.toggleSidebarMobile()" class="lg:hidden p-2 -ml-2 rounded-md text-slate-600
-                 hover:text-slate-900 hover:bg-slate-100
-                 focus:outline-none focus:ring-2 focus:ring-blue-500
-                 transition-colors cursor-pointer touch-manipulation" aria-label="Abrir menu de navegação"
-          [attr.aria-expanded]="layoutStore.isSidebarOpen()" aria-controls="sidebar-menu">
+        <button
+          type="button"
+          (click)="layoutStore.toggleSidebarMobile()"
+          class="lg:hidden p-2 -ml-2 rounded-xl text-slate-600
+                 hover:text-[#0B5FFF] hover:bg-white/80
+                 focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]
+                 transition-colors cursor-pointer touch-manipulation"
+          aria-label="Abrir menu de navegação"
+          [attr.aria-expanded]="layoutStore.isSidebarOpen()"
+          aria-controls="sidebar-menu">
           <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
 
         <!-- Logo -->
-        <a routerLink="/dashboard" class="shrink-0 flex items-center" aria-label="Página inicial">
-          <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shadow-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+        <a routerLink="/dashboard" class="shrink-0 flex items-center group" aria-label="Página inicial">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-xs ring-1 ring-blue-200/80
+                      group-hover:ring-[#0B5FFF]/50 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="rounded-xl">
               <!-- Fundo branco com borda sutil -->
-              <rect width="64" height="64" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+              <rect width="64" height="64" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
 
               <!-- DS centralizado (grande) -->
               <text x="32" y="38" text-anchor="middle" font-family="'Space Grotesk', system-ui, sans-serif"
@@ -41,12 +49,11 @@
                 <rect x="36" y="40" width="6" height="14" rx="1" />
               </g>
             </svg>
-
           </div>
         </a>
 
         <!-- Separador vertical + título dinâmico (só sm+) -->
-        <div class="hidden sm:block h-8 w-px bg-slate-300" aria-hidden="true"></div>
+        <div class="hidden sm:block h-8 w-px bg-blue-200/80" aria-hidden="true"></div>
         <div class="hidden sm:block min-w-0">
           <h1 class="text-base font-semibold text-slate-900 leading-tight truncate">
             {{ pageInfo().title }}
@@ -64,10 +71,15 @@
 
         <!-- Botão voltar (útil em .exe, onde não há barra do navegador) -->
         @if (podeVoltar()) {
-        <button type="button" (click)="voltar()" class="hidden sm:flex p-2 rounded-md text-slate-500
-                   hover:bg-slate-100 hover:text-slate-900
-                   focus:outline-none focus:ring-2 focus:ring-blue-500
-                   transition-colors cursor-pointer" aria-label="Voltar" title="Voltar">
+        <button
+          type="button"
+          (click)="voltar()"
+          class="hidden sm:flex p-2 rounded-xl bg-white/70 border border-blue-200/70 text-slate-600
+                 hover:bg-white hover:text-[#0B5FFF] hover:border-blue-300
+                 focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]
+                 shadow-2xs transition-all cursor-pointer"
+          aria-label="Voltar"
+          title="Voltar">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
@@ -76,14 +88,22 @@
 
         <!-- Dropdown do usuário -->
         <div class="relative">
-          <button type="button" (click)="toggleUserMenu($event)" class="flex items-center gap-2 sm:gap-3 rounded-full
-                   hover:bg-white/70 p-1 pr-2
-                   focus:outline-none focus:ring-2 focus:ring-blue-500
-                   transition-all duration-200 cursor-pointer touch-manipulation" aria-label="Menu do usuário"
-            [attr.aria-expanded]="showUserMenu()" aria-haspopup="true">
+          <button
+            type="button"
+            (click)="toggleUserMenu($event)"
+            class="flex items-center gap-2 sm:gap-3 rounded-full
+                   bg-white/65 hover:bg-white border border-blue-200/60 hover:border-blue-300/80
+                   p-1 pr-2.5 shadow-2xs
+                   focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]
+                   transition-all duration-200 cursor-pointer touch-manipulation"
+            aria-label="Menu do usuário"
+            [attr.aria-expanded]="showUserMenu()"
+            aria-haspopup="true">
             <!-- Avatar -->
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center
-                     text-white font-semibold shadow-sm text-xs sm:text-sm" [class]="avatarBgColor()"
+            <div
+              class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center
+                     text-white font-semibold shadow-xs ring-2 ring-white text-xs sm:text-sm"
+              [class]="avatarBgColor()"
               aria-hidden="true">
               {{ userInitials() }}
             </div>
@@ -95,8 +115,12 @@
             </div>
 
             <!-- Chevron -->
-            <svg class="hidden sm:block h-4 w-4 text-slate-500 transition-transform duration-200"
-              [class.rotate-180]="showUserMenu()" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            <svg
+              class="hidden sm:block h-4 w-4 text-slate-500 transition-transform duration-200"
+              [class.rotate-180]="showUserMenu()"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
               aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
@@ -104,8 +128,12 @@
 
           <!-- Menu dropdown -->
           @if (showUserMenu()) {
-          <div class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg py-1
-                     ring-1 ring-slate-200 z-50 divide-y divide-slate-100" role="menu" aria-label="Menu do usuário"
+          <div
+            class="absolute right-0 mt-2 w-56 bg-white/95 backdrop-blur-xl rounded-2xl
+                   shadow-xl shadow-blue-950/10 py-1
+                   ring-1 ring-blue-200/75 z-50 divide-y divide-slate-100"
+            role="menu"
+            aria-label="Menu do usuário"
             (click)="$event.stopPropagation()">
             <!-- Cabeçalho do menu -->
             <div class="px-4 py-3">
@@ -115,34 +143,41 @@
 
             <!-- Ações -->
             <div class="py-1" role="none">
-              <a routerLink="/dashboard" (click)="showUserMenu.set(false)"
-                class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+              <a
+                routerLink="/dashboard"
+                (click)="showUserMenu.set(false)"
+                class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-blue-50/70 hover:text-[#0B5FFF] transition-colors"
                 role="menuitem">
-                <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                  aria-hidden="true">
+                <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                 </svg>
                 Minhas Operações
               </a>
 
-              <button type="button" (click)="baixarBackup()" [disabled]="baixandoBackup()" class="flex items-center w-full px-4 py-2 text-sm text-slate-700
-                         hover:bg-slate-50 transition-colors
-                         disabled:opacity-50 cursor-pointer" role="menuitem">
-                <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                  aria-hidden="true">
+              <button
+                type="button"
+                (click)="baixarBackup()"
+                [disabled]="baixandoBackup()"
+                class="flex items-center w-full px-4 py-2 text-sm text-slate-700
+                       hover:bg-blue-50/70 hover:text-[#0B5FFF] transition-colors
+                       disabled:opacity-50 cursor-pointer"
+                role="menuitem">
+                <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
                 {{ baixandoBackup() ? 'Gerando backup...' : 'Baixar Backup' }}
               </button>
 
-              <a href="https://www.dssystech.com" target="_blank" rel="noopener noreferrer"
+              <a
+                href="https://www.dssystech.com"
+                target="_blank"
+                rel="noopener noreferrer"
                 (click)="showUserMenu.set(false)"
-                class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-blue-50/70 hover:text-[#0B5FFF] transition-colors"
                 role="menuitem">
-                <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                  aria-hidden="true">
+                <svg class="w-4 h-4 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -152,8 +187,12 @@
 
             <!-- Sair -->
             <div class="py-1" role="none">
-              <button type="button" (click)="sair()" class="flex items-center w-full px-4 py-2 text-sm text-rose-600
-                         hover:bg-rose-50 transition-colors cursor-pointer" role="menuitem">
+              <button
+                type="button"
+                (click)="sair()"
+                class="flex items-center w-full px-4 py-2 text-sm text-rose-600
+                       hover:bg-rose-50 transition-colors cursor-pointer"
+                role="menuitem">
                 <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

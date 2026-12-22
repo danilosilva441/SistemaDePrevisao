@@ -1,254 +1,323 @@
 <div class="space-y-5">
-      <!-- Barra de Ações -->
-      <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
-        <div class="flex flex-1 flex-wrap items-center gap-2">
-          <input
-            type="text"
-            [ngModel]="busca()"
-            (ngModelChange)="busca.set($event)"
-            (keyup.enter)="carregarPainel()"
-            placeholder="Buscar vaga (ex: 198), sala (ex: 1301) ou empresa..."
-            class="w-full max-w-md rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-          />
-          <button
-            type="button"
-            (click)="carregarPainel()"
-            class="rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200"
-          >
-            Filtrar
-          </button>
-          @if (busca()) {
-            <button
-              type="button"
-              (click)="limparBusca()"
-              class="rounded-lg px-2.5 py-2 text-xs font-medium text-slate-500 hover:bg-slate-100"
-            >
-              Limpar
-            </button>
-          }
-        </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <label
-            class="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            {{ importando() ? 'Importando...' : 'Importar Excel (.xlsx)' }}
-            <input
-              type="file"
-              accept=".xlsx"
-              class="hidden"
-              [disabled]="importando()"
-              (change)="onSelecionarExcel($event)"
-            />
-          </label>
+  <!-- ============================================================
+       BARRA DE BUSCA E AÇÕES (GLASSY)
+       ============================================================ -->
+  <div
+    class="flex flex-col gap-3 rounded-2xl border border-blue-200/70 bg-white/85 backdrop-blur-md
+           p-4 shadow-[0_8px_24px_rgba(15,42,96,0.05)] xl:flex-row xl:items-center xl:justify-between">
 
-          <button
-            type="button"
-            (click)="abrirModalPaleta()"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Paleta de Cores
-          </button>
-
-          <button
-            type="button"
-            (click)="abrirModalCriar()"
-            class="rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700"
-          >
-            + Adicionar Vaga(s)
-          </button>
-
-          <button
-            type="button"
-            [disabled]="exportandoPdf() || !painel()?.resumo?.totalVagas"
-            (click)="baixarPdf()"
-            class="rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-          >
-            {{ exportandoPdf() ? 'Gerando PDF...' : 'Exportar PDF' }}
-          </button>
-
-          <button
-            type="button"
-            [disabled]="exportandoExcel() || !painel()?.resumo?.totalVagas"
-            (click)="baixarExcel()"
-            class="rounded-lg bg-slate-800 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-50"
-          >
-            {{ exportandoExcel() ? 'Gerando...' : 'Excel' }}
-          </button>
-        </div>
+    <!-- Busca -->
+    <div class="flex flex-1 flex-wrap items-center gap-2 min-w-0">
+      <div class="relative flex-1 min-w-[220px] max-w-md">
+        <svg
+          class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="text"
+          [ngModel]="busca()"
+          (ngModelChange)="busca.set($event)"
+          (keyup.enter)="carregarPainel()"
+          placeholder="Buscar vaga (ex: 198), sala (ex: 1301) ou empresa..."
+          aria-label="Buscar vaga, sala ou empresa"
+          class="w-full rounded-xl border border-blue-200/80 bg-white/95 pl-10 pr-3.5 py-2
+                 text-sm text-slate-800 placeholder:text-slate-400 shadow-2xs
+                 focus:border-[#0B5FFF] focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]/30 transition" />
       </div>
 
-      <!-- Feedback -->
-      @if (mensagemSucesso()) {
-        <div class="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          <span>{{ mensagemSucesso() }}</span>
-          <button type="button" (click)="mensagemSucesso.set(null)" class="text-xs font-semibold hover:underline">Fechar</button>
-        </div>
+      <button
+        type="button"
+        (click)="carregarPainel()"
+        class="rounded-xl bg-blue-50/90 hover:bg-blue-100/90 border border-blue-200/70
+               px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#0B5FFF] transition cursor-pointer
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]">
+        Filtrar
+      </button>
+
+      @if (busca()) {
+        <button
+          type="button"
+          (click)="limparBusca()"
+          class="rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-500
+                 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer">
+          Limpar
+        </button>
       }
-      @if (mensagemErro()) {
-        <div class="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          <span>{{ mensagemErro() }}</span>
-          <button type="button" (click)="mensagemErro.set(null)" class="text-xs font-semibold hover:underline">Fechar</button>
+    </div>
+
+    <!-- Ações -->
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <label
+        class="inline-flex items-center gap-1.5 cursor-pointer rounded-xl border border-blue-200/80
+               bg-white/90 hover:bg-white hover:border-blue-300 hover:text-[#0B5FFF]
+               px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs transition"
+        [class.opacity-50]="importando()"
+        [class.pointer-events-none]="importando()">
+        <svg class="w-4 h-4 text-[#0B5FFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
+            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span>{{ importando() ? 'Importando...' : 'Importar .xlsx' }}</span>
+        <input
+          type="file"
+          accept=".xlsx"
+          class="hidden"
+          [disabled]="importando()"
+          (change)="onSelecionarExcel($event)" />
+      </label>
+
+      <button
+        type="button"
+        (click)="abrirModalPaleta()"
+        class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200/80
+               bg-white/90 hover:bg-white hover:border-blue-300 hover:text-[#0B5FFF]
+               px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs transition cursor-pointer
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]">
+        <svg class="w-4 h-4 text-[#0B5FFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
+            d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+        </svg>
+        Paleta
+      </button>
+
+      <button
+        type="button"
+        (click)="abrirModalCriar()"
+        class="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-b from-[#3b82f6] to-[#0B5FFF]
+               hover:brightness-105 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white
+               shadow-[0_6px_14px_rgba(11,95,255,0.26)] transition cursor-pointer
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 5v14M5 12h14" />
+        </svg>
+        Adicionar Vaga(s)
+      </button>
+
+      <button
+        type="button"
+        [disabled]="exportandoPdf() || !painel()?.resumo?.totalVagas"
+        (click)="baixarPdf()"
+        class="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-b from-emerald-500 to-emerald-600
+               hover:brightness-105 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white
+               shadow-[0_6px_14px_rgba(16,185,129,0.26)] transition cursor-pointer
+               disabled:opacity-50 disabled:cursor-not-allowed
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
+            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        {{ exportandoPdf() ? 'Gerando PDF...' : 'Exportar PDF' }}
+      </button>
+
+      <button
+        type="button"
+        [disabled]="exportandoExcel() || !painel()?.resumo?.totalVagas"
+        (click)="baixarExcel()"
+        class="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-b from-slate-700 to-slate-900
+               hover:brightness-110 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white
+               shadow-xs transition cursor-pointer
+               disabled:opacity-50 disabled:cursor-not-allowed
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
+            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        {{ exportandoExcel() ? 'Gerando...' : 'Excel' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ALERTAS DE FEEDBACK
+       ============================================================ -->
+  @if (mensagemSucesso()) {
+    <div
+      class="flex items-center justify-between gap-3 rounded-xl border border-emerald-200/80
+             bg-emerald-50/90 backdrop-blur-sm px-4 py-3 text-sm font-medium text-emerald-800 shadow-2xs"
+      role="status">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+        <span class="truncate">{{ mensagemSucesso() }}</span>
+      </div>
+      <button
+        type="button"
+        (click)="mensagemSucesso.set(null)"
+        class="text-xs font-bold text-emerald-700 hover:underline shrink-0 cursor-pointer">
+        Fechar
+      </button>
+    </div>
+  }
+
+  @if (mensagemErro()) {
+    <div
+      class="flex items-center justify-between gap-3 rounded-xl border border-rose-200/80
+             bg-rose-50/90 backdrop-blur-sm px-4 py-3 text-sm font-medium text-rose-800 shadow-2xs"
+      role="alert">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0" aria-hidden="true"></span>
+        <span>{{ mensagemErro() }}</span>
+      </div>
+      <button
+        type="button"
+        (click)="mensagemErro.set(null)"
+        class="text-xs font-bold text-rose-700 hover:underline shrink-0 cursor-pointer">
+        Fechar
+      </button>
+    </div>
+  }
+
+  <!-- ============================================================
+       KPIs DE RESUMO + ALTERNADOR DE VISÃO
+       ============================================================ -->
+  @if (painel(); as p) {
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div
+        class="rounded-2xl border border-blue-200/70 bg-white/85 backdrop-blur-md p-4
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)]">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total de Vagas</p>
+        <p class="mt-1.5 text-2xl font-bold text-slate-900 tabular-nums">{{ p.resumo.totalVagas }}</p>
+      </div>
+
+      <div
+        class="rounded-2xl border border-blue-200/70 bg-white/85 backdrop-blur-md p-4
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)]">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Salas / Grupos</p>
+        <p class="mt-1.5 text-2xl font-bold text-slate-900 tabular-nums">{{ p.resumo.totalSalas }}</p>
+      </div>
+
+      <div
+        class="rounded-2xl border border-amber-200/80 bg-amber-50/70 backdrop-blur-md p-4
+               shadow-[0_8px_24px_rgba(15,42,96,0.04)]">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Vagas PcD</p>
+        <p class="mt-1.5 text-2xl font-bold text-amber-900 tabular-nums">{{ p.resumo.totalPcd }}</p>
+      </div>
+
+      <div
+        class="rounded-2xl border border-orange-200/80 bg-orange-50/70 backdrop-blur-md p-4
+               shadow-[0_8px_24px_rgba(15,42,96,0.04)]">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-orange-800">Carga / Descarga</p>
+        <p class="mt-1.5 text-2xl font-bold text-orange-900 tabular-nums">{{ p.resumo.totalCargaDescarga }}</p>
+      </div>
+
+      <div
+        class="col-span-2 sm:col-span-1 rounded-2xl border border-blue-200/80 bg-blue-50/70 backdrop-blur-md p-4
+               shadow-[0_8px_24px_rgba(15,42,96,0.04)]">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-900">Rotativas</p>
+        <p class="mt-1.5 text-2xl font-bold text-[#0B5FFF] tabular-nums">{{ p.resumo.totalRotativas }}</p>
+      </div>
+    </div>
+
+    <!-- Alternador de Visão (Pílula Glassy) -->
+    <div class="flex items-center justify-between">
+      <div class="inline-flex rounded-xl border border-blue-200/70 bg-blue-100/55 p-1 gap-1">
+        <button
+          type="button"
+          (click)="modoVisualizacao.set('consolidado')"
+          class="rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+          [class]="modoVisualizacao() === 'consolidado'
+            ? 'bg-white text-[#0B5FFF] shadow-xs'
+            : 'text-slate-600 hover:text-slate-900'">
+          Visão Consolidada (Por Sala)
+        </button>
+
+        <button
+          type="button"
+          (click)="modoVisualizacao.set('individual')"
+          class="rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+          [class]="modoVisualizacao() === 'individual'
+            ? 'bg-white text-[#0B5FFF] shadow-xs'
+            : 'text-slate-600 hover:text-slate-900'">
+          Visão Individual ({{ p.vagasIndividuais.length }})
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         CONTEÚDO PRINCIPAL (LOADING / VAZIO / CONSOLIDADO / INDIVIDUAL)
+         ============================================================ -->
+    @if (carregando()) {
+      <div
+        class="rounded-2xl border border-blue-200/70 bg-white/85 backdrop-blur-md p-10 text-center
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)]">
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-2 border-blue-200 border-t-[#0B5FFF] mb-3"
+          role="status"
+          aria-label="Carregando">
         </div>
-      }
-
-      <!-- Resumo + Alternador de Visão -->
-      @if (painel(); as p) {
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <div class="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-            <p class="text-xs font-medium text-slate-500">Total de Vagas</p>
-            <p class="mt-1 text-2xl font-bold text-slate-900">{{ p.resumo.totalVagas }}</p>
-          </div>
-          <div class="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-            <p class="text-xs font-medium text-slate-500">Salas / Grupos</p>
-            <p class="mt-1 text-2xl font-bold text-slate-900">{{ p.resumo.totalSalas }}</p>
-          </div>
-          <div class="rounded-xl border border-yellow-200 bg-yellow-50/70 p-3.5 shadow-sm">
-            <p class="text-xs font-medium text-yellow-800">Vagas PcD</p>
-            <p class="mt-1 text-2xl font-bold text-yellow-900">{{ p.resumo.totalPcd }}</p>
-          </div>
-          <div class="rounded-xl border border-orange-200 bg-orange-50/70 p-3.5 shadow-sm">
-            <p class="text-xs font-medium text-orange-800">Carga / Descarga</p>
-            <p class="mt-1 text-2xl font-bold text-orange-900">{{ p.resumo.totalCargaDescarga }}</p>
-          </div>
-          <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 shadow-sm">
-            <p class="text-xs font-medium text-blue-800">Rotativas</p>
-            <p class="mt-1 text-2xl font-bold text-blue-900">{{ p.resumo.totalRotativas }}</p>
-          </div>
+        <p class="text-sm font-medium text-slate-600">Carregando mapa de vagas...</p>
+      </div>
+    } @else if (p.consolidado.length === 0) {
+      <div
+        class="rounded-2xl border-2 border-dashed border-blue-200/80 bg-white/75 backdrop-blur-md p-10 text-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-blue-50 border border-blue-200/70 grid place-items-center text-[#0B5FFF]/75">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+              d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+          </svg>
         </div>
+        <p class="text-base font-semibold text-slate-900">Nenhuma vaga encontrada</p>
+        <p class="mt-1 text-sm text-slate-500">
+          Importe sua planilha <strong>.xlsx</strong> ou clique em <strong>Adicionar Vaga(s)</strong> para começar.
+        </p>
+      </div>
+    } @else if (modoVisualizacao() === 'consolidado') {
+      <!-- Visão Consolidada (Estilo Folha da Guarita com cores dinâmicas preservadas) -->
+      <div class="space-y-5">
+        @for (grupo of p.consolidado; track grupo.localizacao) {
+          <div
+            class="overflow-hidden rounded-2xl border border-blue-200/75 bg-white/90 backdrop-blur-md
+                   shadow-[0_8px_24px_rgba(15,42,96,0.05)]">
+            <div
+              class="flex items-center justify-between border-b border-slate-900/10 px-5 py-3"
+              [style.background-color]="grupo.corFundoHex">
+              <h3 class="text-sm font-bold tracking-tight text-slate-900">{{ grupo.localizacao }}</h3>
+              <span class="rounded-full bg-white/85 border border-white px-2.5 py-0.5 text-xs font-bold text-slate-800 shadow-2xs tabular-nums">
+                {{ grupo.totalVagas }} vaga(s)
+              </span>
+            </div>
 
-        <div class="flex items-center justify-between">
-          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1">
-            <button
-              type="button"
-              (click)="modoVisualizacao.set('consolidado')"
-              class="rounded-md px-3.5 py-1.5 text-sm font-medium transition"
-              [class]="modoVisualizacao() === 'consolidado' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
-            >
-              Visão Consolidada (Por Sala)
-            </button>
-            <button
-              type="button"
-              (click)="modoVisualizacao.set('individual')"
-              class="rounded-md px-3.5 py-1.5 text-sm font-medium transition"
-              [class]="modoVisualizacao() === 'individual' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
-            >
-              Visão Individual ({{ p.vagasIndividuais.length }})
-            </button>
-          </div>
-        </div>
-
-        @if (carregando()) {
-          <div class="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-            Carregando mapa de vagas...
-          </div>
-        } @else if (p.consolidado.length === 0) {
-          <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-            <p class="text-base font-semibold text-slate-800">Nenhuma vaga encontrada</p>
-            <p class="mt-1 text-sm text-slate-500">
-              Importe sua planilha <strong>.xlsx</strong> ou clique em <strong>+ Adicionar Vaga(s)</strong> para começar.
-            </p>
-          </div>
-        } @else if (modoVisualizacao() === 'consolidado') {
-          <!-- Visão Consolidada (Estilo Folha da Guarita) -->
-          <div class="space-y-6">
-            @for (grupo of p.consolidado; track grupo.localizacao) {
-              <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                <div
-                  class="flex items-center justify-between border-b border-slate-200 px-4 py-2.5"
-                  [style.background-color]="grupo.corFundoHex"
-                >
-                  <h3 class="text-sm font-bold text-slate-900">{{ grupo.localizacao }}</h3>
-                  <span class="rounded-full bg-white/75 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
-                    {{ grupo.totalVagas }} vaga(s)
-                  </span>
-                </div>
-
-                <div class="overflow-x-auto">
-                  <table class="min-w-full divide-y divide-slate-200 text-sm">
-                    <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-                      <tr>
-                        <th class="px-4 py-2.5 text-left">Sala</th>
-                        <th class="px-4 py-2.5 text-left">Empresa</th>
-                        <th class="px-4 py-2.5 text-center">Vagas</th>
-                        <th class="px-4 py-2.5 text-center">Qtd.</th>
-                        <th class="px-4 py-2.5 text-right">Ações</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-200/70">
-                      @for (linha of grupo.linhas; track linha.sala + '|' + linha.empresa + '|' + linha.tipo) {
-                        <tr
-                          [style.background-color]="obterCorLinha(linha.tipo, grupo.corFundoHex)"
-                          class="transition hover:brightness-95"
-                        >
-                          <td class="whitespace-nowrap px-4 py-2 font-medium text-slate-900">
-                            {{ linha.sala }}
-                          </td>
-                          <td class="px-4 py-2 text-slate-900" [class.font-bold]="ehDestaque(linha.tipo)">
-                            {{ linha.empresa }}
-                          </td>
-                          <td class="whitespace-nowrap px-4 py-2 text-center font-mono text-xs font-semibold text-slate-900">
-                            {{ linha.vagasIntervalo }}
-                          </td>
-                          <td class="whitespace-nowrap px-4 py-2 text-center text-xs text-slate-700">
-                            {{ linha.quantidadeVagas }}
-                          </td>
-                          <td class="whitespace-nowrap px-4 py-2 text-right">
-                            <button
-                              type="button"
-                              (click)="abrirModalLote(linha)"
-                              class="rounded-md bg-white/80 px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-sm hover:bg-white"
-                            >
-                              Editar Sala
-                            </button>
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            }
-          </div>
-        } @else {
-          <!-- Visão Individual (Vaga a Vaga) -->
-          <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div class="overflow-x-auto">
-              <table class="min-w-full divide-y divide-slate-200 text-sm">
-                <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-600">
+              <table class="min-w-full divide-y divide-slate-900/10 text-sm">
+                <thead class="bg-white/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
-                    <th class="px-4 py-2.5 text-center">Vaga</th>
-                    <th class="px-4 py-2.5 text-left">Localização</th>
                     <th class="px-4 py-2.5 text-left">Sala</th>
                     <th class="px-4 py-2.5 text-left">Empresa</th>
-                    <th class="px-4 py-2.5 text-left">Tipo</th>
+                    <th class="px-4 py-2.5 text-center">Vagas</th>
+                    <th class="px-4 py-2.5 text-center">Qtd.</th>
                     <th class="px-4 py-2.5 text-right">Ações</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                  @for (vaga of p.vagasIndividuais; track vaga.id) {
-                    <tr class="hover:bg-slate-50">
-                      <td class="whitespace-nowrap px-4 py-2 text-center font-mono font-bold text-slate-900">
-                        {{ vaga.numero }}
+                <tbody class="divide-y divide-slate-900/10">
+                  @for (linha of grupo.linhas; track linha.sala + '|' + linha.empresa + '|' + linha.tipo) {
+                    <tr
+                      [style.background-color]="obterCorLinha(linha.tipo, grupo.corFundoHex)"
+                      class="transition hover:brightness-95">
+                      <td class="whitespace-nowrap px-4 py-2.5 font-semibold text-slate-900">
+                        {{ linha.sala }}
                       </td>
-                      <td class="whitespace-nowrap px-4 py-2 text-slate-700">{{ vaga.localizacao }}</td>
-                      <td class="whitespace-nowrap px-4 py-2 font-medium text-slate-800">{{ vaga.sala }}</td>
-                      <td class="px-4 py-2 text-slate-800">{{ vaga.empresa }}</td>
-                      <td class="whitespace-nowrap px-4 py-2 text-xs text-slate-600">{{ rotuloTipo(vaga.tipo) }}</td>
-                      <td class="whitespace-nowrap px-4 py-2 text-right space-x-2">
+                      <td class="px-4 py-2.5 text-slate-900" [class.font-bold]="ehDestaque(linha.tipo)">
+                        {{ linha.empresa }}
+                      </td>
+                      <td class="whitespace-nowrap px-4 py-2.5 text-center font-mono text-xs font-bold text-slate-900">
+                        {{ linha.vagasIntervalo }}
+                      </td>
+                      <td class="whitespace-nowrap px-4 py-2.5 text-center text-xs font-semibold text-slate-700 tabular-nums">
+                        {{ linha.quantidadeVagas }}
+                      </td>
+                      <td class="whitespace-nowrap px-4 py-2.5 text-right">
                         <button
                           type="button"
-                          (click)="abrirModalEditarVaga(vaga)"
-                          class="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50"
-                        >
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          (click)="excluirVaga(vaga)"
-                          class="rounded-md border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
-                        >
-                          Excluir
+                          (click)="abrirModalLote(linha)"
+                          class="rounded-lg bg-white/85 hover:bg-white border border-slate-900/10
+                                 px-2.5 py-1 text-xs font-semibold text-slate-800 hover:text-[#0B5FFF]
+                                 shadow-2xs transition cursor-pointer">
+                          Editar Sala
                         </button>
                       </td>
                     </tr>
@@ -258,197 +327,531 @@
             </div>
           </div>
         }
-      }
-    </div>
-
-    <!-- Modal: Adicionar Vaga(s) -->
-    @if (modalCriarAberto()) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-          <h3 class="text-lg font-bold text-slate-900">Adicionar Vaga(s)</h3>
-          <p class="mt-1 text-xs text-slate-500">Informe apenas o número inicial para criar 1 vaga, ou inicial e final para criar um intervalo (ex.: 58 a 61).</p>
-
-          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Localização *</label>
-              <input [(ngModel)]="formCriar.localizacao" placeholder="Ex: Térreo, G1, G2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Sala *</label>
-              <input [(ngModel)]="formCriar.sala" placeholder="Ex: 1501 ou (PcD)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Empresa *</label>
-              <input [(ngModel)]="formCriar.empresa" placeholder="Ex: Grupo Meira Lins" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Nº Inicial *</label>
-              <input type="number" min="1" [(ngModel)]="formCriar.numeroInicial" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Nº Final (opcional)</label>
-              <input type="number" min="1" [(ngModel)]="formCriar.numeroFinal" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Tipo da Vaga</label>
-              <select [(ngModel)]="formCriar.tipo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                @for (op of tipoOpcoes; track op.valor) {
-                  <option [ngValue]="op.valor">{{ op.label }}</option>
-                }
-              </select>
-            </div>
-          </div>
-
-          <div class="mt-6 flex justify-end gap-2">
-            <button type="button" (click)="modalCriarAberto.set(false)" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700">Cancelar</button>
-            <button type="button" [disabled]="salvando()" (click)="salvarCriacao()" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
-              {{ salvando() ? 'Salvando...' : 'Salvar' }}
-            </button>
-          </div>
+      </div>
+    } @else {
+      <!-- Visão Individual (Vaga a Vaga) -->
+      <div
+        class="overflow-hidden rounded-2xl border border-blue-200/70 bg-white/85 backdrop-blur-md
+               shadow-[0_8px_24px_rgba(15,42,96,0.05)]">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-blue-100 text-sm">
+            <thead class="bg-linear-to-r from-blue-50/85 via-slate-50/85 to-blue-50/45 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3 text-center">Vaga</th>
+                <th class="px-4 py-3 text-left">Localização</th>
+                <th class="px-4 py-3 text-left">Sala</th>
+                <th class="px-4 py-3 text-left">Empresa</th>
+                <th class="px-4 py-3 text-left">Tipo</th>
+                <th class="px-4 py-3 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-blue-100/70">
+              @for (vaga of p.vagasIndividuais; track vaga.id) {
+                <tr class="hover:bg-blue-50/45 transition-colors">
+                  <td class="whitespace-nowrap px-4 py-2.5 text-center font-mono font-bold text-[#0B5FFF]">
+                    {{ vaga.numero }}
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-2.5 text-slate-700 font-medium">
+                    {{ vaga.localizacao }}
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-2.5 font-semibold text-slate-900">
+                    {{ vaga.sala }}
+                  </td>
+                  <td class="px-4 py-2.5 text-slate-800">{{ vaga.empresa }}</td>
+                  <td class="whitespace-nowrap px-4 py-2.5">
+                    <span
+                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+                      [class]="ehDestaque(vaga.tipo)
+                        ? 'bg-amber-100/90 text-amber-800 border border-amber-200'
+                        : 'bg-blue-50 text-slate-700 border border-blue-200/70'">
+                      {{ rotuloTipo(vaga.tipo) }}
+                    </span>
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-2.5 text-right space-x-1.5">
+                    <button
+                      type="button"
+                      (click)="abrirModalEditarVaga(vaga)"
+                      class="rounded-lg border border-blue-200/80 bg-white/90 hover:bg-blue-50
+                             px-2.5 py-1 text-xs font-semibold text-[#0B5FFF] transition cursor-pointer">
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      (click)="excluirVaga(vaga)"
+                      class="rounded-lg border border-rose-200/80 bg-white/90 hover:bg-rose-50
+                             px-2.5 py-1 text-xs font-semibold text-rose-600 transition cursor-pointer">
+                      Excluir
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
         </div>
       </div>
     }
+  }
+</div>
 
-    <!-- Modal: Editar Sala em Lote -->
-    @if (modalLoteAberto()) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-          <h3 class="text-lg font-bold text-slate-900">Editar Grupo / Sala</h3>
-          <p class="mt-1 text-xs text-slate-500">
+<!-- ============================================================
+     MODAL: ADICIONAR VAGA(S) (GLASSY)
+     ============================================================ -->
+@if (modalCriarAberto()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-xs p-4"
+    (click)="modalCriarAberto.set(false)"
+    role="presentation">
+    <div
+      class="w-full max-w-lg rounded-2xl border border-blue-200/80 bg-white/95 backdrop-blur-xl
+             shadow-2xl shadow-blue-950/15 overflow-hidden max-h-[92vh] flex flex-col"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-criar-vaga">
+
+      <div
+        class="px-6 py-4 bg-linear-to-bl from-blue-400/20 via-blue-50/75 to-white
+               border-b border-blue-200/70 flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <h3 id="titulo-modal-criar-vaga" class="text-base font-bold text-slate-900">
+            Adicionar Vaga(s)
+          </h3>
+          <p class="mt-0.5 text-xs text-slate-500">
+            Informe apenas o nº inicial para criar 1 vaga, ou inicial e final para criar um intervalo (ex.: 58 a 61).
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="modalCriarAberto.set(false)"
+          class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white border border-blue-200/70
+                 text-slate-500 hover:text-slate-800 grid place-items-center shrink-0 transition cursor-pointer"
+          aria-label="Fechar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-1 min-h-0">
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Localização *
+            </label>
+            <input
+              [(ngModel)]="formCriar.localizacao"
+              placeholder="Ex: Térreo, G1, G2"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Sala *
+            </label>
+            <input
+              [(ngModel)]="formCriar.sala"
+              placeholder="Ex: 1501 ou (PcD)"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Empresa *
+            </label>
+            <input
+              [(ngModel)]="formCriar.empresa"
+              placeholder="Ex: Grupo Meira Lins"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Nº Inicial *
+            </label>
+            <input
+              type="number"
+              min="1"
+              [(ngModel)]="formCriar.numeroInicial"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm tabular-nums text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Nº Final (opcional)
+            </label>
+            <input
+              type="number"
+              min="1"
+              [(ngModel)]="formCriar.numeroFinal"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm tabular-nums text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Tipo da Vaga
+            </label>
+            <select
+              [(ngModel)]="formCriar.tipo"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition">
+              @for (op of tipoOpcoes; track op.valor) {
+                <option [ngValue]="op.valor">{{ op.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-blue-100 bg-slate-50/60 flex justify-end gap-2.5 shrink-0">
+        <button
+          type="button"
+          (click)="modalCriarAberto.set(false)"
+          class="rounded-xl bg-slate-100/90 hover:bg-slate-200/80 px-4 py-2 text-sm font-semibold text-slate-600 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          [disabled]="salvando()"
+          (click)="salvarCriacao()"
+          class="rounded-xl bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] hover:brightness-105
+                 px-5 py-2 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(11,95,255,0.28)]
+                 transition disabled:opacity-50 cursor-pointer">
+          {{ salvando() ? 'Salvando...' : 'Salvar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ============================================================
+     MODAL: EDITAR SALA EM LOTE (GLASSY)
+     ============================================================ -->
+@if (modalLoteAberto()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-xs p-4"
+    (click)="modalLoteAberto.set(false)"
+    role="presentation">
+    <div
+      class="w-full max-w-lg rounded-2xl border border-blue-200/80 bg-white/95 backdrop-blur-xl
+             shadow-2xl shadow-blue-950/15 overflow-hidden max-h-[92vh] flex flex-col"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-lote">
+
+      <div
+        class="px-6 py-4 bg-linear-to-bl from-blue-400/20 via-blue-50/75 to-white
+               border-b border-blue-200/70 flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <h3 id="titulo-modal-lote" class="text-base font-bold text-slate-900">
+            Editar Grupo / Sala
+          </h3>
+          <p class="mt-0.5 text-xs text-slate-500">
             Atualiza todas as vagas de <strong>{{ formLote.localizacaoAtual }} · Sala {{ formLote.salaAtual }}</strong> de uma só vez.
           </p>
+        </div>
+        <button
+          type="button"
+          (click)="modalLoteAberto.set(false)"
+          class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white border border-blue-200/70
+                 text-slate-500 hover:text-slate-800 grid place-items-center shrink-0 transition cursor-pointer"
+          aria-label="Fechar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
 
-          <div class="mt-4 space-y-3">
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Nova Empresa *</label>
-              <input [(ngModel)]="formLote.novaEmpresa" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-700">Sala</label>
-                <input [(ngModel)]="formLote.novaSala" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-700">Localização</label>
-                <input [(ngModel)]="formLote.novaLocalizacao" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              </div>
-            </div>
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Tipo</label>
-              <select [(ngModel)]="formLote.novoTipo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                @for (op of tipoOpcoes; track op.valor) {
-                  <option [ngValue]="op.valor">{{ op.label }}</option>
-                }
-              </select>
-            </div>
+      <div class="p-6 space-y-3.5 overflow-y-auto flex-1 min-h-0">
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            Nova Empresa *
+          </label>
+          <input
+            [(ngModel)]="formLote.novaEmpresa"
+            class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                   focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Sala
+            </label>
+            <input
+              [(ngModel)]="formLote.novaSala"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
           </div>
 
-          <div class="mt-6 flex justify-end gap-2">
-            <button type="button" (click)="modalLoteAberto.set(false)" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700">Cancelar</button>
-            <button type="button" [disabled]="salvando()" (click)="salvarLote()" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
-              {{ salvando() ? 'Atualizando...' : 'Aplicar Alteração' }}
-            </button>
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Localização
+            </label>
+            <input
+              [(ngModel)]="formLote.novaLocalizacao"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            Tipo
+          </label>
+          <select
+            [(ngModel)]="formLote.novoTipo"
+            class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                   focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition">
+            @for (op of tipoOpcoes; track op.valor) {
+              <option [ngValue]="op.valor">{{ op.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-blue-100 bg-slate-50/60 flex justify-end gap-2.5 shrink-0">
+        <button
+          type="button"
+          (click)="modalLoteAberto.set(false)"
+          class="rounded-xl bg-slate-100/90 hover:bg-slate-200/80 px-4 py-2 text-sm font-semibold text-slate-600 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          [disabled]="salvando()"
+          (click)="salvarLote()"
+          class="rounded-xl bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] hover:brightness-105
+                 px-5 py-2 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(11,95,255,0.28)]
+                 transition disabled:opacity-50 cursor-pointer">
+          {{ salvando() ? 'Atualizando...' : 'Aplicar Alteração' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ============================================================
+     MODAL: EDITAR VAGA INDIVIDUAL (GLASSY)
+     ============================================================ -->
+@if (modalEditarVagaAberto()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-xs p-4"
+    (click)="modalEditarVagaAberto.set(false)"
+    role="presentation">
+    <div
+      class="w-full max-w-lg rounded-2xl border border-blue-200/80 bg-white/95 backdrop-blur-xl
+             shadow-2xl shadow-blue-950/15 overflow-hidden max-h-[92vh] flex flex-col"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-editar-vaga">
+
+      <div
+        class="px-6 py-4 bg-linear-to-bl from-blue-400/20 via-blue-50/75 to-white
+               border-b border-blue-200/70 flex items-center justify-between gap-3 shrink-0">
+        <h3 id="titulo-modal-editar-vaga" class="text-base font-bold text-slate-900">
+          Editar Vaga Individual
+        </h3>
+        <button
+          type="button"
+          (click)="modalEditarVagaAberto.set(false)"
+          class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white border border-blue-200/70
+                 text-slate-500 hover:text-slate-800 grid place-items-center shrink-0 transition cursor-pointer"
+          aria-label="Fechar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-1 min-h-0">
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Número da Vaga *
+            </label>
+            <input
+              type="number"
+              min="1"
+              [(ngModel)]="formVaga.numero"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm tabular-nums text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Localização *
+            </label>
+            <input
+              [(ngModel)]="formVaga.localizacao"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Sala *
+            </label>
+            <input
+              [(ngModel)]="formVaga.sala"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Tipo
+            </label>
+            <select
+              [(ngModel)]="formVaga.tipo"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition">
+              @for (op of tipoOpcoes; track op.valor) {
+                <option [ngValue]="op.valor">{{ op.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Empresa *
+            </label>
+            <input
+              [(ngModel)]="formVaga.empresa"
+              class="w-full rounded-xl border border-blue-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
           </div>
         </div>
       </div>
-    }
 
-    <!-- Modal: Editar Vaga Individual -->
-    @if (modalEditarVagaAberto()) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-          <h3 class="text-lg font-bold text-slate-900">Editar Vaga Individual</h3>
-
-          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Número da Vaga *</label>
-              <input type="number" min="1" [(ngModel)]="formVaga.numero" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Localização *</label>
-              <input [(ngModel)]="formVaga.localizacao" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Sala *</label>
-              <input [(ngModel)]="formVaga.sala" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Tipo</label>
-              <select [(ngModel)]="formVaga.tipo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                @for (op of tipoOpcoes; track op.valor) {
-                  <option [ngValue]="op.valor">{{ op.label }}</option>
-                }
-              </select>
-            </div>
-            <div class="sm:col-span-2">
-              <label class="mb-1 block text-xs font-semibold text-slate-700">Empresa *</label>
-              <input [(ngModel)]="formVaga.empresa" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-          </div>
-
-          <div class="mt-6 flex justify-end gap-2">
-            <button type="button" (click)="modalEditarVagaAberto.set(false)" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700">Cancelar</button>
-            <button type="button" [disabled]="salvando()" (click)="salvarVagaIndividual()" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
-              {{ salvando() ? 'Salvando...' : 'Salvar Vaga' }}
-            </button>
-          </div>
-        </div>
+      <div class="px-6 py-4 border-t border-blue-100 bg-slate-50/60 flex justify-end gap-2.5 shrink-0">
+        <button
+          type="button"
+          (click)="modalEditarVagaAberto.set(false)"
+          class="rounded-xl bg-slate-100/90 hover:bg-slate-200/80 px-4 py-2 text-sm font-semibold text-slate-600 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          [disabled]="salvando()"
+          (click)="salvarVagaIndividual()"
+          class="rounded-xl bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] hover:brightness-105
+                 px-5 py-2 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(11,95,255,0.28)]
+                 transition disabled:opacity-50 cursor-pointer">
+          {{ salvando() ? 'Salvando...' : 'Salvar Vaga' }}
+        </button>
       </div>
-    }
+    </div>
+  </div>
+}
 
-    <!-- Modal: Paleta de Cores Dinâmica -->
-    @if (modalPaletaAberto()) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-          <h3 class="text-lg font-bold text-slate-900">Paleta de Cores por Pavimento</h3>
-          <p class="mt-1 text-xs text-slate-500">As cores escolhidas são aplicadas na tela, no PDF para impressão e no Excel exportado.</p>
+<!-- ============================================================
+     MODAL: PALETA DE CORES DINÂMICA (GLASSY)
+     ============================================================ -->
+@if (modalPaletaAberto()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-xs p-4"
+    (click)="modalPaletaAberto.set(false)"
+    role="presentation">
+    <div
+      class="w-full max-w-lg rounded-2xl border border-blue-200/80 bg-white/95 backdrop-blur-xl
+             shadow-2xl shadow-blue-950/15 overflow-hidden max-h-[92vh] flex flex-col"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-paleta">
 
-          @if (paletasProntas().length > 0) {
-            <div class="mt-4">
-              <p class="mb-2 text-xs font-semibold uppercase text-slate-500">Temas Prontos</p>
-              <div class="flex flex-wrap gap-2">
-                @for (preset of paletasProntas(); track preset.codigo) {
-                  <button
-                    type="button"
-                    (click)="aplicarPreset(preset)"
-                    class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100"
-                  >
-                    {{ preset.nome }}
-                  </button>
-                }
+      <div
+        class="px-6 py-4 bg-linear-to-bl from-blue-400/20 via-blue-50/75 to-white
+               border-b border-blue-200/70 flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <h3 id="titulo-modal-paleta" class="text-base font-bold text-slate-900">
+            Paleta de Cores por Pavimento
+          </h3>
+          <p class="mt-0.5 text-xs text-slate-500">
+            As cores escolhidas são aplicadas na tela, no PDF para impressão e no Excel exportado.
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="modalPaletaAberto.set(false)"
+          class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white border border-blue-200/70
+                 text-slate-500 hover:text-slate-800 grid place-items-center shrink-0 transition cursor-pointer"
+          aria-label="Fechar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
+        @if (paletasProntas().length > 0) {
+          <div>
+            <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Temas Prontos
+            </p>
+            <div class="flex flex-wrap gap-2">
+              @for (preset of paletasProntas(); track preset.codigo) {
+                <button
+                  type="button"
+                  (click)="aplicarPreset(preset)"
+                  class="rounded-xl border border-blue-200/80 bg-blue-50/50 hover:bg-blue-100/80
+                         px-3 py-1.5 text-xs font-semibold text-slate-800 hover:text-[#0B5FFF] transition cursor-pointer">
+                  {{ preset.nome }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="space-y-2.5">
+          @for (cor of coresEdicao; track cor.localizacao) {
+            <div
+              class="flex items-center justify-between gap-3 rounded-xl border border-blue-200/70
+                     bg-blue-50/30 p-3">
+              <div class="flex items-center gap-3">
+                <input
+                  type="color"
+                  [(ngModel)]="cor.corFundoHex"
+                  class="h-8 w-12 cursor-pointer rounded-lg border border-blue-200 bg-white p-0.5" />
+                <span class="text-sm font-semibold text-slate-800">{{ cor.localizacao }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-medium text-slate-500">Ordem:</label>
+                <input
+                  type="number"
+                  [(ngModel)]="cor.ordemExibicao"
+                  class="w-16 rounded-xl border border-blue-200 bg-white px-2 py-1.5 text-center text-xs font-semibold tabular-nums
+                         focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" />
               </div>
             </div>
           }
-
-          <div class="mt-4 space-y-2.5">
-            @for (cor of coresEdicao; track cor.localizacao) {
-              <div class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-2.5">
-                <div class="flex items-center gap-3">
-                  <input
-                    type="color"
-                    [(ngModel)]="cor.corFundoHex"
-                    class="h-8 w-12 cursor-pointer rounded border border-slate-300"
-                  />
-                  <span class="text-sm font-semibold text-slate-800">{{ cor.localizacao }}</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <label class="text-xs text-slate-500">Ordem:</label>
-                  <input
-                    type="number"
-                    [(ngModel)]="cor.ordemExibicao"
-                    class="w-16 rounded border border-slate-300 px-2 py-1 text-center text-xs"
-                  />
-                </div>
-              </div>
-            }
-          </div>
-
-          <div class="mt-6 flex justify-end gap-2">
-            <button type="button" (click)="modalPaletaAberto.set(false)" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700">Cancelar</button>
-            <button type="button" [disabled]="salvando()" (click)="salvarPaleta()" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
-              {{ salvando() ? 'Salvando...' : 'Salvar Paleta' }}
-            </button>
-          </div>
         </div>
       </div>
-    }
+
+      <div class="px-6 py-4 border-t border-blue-100 bg-slate-50/60 flex justify-end gap-2.5 shrink-0">
+        <button
+          type="button"
+          (click)="modalPaletaAberto.set(false)"
+          class="rounded-xl bg-slate-100/90 hover:bg-slate-200/80 px-4 py-2 text-sm font-semibold text-slate-600 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          [disabled]="salvando()"
+          (click)="salvarPaleta()"
+          class="rounded-xl bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] hover:brightness-105
+                 px-5 py-2 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(11,95,255,0.28)]
+                 transition disabled:opacity-50 cursor-pointer">
+          {{ salvando() ? 'Salvando...' : 'Salvar Paleta' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
