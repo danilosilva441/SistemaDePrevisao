@@ -1,5 +1,5 @@
 #define AppName "Previsão de Faturamento"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define AppPublisher "DS SysTech"
 #define AppURL "https://www.dssystech.com"
 #define AppExeName "PrevisaoFaturamento.Api.exe"
@@ -8,12 +8,12 @@
 AppId={{8F4E2A91-6C3D-4B7E-9A15-2D8E4F1C7B03}
 AppName={#AppName}
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}.0
 AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}
 
-; Instala em %LocalAppData%\Programs\DSSysTech\PrevisaoFaturamento sem exigir senha de administrador (ideal para PC corporativo)
-; Se preferir instalar em C:\Program Files para todos os usuários, troque para: PrivilegesRequired=admin
+; Instala em %LocalAppData%\Programs\DSSysTech\PrevisaoFaturamento sem exigir senha de administrador
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\DSSysTech\PrevisaoFaturamento
 DisableDirPage=yes
@@ -37,8 +37,12 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 [Tasks]
 Name: "desktopicon"; Description: "Criar atalho na Área de Trabalho"; GroupDescription: "Atalhos adicionais:"
 
+[InstallDelete]
+; Remove apenas os arquivos estáticos antigos do Angular, preservando banco e licença
+Type: filesandordirs; Name: "{app}\wwwroot"
+
 [Files]
-Source: "dist-windows\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "backend\publish\*"; DestDir: "{app}"; Excludes: "*.db,*.db-wal,*.db-shm,*.lic,appsettings.Development.json"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#AppExeName}"
@@ -53,6 +57,7 @@ var
   ResultCode: Integer;
 begin
   Exec('taskkill.exe', '/F /IM {#AppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(800);
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
