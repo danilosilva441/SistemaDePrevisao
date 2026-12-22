@@ -68,6 +68,9 @@ const FAIXAS_PROGRESSO: { min: number; cor: string }[] = [
   selector: 'app-dashboard',
   standalone: true,
   imports: [ReactiveFormsModule, CurrencyPipe, DecimalPipe],
+  host: {
+    '(document:keydown.escape)': 'fecharModais()',
+  },
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css'],
 })
@@ -91,8 +94,10 @@ export class DashboardComponent implements OnDestroy {
   readonly termoBusca = signal('');
   readonly filtroStatus = signal<'ATIVAS' | 'INATIVAS'>('ATIVAS');
 
-  readonly modalAberto = signal(false);
-  readonly modalLancamentoAberto = signal(false);
+
+  readonly modalAtivo = signal<'nova-operacao' | 'lancamento-rapido' | null>(null);
+  readonly modalAberto = computed(() => this.modalAtivo() === 'nova-operacao');
+  readonly modalLancamentoAberto = computed(() => this.modalAtivo() === 'lancamento-rapido');
   readonly reativandoId = signal<string | null>(null);
 
   readonly unidadesAtivas = computed(() =>
@@ -142,8 +147,8 @@ export class DashboardComponent implements OnDestroy {
     });
   });
 
-  constructor() {
-    // Gráfico: reage às unidades ativas, ao modo Claro/Escuro e à variação de cor
+constructor() {
+    // 1. Gráfico: reage às unidades ativas, ao modo Claro/Escuro e à variação de cor
     effect(() => {
       const ativas = this.unidadesAtivas();
       const canvas = this.comparativoCanvas()?.nativeElement;
@@ -159,22 +164,42 @@ export class DashboardComponent implements OnDestroy {
       untracked(() => this.renderComparativoChart(canvas, ativas, dark, paleta));
     });
 
+    // 2. Recarrega dados ao trocar o mês de competência
     effect(() => {
       const mes = this.mesSelecionado();
       untracked(() => this.carregarDados(mes));
     });
 
+    // 3. Ações rápidas vindas da sidebar (sem duplicação)
     effect(() => {
       const acao = this.layoutStore.acaoDashboard();
       if (!acao) return;
 
       untracked(() => {
         if (acao === 'NOVA_OPERACAO') {
-          this.modalAberto.set(true);
+          this.abrirModalNovaOperacao();
         } else if (acao === 'LANCAR_FATURAMENTO') {
           this.abrirModalLancamentoRapido();
         }
         this.layoutStore.limparAcao();
+      });
+    });
+
+    // 4. Trava a rolagem enquanto houver modal aberto
+    effect((onCleanup) => {
+      const temModal = this.modalAtivo() !== null;
+      if (!temModal) return;
+
+      const mainEl = document.getElementById('main-content');
+      const prevMainOverflow = mainEl?.style.overflowY ?? '';
+      const prevBodyOverflow = document.body.style.overflow;
+
+      if (mainEl) mainEl.style.overflowY = 'hidden';
+      document.body.style.overflow = 'hidden';
+
+      onCleanup(() => {
+        if (mainEl) mainEl.style.overflowY = prevMainOverflow;
+        document.body.style.overflow = prevBodyOverflow;
       });
     });
   }
@@ -226,7 +251,7 @@ export class DashboardComponent implements OnDestroy {
             metaMensal: null,
             possuiControleVagas: false,
           });
-          this.modalAberto.set(false);
+          this.modalAtivo.set(null  );
           this.carregarDados();
         },
       });
@@ -245,6 +270,10 @@ export class DashboardComponent implements OnDestroy {
     });
   }
 
+  abrirModalNovaOperacao(): void {
+    this.modalAtivo.set('nova-operacao');
+  }
+
   abrirModalLancamentoRapido(): void {
     const ativas = this.unidadesAtivas();
     if (ativas.length === 0) return;
@@ -255,11 +284,16 @@ export class DashboardComponent implements OnDestroy {
       valor: null,
       data: new Date().toLocaleDateString('en-CA'),
     });
-    this.modalLancamentoAberto.set(true);
+    this.modalAtivo.set('lancamento-rapido');
   }
 
   fecharModalLancamentoRapido(): void {
-    this.modalLancamentoAberto.set(false);
+    this.modalAtivo.set(null);
+    this.faturamentoStore.limparFaturamento();
+  }
+
+  fecharModais(): void {
+    this.modalAtivo.set(null);
     this.faturamentoStore.limparFaturamento();
   }
 
@@ -290,7 +324,7 @@ export class DashboardComponent implements OnDestroy {
       })
       .subscribe({
         next: () => {
-          this.modalLancamentoAberto.set(false);
+          this.modalAtivo.set(null);
           this.faturamentoStore.limparFaturamento();
           this.carregarDados();
         },

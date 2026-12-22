@@ -17,22 +17,25 @@
   <!-- HEADER -->
   <app-header class="shrink-0 relative z-40" />
 
-  <!-- CORPO: sidebar + main -->
-  <div class="flex flex-1 min-h-0 overflow-hidden relative z-10">
+ <!-- CORPO: sidebar + main (sem z-10 para não prender modais abaixo do header/sidebar) -->
+  <div class="flex flex-1 min-h-0 overflow-hidden relative">
 
     <!-- Overlay mobile único -->
     @if (layoutStore.isSidebarOpen()) {
-    <div (click)="layoutStore.closeSidebarMobile()"
-      class="shell-overlay lg:hidden fixed inset-0 top-16 bg-slate-900/25 dark:bg-slate-950/60 backdrop-blur-xs z-20 transition-opacity"
-      aria-hidden="true">
-    </div>
+      <div
+        (click)="layoutStore.closeSidebarMobile()"
+        class="shell-overlay lg:hidden fixed inset-0 top-16 bg-slate-900/25 dark:bg-slate-950/60 backdrop-blur-xs z-20 transition-opacity"
+        aria-hidden="true">
+      </div>
     }
 
     <!-- SIDEBAR (z-30 garante popover do calendário acima do <main>) -->
     <app-sidebar class="shrink-0 relative z-30" />
 
-    <!-- MAIN (rola internamente com scrollbar discreta) -->
-    <main id="main-content" class="shell-main flex-1 min-w-0 relative z-10 overflow-y-auto overflow-x-hidden"
+    <!-- MAIN (sem z-10 para não isolar o z-index dos modais) -->
+    <main
+      id="main-content"
+      class="shell-main flex-1 min-w-0 relative overflow-y-auto overflow-x-hidden"
       tabindex="-1">
       <router-outlet />
     </main>

@@ -114,8 +114,8 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 /* ---------- PÁGINA ---------- */
-:host > div {
-  animation: fadeUp 0.5s var(--ease-smooth) both;
+:host > div.max-w-7xl {
+  animation: fadeUp 0.5s var(--ease-smooth) backwards;
 }
 
 /* ---------- CABEÇALHO ---------- */
@@ -342,12 +342,17 @@ div.text-center.py-12 > div:first-child {
 }
 
 /* ---------- MODAIS ---------- */
-div.fixed.inset-0.z-50 {
-  animation: fadeUp 0.28s var(--ease-smooth) both;
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-div.fixed.inset-0.z-50 > div[role='dialog'] {
-  animation: popIn 0.38s var(--ease-spring) both;
+div.fixed.inset-0.z-100 {
+  animation: backdropIn 0.22s var(--ease-smooth) backwards;
+}
+
+div.fixed.inset-0.z-100 > div[role='dialog'] {
+  animation: popIn 0.34s var(--ease-spring) backwards;
 }
 
 div[role='dialog'] form > div {

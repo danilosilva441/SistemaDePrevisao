@@ -38,7 +38,7 @@
     <!-- Meta Geral -->
     <div class="bg-white/85 backdrop-blur-md rounded-2xl border border-blue-200/70 p-4
              shadow-[0_8px_24px_rgba(15,42,96,0.05)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.3)]
-             hover:border-[var(--brand-primary)]/45 transition-all">
+             hover:border-(--brand-primary)/45 transition-all">
       <div class="flex items-center justify-between gap-2">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Meta Geral</p>
         <span class="w-7 h-7 rounded-xl bg-emerald-50 border border-emerald-200/70 dark:border-emerald-800/60
@@ -71,10 +71,10 @@
     <!-- Acumulado Geral -->
     <div class="bg-white/85 backdrop-blur-md rounded-2xl border border-blue-200/70 p-4
              shadow-[0_8px_24px_rgba(15,42,96,0.05)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.3)]
-             hover:border-[var(--brand-primary)]/45 transition-all">
+             hover:border-(--brand-primary)/45 transition-all">
       <div class="flex items-center justify-between gap-2">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Acumulado</p>
-        <span class="w-7 h-7 rounded-xl bg-[var(--brand-soft-bg)] dark:bg-slate-800/90
+        <span class="w-7 h-7 rounded-xl bg-(--brand-soft-bg) dark:bg-slate-800/90
                  border border-blue-200/80 text-[#0B5FFF] grid place-items-center shrink-0">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -99,7 +99,7 @@
     <!-- Saldo Restante -->
     <div class="bg-white/85 backdrop-blur-md rounded-2xl border border-blue-200/70 p-4
              shadow-[0_8px_24px_rgba(15,42,96,0.05)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.3)]
-             hover:border-[var(--brand-primary)]/45 transition-all">
+             hover:border-(--brand-primary)/45 transition-all">
       <div class="flex items-center justify-between gap-2">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Saldo Restante</p>
         <span class="w-7 h-7 rounded-xl bg-amber-50 border border-amber-200/70 dark:border-amber-800/60
@@ -124,7 +124,7 @@
     <!-- Projeção Geral -->
     <div class="bg-white/85 backdrop-blur-md rounded-2xl border border-blue-200/70 p-4
              shadow-[0_8px_24px_rgba(15,42,96,0.05)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.3)]
-             hover:border-[var(--brand-primary)]/45 transition-all">
+             hover:border-(--brand-primary)/45 transition-all">
       <div class="flex items-center justify-between gap-2">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Projeção</p>
         <span [class]="getCorClassificacao(resumo.classificacaoPrevisao)"
@@ -358,7 +358,7 @@
             class="hover:bg-blue-50/45 cursor-pointer transition-colors duration-150">
             <td class="py-4 px-6">
               <div class="flex items-center">
-                <div class="w-10 h-10 rounded-xl bg-[var(--brand-soft-bg)] dark:bg-slate-800/90
+                <div class="w-10 h-10 rounded-xl bg-(--brand-soft-bg) dark:bg-slate-800/90
                          border border-blue-200/70 flex items-center justify-center mr-3.5 shrink-0">
                   <svg class="w-5 h-5 text-[#0B5FFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                     aria-hidden="true">
@@ -439,7 +439,7 @@
         class="p-4 hover:bg-blue-50/45 cursor-pointer transition-colors">
         <div class="flex items-start justify-between mb-3 gap-2">
           <div class="flex items-center min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-[var(--brand-soft-bg)] dark:bg-slate-800/90
+            <div class="w-9 h-9 rounded-xl bg-(--brand-soft-bg) dark:bg-slate-800/90
                      border border-blue-200/70 flex items-center justify-center mr-3 shrink-0">
               <svg class="w-4 h-4 text-[#0B5FFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                 aria-hidden="true">
@@ -510,7 +510,7 @@
 
     <!-- ---------- Estado Vazio ---------- -->
     <div class="text-center py-12 px-4">
-      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[var(--brand-soft-bg)] dark:bg-slate-800/90
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-(--brand-soft-bg) dark:bg-slate-800/90
                border border-blue-200/70 grid place-items-center text-[#0B5FFF]/80">
         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -528,7 +528,7 @@
       <p class="text-slate-500 mb-6 max-w-sm mx-auto text-sm">
         Comece criando sua primeira operação para acompanhar seus faturamentos e metas.
       </p>
-      <button type="button" (click)="modalAberto.set(true)" class="bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] hover:brightness-105
+      <button type="button" (click)="abrirModalNovaOperacao()" class="bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] hover:brightness-105
                text-white font-semibold py-2.5 px-6 rounded-xl
                shadow-[0_6px_16px_var(--brand-glow)] transition
                inline-flex items-center cursor-pointer
@@ -549,16 +549,16 @@
   <!-- ============================================================
        MODAL: NOVA OPERAÇÃO (GLASSY)
        ============================================================ -->
-  @if (modalAberto()) {
+  @if (modalAtivo() === 'nova-operacao') {
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 dark:bg-slate-950/65 backdrop-blur-xs p-4"
-    (click)="modalAberto.set(false)" role="presentation">
+    class="fixed inset-0 z-100 flex items-center justify-center bg-slate-900/45 dark:bg-slate-950/75 backdrop-blur-xs p-4"
+    (click)="fecharModais()" role="presentation">
     <div
       class="bg-white/95 backdrop-blur-xl rounded-2xl border border-blue-200/80
              shadow-2xl shadow-blue-950/15 dark:shadow-black/50 w-full max-w-md overflow-hidden max-h-[95vh] flex flex-col"
       (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-unidade">
 
-      <div class="px-6 py-4 bg-[image:var(--header-bg)]
+      <div class="px-6 py-4 bg-(image:--header-bg)
                border-b border-blue-200/70 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-xl bg-linear-to-b from-[#3b82f6] to-[#0B5FFF]
@@ -572,7 +572,7 @@
           </h2>
         </div>
 
-        <button type="button" (click)="modalAberto.set(false)" class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white dark:hover:bg-slate-700
+        <button type="button" (click)="fecharModais()" class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white dark:hover:bg-slate-700
                  border border-blue-200/70 text-slate-500 hover:text-slate-800 dark:hover:text-white
                  grid place-items-center transition cursor-pointer
                  focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]" aria-label="Fechar">
@@ -637,7 +637,7 @@
         <label for="op-vagas" class="flex items-start gap-3 p-3.5 rounded-xl border border-blue-200/80 bg-blue-50/45
                  cursor-pointer hover:bg-blue-50/80 transition-colors">
           <input id="op-vagas" type="checkbox" formControlName="possuiControleVagas"
-            class="mt-0.5 h-4 w-4 rounded border-blue-300 accent-[var(--brand-primary)] focus:ring-[#0B5FFF]" />
+            class="mt-0.5 h-4 w-4 rounded border-blue-300 accent-(--brand-primary) focus:ring-[#0B5FFF]" />
           <div class="text-sm">
             <span class="font-semibold text-slate-800 block">Ativar controle de vagas de estacionamento</span>
             <span class="text-xs text-slate-500">
@@ -647,7 +647,7 @@
         </label>
 
         <div class="flex justify-end gap-2.5 pt-4 border-t border-blue-100">
-          <button type="button" (click)="modalAberto.set(false)" class="px-4 py-2 text-sm font-semibold text-slate-600
+          <button type="button" (click)="fecharModais()" class="px-4 py-2 text-sm font-semibold text-slate-600
                    bg-slate-100/90 hover:bg-slate-200/80 dark:hover:bg-slate-700
                    rounded-xl transition cursor-pointer min-h-10">
             Cancelar
@@ -667,9 +667,9 @@
   <!-- ============================================================
        MODAL: LANÇAMENTO RÁPIDO (GLASSY)
        ============================================================ -->
-  @if (modalLancamentoAberto()) {
+  @if (modalAtivo() === 'lancamento-rapido') {
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 dark:bg-slate-950/65 backdrop-blur-xs p-4"
+    class="fixed inset-0 z-100 flex items-center justify-center bg-slate-900/45 dark:bg-slate-950/75 backdrop-blur-xs p-4"
     (click)="fecharModalLancamentoRapido()" role="presentation">
     <div
       class="bg-white/95 backdrop-blur-xl rounded-2xl border border-emerald-200/80 dark:border-emerald-800/50
