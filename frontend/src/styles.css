@@ -1,7 +1,371 @@
 @import "tailwindcss";
 
+/* ============================================================
+   TOKENS DE EASING (Tailwind v4)
+   - Expõe --ease-* no :root (para var(--ease-*) em qualquer CSS)
+   - Gera utilities: ease-glass, ease-spring, ease-smooth
+   ============================================================ */
+@theme {
+  --ease-glass: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 @layer base {
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
   }
+}
+
+
+/* Habilita uso da variante dark: do Tailwind v4 controlada pela classe .dark */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   TOKENS DAS 5 VARIAÇÕES DE COR (MODO CLARO COMO BASE)
+   ============================================================ */
+:root,
+:root[data-accent="blue"] {
+  --brand-primary: #0b5fff;
+  --brand-light: #3b82f6;
+  --brand-hover: #1d4ed8;
+  --brand-soft-bg: rgba(239, 246, 255, 0.9);
+  --brand-soft-border: rgba(147, 197, 253, 0.65);
+  --brand-glow: rgba(11, 95, 255, 0.28);
+
+  --canvas-bg: linear-gradient(135deg, rgba(219, 234, 254, 0.65) 0%, #f8fafc 50%, rgba(239, 246, 255, 0.85) 100%);
+  --header-bg: linear-gradient(225deg, rgba(96, 165, 250, 0.24) 0%, rgba(239, 246, 255, 0.78) 52%, rgba(255, 255, 255, 0.92) 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(214, 232, 255, 0.88) 0%, rgba(233, 243, 255, 0.9) 52%, rgba(241, 245, 249, 0.94) 100%);
+  --sidebar-border: rgba(147, 197, 253, 0.55);
+  --rail-bg: #ffffff;
+}
+
+:root[data-accent="emerald"] {
+  --brand-primary: #059669;
+  --brand-light: #10b981;
+  --brand-hover: #047857;
+  --brand-soft-bg: rgba(236, 253, 245, 0.9);
+  --brand-soft-border: rgba(110, 231, 183, 0.65);
+  --brand-glow: rgba(5, 150, 105, 0.28);
+
+  --canvas-bg: linear-gradient(135deg, rgba(209, 250, 229, 0.6) 0%, #f8fafc 50%, rgba(236, 253, 245, 0.85) 100%);
+  --header-bg: linear-gradient(225deg, rgba(52, 211, 153, 0.22) 0%, rgba(236, 253, 245, 0.78) 52%, rgba(255, 255, 255, 0.92) 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(209, 250, 229, 0.86) 0%, rgba(236, 253, 245, 0.9) 52%, rgba(241, 245, 249, 0.94) 100%);
+  --sidebar-border: rgba(110, 231, 183, 0.6);
+}
+
+:root[data-accent="violet"] {
+  --brand-primary: #7c3aed;
+  --brand-light: #8b5cf6;
+  --brand-hover: #6d28d9;
+  --brand-soft-bg: rgba(245, 243, 255, 0.92);
+  --brand-soft-border: rgba(196, 181, 253, 0.68);
+  --brand-glow: rgba(124, 58, 237, 0.28);
+
+  --canvas-bg: linear-gradient(135deg, rgba(237, 233, 254, 0.65) 0%, #f8fafc 50%, rgba(245, 243, 255, 0.85) 100%);
+  --header-bg: linear-gradient(225deg, rgba(167, 139, 250, 0.24) 0%, rgba(245, 243, 255, 0.78) 52%, rgba(255, 255, 255, 0.92) 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(233, 227, 255, 0.88) 0%, rgba(245, 243, 255, 0.9) 52%, rgba(241, 245, 249, 0.94) 100%);
+  --sidebar-border: rgba(196, 181, 253, 0.65);
+}
+
+:root[data-accent="amber"] {
+  --brand-primary: #d97706;
+  --brand-light: #f59e0b;
+  --brand-hover: #b45309;
+  --brand-soft-bg: rgba(255, 251, 235, 0.92);
+  --brand-soft-border: rgba(252, 211, 77, 0.7);
+  --brand-glow: rgba(217, 119, 6, 0.28);
+
+  --canvas-bg: linear-gradient(135deg, rgba(254, 243, 199, 0.6) 0%, #f8fafc 50%, rgba(255, 251, 235, 0.85) 100%);
+  --header-bg: linear-gradient(225deg, rgba(251, 191, 36, 0.22) 0%, rgba(255, 251, 235, 0.8) 52%, rgba(255, 255, 255, 0.92) 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(254, 243, 199, 0.86) 0%, rgba(255, 251, 235, 0.9) 52%, rgba(241, 245, 249, 0.94) 100%);
+  --sidebar-border: rgba(252, 211, 77, 0.65);
+}
+
+:root[data-accent="rose"] {
+  --brand-primary: #e11d48;
+  --brand-light: #f43f5e;
+  --brand-hover: #be123c;
+  --brand-soft-bg: rgba(255, 241, 242, 0.92);
+  --brand-soft-border: rgba(253, 164, 175, 0.68);
+  --brand-glow: rgba(225, 29, 72, 0.28);
+
+  --canvas-bg: linear-gradient(135deg, rgba(255, 228, 230, 0.62) 0%, #f8fafc 50%, rgba(255, 241, 242, 0.85) 100%);
+  --header-bg: linear-gradient(225deg, rgba(251, 113, 133, 0.22) 0%, rgba(255, 241, 242, 0.8) 52%, rgba(255, 255, 255, 0.92) 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(255, 228, 230, 0.86) 0%, rgba(255, 241, 242, 0.9) 52%, rgba(241, 245, 249, 0.94) 100%);
+  --sidebar-border: rgba(253, 164, 175, 0.62);
+}
+
+/* ============================================================
+   TOKENS DO MODO DARK (GLASSY V12 PROFUNDO)
+   ============================================================ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --rail-bg: rgba(228, 236, 248, 0.94);
+  --canvas-bg: radial-gradient(circle at 20% 0%, rgba(30, 58, 138, 0.36) 0%, #070d1d 45%, #040814 100%);
+  --header-bg: linear-gradient(225deg, rgba(30, 58, 138, 0.38) 0%, rgba(15, 23, 42, 0.86) 55%, rgba(9, 15, 32, 0.94) 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(46, 86, 166, 0.48) 0%, rgba(15, 26, 56, 0.82) 52%, rgba(8, 14, 30, 0.92) 100%);
+  --sidebar-border: rgba(255, 255, 255, 0.22);
+}
+
+:root[data-theme="dark"][data-accent="emerald"] {
+  --canvas-bg: radial-gradient(circle at 20% 0%, rgba(6, 95, 70, 0.34) 0%, #07131a 45%, #040a10 100%);
+  --header-bg: linear-gradient(225deg, rgba(6, 95, 70, 0.36) 0%, rgba(15, 23, 42, 0.86) 55%, rgba(7, 16, 24, 0.94) 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(16, 118, 86, 0.45) 0%, rgba(10, 36, 40, 0.82) 52%, rgba(6, 18, 22, 0.92) 100%);
+}
+
+:root[data-theme="dark"][data-accent="violet"] {
+  --canvas-bg: radial-gradient(circle at 20% 0%, rgba(91, 33, 182, 0.36) 0%, #0b0b1f 45%, #060614 100%);
+  --header-bg: linear-gradient(225deg, rgba(91, 33, 182, 0.36) 0%, rgba(18, 18, 42, 0.86) 55%, rgba(10, 10, 26, 0.94) 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(109, 58, 204, 0.46) 0%, rgba(28, 20, 62, 0.82) 52%, rgba(12, 10, 30, 0.92) 100%);
+}
+
+:root[data-accent="amber"][data-theme="dark"] {
+  --canvas-bg: radial-gradient(circle at 20% 0%, rgba(146, 64, 14, 0.32) 0%, #14100b 45%, #0b0907 100%);
+  --header-bg: linear-gradient(225deg, rgba(146, 64, 14, 0.34) 0%, rgba(28, 25, 23, 0.88) 55%, rgba(16, 14, 12, 0.94) 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(168, 92, 24, 0.44) 0%, rgba(44, 28, 16, 0.84) 52%, rgba(18, 13, 10, 0.93) 100%);
+}
+
+:root[data-theme="dark"][data-accent="rose"] {
+  --canvas-bg: radial-gradient(circle at 20% 0%, rgba(159, 18, 57, 0.34) 0%, #160b14 45%, #0c060c 100%);
+  --header-bg: linear-gradient(225deg, rgba(159, 18, 57, 0.34) 0%, rgba(28, 17, 28, 0.88) 55%, rgba(16, 9, 16, 0.94) 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(180, 42, 82, 0.44) 0%, rgba(52, 16, 36, 0.84) 52%, rgba(20, 8, 16, 0.93) 100%);
+}
+
+/* ============================================================
+   APLICAÇÃO GLOBAL DE PALETA (funciona em todas as telas)
+   ============================================================ */
+:root[data-accent] .from-blue-100\/60,
+:root[data-accent] .from-blue-100\/75 {
+  background-image: var(--canvas-bg) !important;
+}
+
+:root[data-accent] header[role="banner"] {
+  background-image: var(--header-bg) !important;
+  border-color: var(--brand-soft-border) !important;
+}
+
+/* Troca automática da cor de destaque (#0B5FFF) quando outra paleta está ativa */
+:root[data-accent]:not([data-accent="blue"]) .bg-\[\#0B5FFF\] {
+  background-color: var(--brand-primary) !important;
+}
+
+:root[data-accent]:not([data-accent="blue"]) .text-\[\#0B5FFF\],
+:root[data-accent]:not([data-accent="blue"]) .hover\:text-\[\#0B5FFF\]:hover,
+:root[data-accent]:not([data-accent="blue"]) .group:hover .group-hover\:text-\[\#0B5FFF\] {
+  color: var(--brand-primary) !important;
+}
+
+:root[data-accent]:not([data-accent="blue"]) .border-\[\#0B5FFF\],
+:root[data-accent]:not([data-accent="blue"]) .focus\:border-\[\#0B5FFF\]:focus {
+  border-color: var(--brand-primary) !important;
+}
+
+:root[data-accent]:not([data-accent="blue"]) .focus\:ring-\[\#0B5FFF\]:focus,
+:root[data-accent]:not([data-accent="blue"]) .focus-visible\:ring-\[\#0B5FFF\]:focus-visible {
+  --tw-ring-color: var(--brand-primary) !important;
+}
+
+:root[data-accent]:not([data-accent="blue"]) .from-\[\#3b82f6\] {
+  --tw-gradient-from: var(--brand-light) !important;
+}
+
+:root[data-accent]:not([data-accent="blue"]) .to-\[\#0B5FFF\] {
+  --tw-gradient-to: var(--brand-primary) !important;
+}
+
+:root[data-accent]:not([data-accent="blue"]) .border-blue-200,
+:root[data-accent]:not([data-accent="blue"]) .border-blue-200\/70,
+:root[data-accent]:not([data-accent="blue"]) .border-blue-200\/75,
+:root[data-accent]:not([data-accent="blue"]) .border-blue-200\/80 {
+  border-color: var(--brand-soft-border) !important;
+}
+
+/* ============================================================
+   MODO DARK GLOBAL (protege .preserve-light e .glass-rail)
+   ============================================================ */
+:root[data-theme="dark"] body {
+  background-color: #040814;
+  color: #e2e8f0;
+}
+
+/* Superfícies de vidro em modo escuro */
+:root[data-theme="dark"] .bg-white\/85:not(.preserve-light):not(.preserve-light *),
+:root[data-theme="dark"] .bg-white\/90:not(.preserve-light):not(.preserve-light *),
+:root[data-theme="dark"] .bg-white\/80:not(.preserve-light):not(.preserve-light *) {
+  background-color: rgba(15, 23, 42, 0.74) !important;
+}
+
+:root[data-theme="dark"] .bg-white\/95:not(.preserve-light):not(.preserve-light *) {
+  background-color: rgba(15, 23, 42, 0.94) !important;
+}
+
+:root[data-theme="dark"] .bg-white\/75:not(.preserve-light):not(.preserve-light *),
+:root[data-theme="dark"] .bg-white\/65:not(.preserve-light):not(.preserve-light *),
+:root[data-theme="dark"] .bg-white\/70:not(.preserve-light):not(.preserve-light *) {
+  background-color: rgba(30, 41, 59, 0.65) !important;
+}
+
+:root[data-theme="dark"] .bg-white:not(.preserve-light):not(.preserve-light *):not(.glass-rail):not(.glass-rail *):not(svg):not(svg *) {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+}
+
+/* Fundos suaves (cabeçalhos de tabela, pílulas, subcards) */
+:root[data-theme="dark"] .bg-blue-50\/45:not(.preserve-light *),
+:root[data-theme="dark"] .bg-blue-50\/40:not(.preserve-light *),
+:root[data-theme="dark"] .bg-blue-50\/30:not(.preserve-light *),
+:root[data-theme="dark"] .bg-blue-50\/25:not(.preserve-light *),
+:root[data-theme="dark"] .bg-blue-50\/55:not(.preserve-light *),
+:root[data-theme="dark"] .bg-blue-50:not(.preserve-light *),
+:root[data-theme="dark"] .bg-slate-50\/70:not(.preserve-light *),
+:root[data-theme="dark"] .bg-slate-50\/60:not(.preserve-light *),
+:root[data-theme="dark"] .bg-slate-100\/90:not(.preserve-light *),
+:root[data-theme="dark"] .bg-slate-100:not(.preserve-light *) {
+  background-color: rgba(30, 41, 59, 0.62) !important;
+}
+
+:root[data-theme="dark"] .bg-blue-100\/55:not(.preserve-light *) {
+  background-color: rgba(15, 23, 42, 0.78) !important;
+}
+
+:root[data-theme="dark"] .bg-blue-100\/70:not(.preserve-light *) {
+  background-color: rgba(51, 65, 85, 0.65) !important;
+}
+
+/* Cabeçalhos degradê de modais, tabelas e auth */
+:root[data-theme="dark"] .from-blue-400\/20,
+:root[data-theme="dark"] .from-blue-400\/25,
+:root[data-theme="dark"] .from-blue-50\/80,
+:root[data-theme="dark"] .from-blue-50\/85,
+:root[data-theme="dark"] .from-blue-50\/90,
+:root[data-theme="dark"] .from-blue-50\/75 {
+  background-image: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95)) !important;
+}
+
+:root[data-theme="dark"] .from-emerald-400\/20 {
+  background-image: linear-gradient(135deg, rgba(6, 78, 59, 0.55), rgba(15, 23, 42, 0.95)) !important;
+}
+
+/* Bordas suaves no modo escuro */
+:root[data-theme="dark"] .border-blue-200:not(.preserve-light *),
+:root[data-theme="dark"] .border-blue-200\/70:not(.preserve-light *),
+:root[data-theme="dark"] .border-blue-200\/75:not(.preserve-light *),
+:root[data-theme="dark"] .border-blue-200\/80:not(.preserve-light *),
+:root[data-theme="dark"] .border-blue-100:not(.preserve-light *),
+:root[data-theme="dark"] .border-blue-100\/80:not(.preserve-light *),
+:root[data-theme="dark"] .border-blue-100\/90:not(.preserve-light *),
+:root[data-theme="dark"] .border-slate-200:not(.preserve-light *),
+:root[data-theme="dark"] .border-slate-100:not(.preserve-light *) {
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+:root[data-theme="dark"] .divide-blue-100 > :not(:first-child),
+:root[data-theme="dark"] .divide-blue-100\/70 > :not(:first-child),
+:root[data-theme="dark"] .divide-blue-100\/80 > :not(:first-child),
+:root[data-theme="dark"] .divide-slate-100 > :not(:first-child) {
+  border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+/* Tipografia legível no modo escuro (preservando .preserve-light e .glass-rail) */
+:root[data-theme="dark"] .text-slate-900:not(.preserve-light):not(.preserve-light *):not(.glass-rail *):not(.glass-nav-active):not(.glass-nav-active *),
+:root[data-theme="dark"] .text-slate-800:not(.preserve-light):not(.preserve-light *):not(.glass-rail *):not(.glass-nav-active):not(.glass-nav-active *) {
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .text-slate-700:not(.preserve-light):not(.preserve-light *):not(.glass-rail *):not(.glass-nav-active):not(.glass-nav-active *) {
+  color: #cbd5e1 !important;
+}
+
+:root[data-theme="dark"] .text-slate-600:not(.preserve-light):not(.preserve-light *):not(.glass-rail *):not(.glass-nav-active):not(.glass-nav-active *),
+:root[data-theme="dark"] .text-slate-500:not(.preserve-light):not(.preserve-light *):not(.glass-rail *):not(.glass-nav-active):not(.glass-nav-active *) {
+  color: #94a3b8 !important;
+}
+
+/* Cor primária mais luminosa no modo escuro para bom contraste */
+:root[data-theme="dark"] .text-\[\#0B5FFF\]:not(.glass-nav-active):not(.glass-rail *) {
+  color: var(--brand-light) !important;
+}
+
+/* Hover de linhas e botões no escuro */
+:root[data-theme="dark"] .hover\:bg-blue-50\/45:hover,
+:root[data-theme="dark"] .hover\:bg-blue-50\/70:hover,
+:root[data-theme="dark"] .hover\:bg-blue-50\/80:hover,
+:root[data-theme="dark"] .hover\:bg-blue-50:hover,
+:root[data-theme="dark"] .hover\:bg-white:hover:not(.glass-rail *) {
+  background-color: rgba(51, 65, 85, 0.65) !important;
+}
+
+/* Inputs, selects e textareas no modo escuro */
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+/* Popovers de calendário (sidebar, competencia-picker e faturamento-form) */
+:root[data-theme="dark"] .glass-popover,
+:root[data-theme="dark"] .glass-picker-popover,
+:root[data-theme="dark"] .glass-date-popover {
+  background: rgba(15, 23, 42, 0.96) !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Badges coloridos sutis no escuro (Inteligência Tarifária, KPIs de Vagas) */
+:root[data-theme="dark"] .bg-emerald-50\/55,
+:root[data-theme="dark"] .bg-emerald-50\/90,
+:root[data-theme="dark"] .bg-emerald-50 {
+  background-color: rgba(6, 78, 59, 0.35) !important;
+}
+:root[data-theme="dark"] .text-emerald-800,
+:root[data-theme="dark"] .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+:root[data-theme="dark"] .bg-amber-50\/55,
+:root[data-theme="dark"] .bg-amber-50\/70,
+:root[data-theme="dark"] .bg-amber-50 {
+  background-color: rgba(120, 53, 15, 0.35) !important;
+}
+:root[data-theme="dark"] .text-amber-900,
+:root[data-theme="dark"] .text-amber-800,
+:root[data-theme="dark"] .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+:root[data-theme="dark"] .bg-orange-50\/70,
+:root[data-theme="dark"] .bg-orange-50 {
+  background-color: rgba(124, 45, 18, 0.35) !important;
+}
+:root[data-theme="dark"] .text-orange-900,
+:root[data-theme="dark"] .text-orange-800 {
+  color: #fdba74 !important;
+}
+
+:root[data-theme="dark"] .bg-indigo-50\/55 {
+  background-color: rgba(49, 46, 129, 0.38) !important;
+}
+:root[data-theme="dark"] .text-indigo-900,
+:root[data-theme="dark"] .text-indigo-800,
+:root[data-theme="dark"] .text-indigo-700 {
+  color: #a5b4fc !important;
+}
+
+:root[data-theme="dark"] .bg-rose-50\/90,
+:root[data-theme="dark"] .bg-rose-50 {
+  background-color: rgba(136, 19, 55, 0.35) !important;
+}
+:root[data-theme="dark"] .text-rose-800,
+:root[data-theme="dark"] .text-rose-700 {
+  color: #fda4af !important;
+}
+
+:root[data-theme="dark"] .bg-blue-50\/70 {
+  background-color: rgba(30, 58, 138, 0.35) !important;
+}
+:root[data-theme="dark"] .text-blue-900,
+:root[data-theme="dark"] .text-blue-800 {
+  color: #93c5fd !important;
 }

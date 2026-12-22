@@ -5,11 +5,8 @@
        ============================================================ -->
   <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between mb-6 gap-4">
     <div class="min-w-0">
-      <button
-        type="button"
-        (click)="voltar()"
-        class="inline-flex items-center gap-1 text-[#0B5FFF] hover:text-blue-800
-               font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer mb-2
+      <button type="button" (click)="voltar()" class="inline-flex items-center gap-1 text-[#0B5FFF] hover:opacity-80
+               font-semibold text-xs uppercase tracking-wider transition-opacity ease-smooth cursor-pointer mb-2
                focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF] rounded">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
@@ -26,12 +23,10 @@
     <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
       <app-competencia-picker alinhamento="right" />
 
-      <button
-        type="button"
-        (click)="modalFuncionarioAberto.set(true)"
-        class="inline-flex items-center gap-1.5 bg-linear-to-b from-[#3b82f6] to-[#0B5FFF]
+      <button type="button" (click)="modalFuncionarioAberto.set(true)" class="inline-flex items-center gap-1.5 bg-linear-to-b from-[#3b82f6] to-[#0B5FFF]
                hover:brightness-105 text-white text-xs sm:text-sm font-semibold
-               px-4 py-2 rounded-xl shadow-[0_6px_14px_rgba(11,95,255,0.26)] transition cursor-pointer min-h-10
+               px-4 py-2 rounded-xl shadow-[0_6px_14px_var(--brand-glow)]
+               transition ease-smooth cursor-pointer min-h-10
                focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 5v14M5 12h14" />
@@ -39,27 +34,24 @@
         Funcionário
       </button>
 
-      <button
-        type="button"
-        (click)="exportarImagem()"
-        [disabled]="exportando() || escalaStore.funcionarios().length === 0"
-        class="inline-flex items-center gap-2 bg-linear-to-b from-emerald-500 to-emerald-600
+      <button type="button" (click)="exportarImagem()"
+        [disabled]="exportando() || escalaStore.funcionarios().length === 0" class="inline-flex items-center gap-2 bg-linear-to-b from-emerald-500 to-emerald-600
                hover:brightness-105 text-white text-xs sm:text-sm font-semibold
-               px-4 py-2 rounded-xl shadow-[0_6px_14px_rgba(16,185,129,0.26)] transition
-               disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer min-h-10
+               px-4 py-2 rounded-xl shadow-[0_6px_14px_rgba(16,185,129,0.28)]
+               transition ease-smooth disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer min-h-10
                focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
         @if (exportando()) {
-          <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"></circle>
-            <path d="M22 12a10 10 0 00-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
-          </svg>
-          <span>Gerando...</span>
+        <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"></circle>
+          <path d="M22 12a10 10 0 00-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+        </svg>
+        <span>Gerando...</span>
         } @else {
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
-              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span>Baixar Print (WhatsApp)</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
+            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>Baixar Print (WhatsApp)</span>
         }
       </button>
     </div>
@@ -67,27 +59,24 @@
 
   <!-- Erro da store -->
   @if (escalaStore.erro(); as erro) {
-    <div
-      class="mb-4 p-3.5 rounded-xl bg-rose-50/90 backdrop-blur-sm border border-rose-200
-             text-rose-700 text-sm font-medium flex items-start gap-2.5 shadow-2xs"
-      role="alert"
-      aria-live="assertive">
-      <svg class="w-5 h-5 shrink-0 mt-0.5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
-        <line x1="12" y1="8" x2="12" y2="12" stroke-width="2" stroke-linecap="round"></line>
-        <line x1="12" y1="16" x2="12.01" y2="16" stroke-width="2" stroke-linecap="round"></line>
-      </svg>
-      <span>{{ erro }}</span>
-    </div>
+  <div class="mb-4 p-3.5 rounded-xl bg-rose-50/90 backdrop-blur-sm border border-rose-200 dark:border-rose-800/60
+             text-rose-700 text-sm font-medium flex items-start gap-2.5 shadow-2xs" role="alert" aria-live="assertive">
+    <svg class="w-5 h-5 shrink-0 mt-0.5 text-rose-500 dark:text-rose-400" fill="none" stroke="currentColor"
+      viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+      <line x1="12" y1="8" x2="12" y2="12" stroke-width="2" stroke-linecap="round"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16" stroke-width="2" stroke-linecap="round"></line>
+    </svg>
+    <span>{{ erro }}</span>
+  </div>
   }
 
   <!-- ============================================================
-       ÁREA EXPORTÁVEL (mantém fundo branco sólido p/ nitidez no PNG)
+       ÁREA EXPORTÁVEL (preserve-light garante nitidez no PNG mesmo em Dark Mode)
        ============================================================ -->
-  <div
-    #areaPrint
-    class="bg-white rounded-2xl shadow-[0_8px_24px_rgba(15,42,96,0.06)]
-           border border-blue-200/75 p-4 sm:p-6">
+  <div #areaPrint class="preserve-light bg-white rounded-2xl
+           shadow-[0_8px_24px_rgba(15,42,96,0.06)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4)]
+           border border-blue-200/75 dark:border-slate-700/80 p-4 sm:p-6">
 
     <div class="flex flex-col sm:flex-row sm:items-start justify-between mb-4 pb-3.5 border-b border-blue-100 gap-2">
       <div>
@@ -117,71 +106,67 @@
     </div>
 
     @if (escalaStore.funcionarios().length > 0) {
-      <div class="overflow-x-auto rounded-xl border border-blue-100">
-        <table class="w-full table-fixed border-collapse text-[11px]">
-          <thead>
-            <tr class="bg-linear-to-r from-blue-50/90 via-slate-50/90 to-blue-50/50 border-b border-blue-100">
-              <th class="p-2 text-left font-bold text-slate-600 uppercase tracking-wider text-[10px] w-44">
-                Colaborador / Horário
-              </th>
-              @for (d of diasDoMes(); track d.dia) {
-                <th
-                  class="px-0.5 py-1.5 text-center font-bold border-l border-blue-100/90"
-                  [class.bg-blue-50/70]="d.fimDeSemana"
-                  [class.text-rose-600]="d.semana === 'Dom'"
-                  [class.text-slate-700]="d.semana !== 'Dom'">
-                  <div class="leading-tight tabular-nums">{{ d.dia }}</div>
-                  <div class="text-[9px] font-medium text-slate-500 leading-tight">{{ d.semana.slice(0, 1) }}</div>
-                </th>
-              }
-            </tr>
-          </thead>
-
-          <tbody class="divide-y divide-blue-100/80">
-            @for (f of escalaStore.funcionarios(); track f.id) {
-              <tr class="hover:bg-blue-50/30 transition-colors">
-                <td
-                  (click)="abrirCalendario(f)"
-                  class="p-2 bg-white border-r border-blue-100 cursor-pointer hover:bg-blue-50/70 transition-colors group"
-                  title="Clique para editar a escala deste funcionário">
-                  <div class="font-semibold text-slate-900 group-hover:text-[#0B5FFF] text-xs truncate">
-                    {{ f.nome }}
-                  </div>
-                  <div class="text-[10px] text-slate-500 truncate">
-                    {{ f.cargo }} • {{ labelEscala(f.tipoEscala) }}
-                  </div>
-                  <div class="text-[10px] font-semibold text-[#0B5FFF] tabular-nums">
-                    {{ formatarHora(f.horarioEntrada) }} às {{ formatarHora(f.horarioSaida) }}
-                  </div>
-                </td>
-
-                @for (d of diasDoMes(); track d.dia) {
-                  @let status = statusNaGrade(f.id, d.dataIso);
-                  <td
-                    class="px-0.5 py-1.5 text-center border-l border-blue-100/80 font-bold text-[10px]"
-                    [class]="status.classe"
-                    [title]="status.titulo">
-                    {{ status.sigla }}
-                  </td>
-                }
-              </tr>
+    <div class="overflow-x-auto rounded-xl border border-blue-100">
+      <table class="w-full table-fixed border-collapse text-[11px]">
+        <thead>
+          <tr class="bg-slate-50 border-b border-blue-100">
+            <th class="p-2 text-left font-bold text-slate-600 uppercase tracking-wider text-[10px] w-44">
+              Colaborador / Horário
+            </th>
+            @for (d of diasDoMes(); track d.dia) {
+            <th class="px-0.5 py-1.5 text-center font-bold border-l border-blue-100/90"
+              [class.bg-slate-100]="d.fimDeSemana" [class.text-rose-600]="d.semana === 'Dom'"
+              [class.text-slate-700]="d.semana !== 'Dom'">
+              <div class="leading-tight tabular-nums">{{ d.dia }}</div>
+              <div class="text-[9px] font-medium text-slate-500 leading-tight">{{ d.semana.slice(0, 1) }}</div>
+            </th>
             }
-          </tbody>
-        </table>
-      </div>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-blue-100/80">
+          @for (f of escalaStore.funcionarios(); track f.id) {
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td (click)="abrirCalendario(f)"
+              class="p-2 bg-white border-r border-blue-100 cursor-pointer hover:bg-slate-50 transition-colors group"
+              title="Clique para editar a escala deste funcionário">
+              <div class="font-semibold text-slate-900 group-hover:text-[var(--brand-primary)] text-xs truncate">
+                {{ f.nome }}
+              </div>
+              <div class="text-[10px] text-slate-500 truncate">
+                {{ f.cargo }} • {{ labelEscala(f.tipoEscala) }}
+              </div>
+              <div class="text-[10px] font-semibold text-[var(--brand-primary)] tabular-nums">
+                {{ formatarHora(f.horarioEntrada) }} às {{ formatarHora(f.horarioSaida) }}
+              </div>
+            </td>
+
+            @for (d of diasDoMes(); track d.dia) {
+            @let status = statusNaGrade(f.id, d.dataIso);
+            <td class="px-0.5 py-1.5 text-center border-l border-blue-100/80 font-bold text-[10px]"
+              [class]="status.classe" [title]="status.titulo">
+              {{ status.sigla }}
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
     } @else {
-      <div class="text-center py-12 px-4 rounded-xl border-2 border-dashed border-blue-200/80 bg-blue-50/25">
-        <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-blue-50 border border-blue-200/70 grid place-items-center text-[#0B5FFF]/75">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-        </div>
-        <p class="text-sm font-semibold text-slate-800">Nenhum funcionário cadastrado nesta unidade</p>
-        <p class="text-xs text-slate-500 mt-1">
-          Clique em <strong>+ Funcionário</strong> no topo para montar a escala.
-        </p>
+    <div class="text-center py-12 px-4 rounded-xl border-2 border-dashed border-blue-200/80 bg-blue-50/25">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[var(--brand-soft-bg)] border border-blue-200/70
+                 grid place-items-center text-[var(--brand-primary)]">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
       </div>
+      <p class="text-sm font-semibold text-slate-800">Nenhum funcionário cadastrado nesta unidade</p>
+      <p class="text-xs text-slate-500 mt-1">
+        Clique em <strong>+ Funcionário</strong> no topo para montar a escala.
+      </p>
+    </div>
     }
   </div>
 
@@ -189,431 +174,360 @@
        MODAL: CALENDÁRIO INDIVIDUAL (drag-to-paint, GLASSY)
        ============================================================ -->
   @if (funcionarioEditando(); as func) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 dark:bg-slate-950/65 backdrop-blur-xs p-4"
+    (click)="fecharCalendario()" role="presentation">
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-xs p-4"
-      (click)="fecharCalendario()"
-      role="presentation">
-      <div
-        class="bg-white/95 backdrop-blur-xl rounded-2xl border border-blue-200/80
-               shadow-2xl shadow-blue-950/15 w-full max-w-2xl overflow-visible max-h-[95vh] flex flex-col"
-        (click)="$event.stopPropagation()"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titulo-modal-calendario">
+      class="bg-white/95 backdrop-blur-xl rounded-2xl border border-blue-200/80
+               shadow-2xl shadow-blue-950/15 dark:shadow-black/50 w-full max-w-2xl overflow-visible max-h-[95vh] flex flex-col"
+      (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-calendario">
 
-        <!-- Cabeçalho com seletor de competência integrado -->
-        <div
-          class="px-6 py-4 bg-linear-to-bl from-blue-400/20 via-blue-50/75 to-white
+      <!-- Cabeçalho com seletor de competência integrado -->
+      <div class="px-6 py-4 bg-[image:var(--header-bg)]
                  border-b border-blue-200/70 flex flex-wrap items-center justify-between gap-3 shrink-0 rounded-t-2xl">
-          <div class="min-w-0 flex-1">
-            <h2 id="titulo-modal-calendario" class="text-base sm:text-lg font-bold text-slate-900 truncate">
-              {{ func.nome }}
-            </h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              {{ func.cargo }} • Escala {{ labelEscala(func.tipoEscala) }} •
-              <span class="tabular-nums">{{ formatarHora(func.horarioEntrada) }} às {{ formatarHora(func.horarioSaida) }}</span>
-            </p>
-          </div>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <app-competencia-picker alinhamento="right" />
-
-            <button
-              type="button"
-              (click)="fecharCalendario()"
-              class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white border border-blue-200/70
-                     text-slate-500 hover:text-slate-800 grid place-items-center shrink-0 transition cursor-pointer
-                     focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]"
-              aria-label="Fechar">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
+        <div class="min-w-0 flex-1">
+          <h2 id="titulo-modal-calendario" class="text-base sm:text-lg font-bold text-slate-900 truncate">
+            {{ func.nome }}
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            {{ func.cargo }} • Escala {{ labelEscala(func.tipoEscala) }} •
+            <span class="tabular-nums">{{ formatarHora(func.horarioEntrada) }} às {{ formatarHora(func.horarioSaida)
+              }}</span>
+          </p>
         </div>
 
-        <!-- Corpo -->
-        <div class="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0">
+        <div class="flex items-center gap-2 shrink-0">
+          <app-competencia-picker alinhamento="right" />
 
-          <!-- Barra de pincel -->
-          <div class="mb-4 p-3 rounded-xl bg-blue-50/45 border border-blue-200/70 flex flex-wrap items-center gap-2">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1">
-              Clique ou arraste:
-            </span>
-
-            <button
-              type="button"
-              (click)="pincelAtivo.set(TipoAusencia.Ferias)"
-              [class.ring-2]="pincelAtivo() === TipoAusencia.Ferias"
-              [class.ring-amber-500]="pincelAtivo() === TipoAusencia.Ferias"
-              [class.shadow-xs]="pincelAtivo() === TipoAusencia.Ferias"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-800
-                     transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
-              Férias (FÉR)
-            </button>
-
-            <button
-              type="button"
-              (click)="pincelAtivo.set(TipoAusencia.Trabalho)"
-              [class.ring-2]="pincelAtivo() === TipoAusencia.Trabalho"
-              [class.ring-emerald-500]="pincelAtivo() === TipoAusencia.Trabalho"
-              [class.shadow-xs]="pincelAtivo() === TipoAusencia.Trabalho"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-800
-                     transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
-              Trabalho (T)
-            </button>
-
-            <button
-              type="button"
-              (click)="pincelAtivo.set(TipoAusencia.Atestado)"
-              [class.ring-2]="pincelAtivo() === TipoAusencia.Atestado"
-              [class.ring-rose-500]="pincelAtivo() === TipoAusencia.Atestado"
-              [class.shadow-xs]="pincelAtivo() === TipoAusencia.Atestado"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-100 text-rose-800
-                     transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-              Atestado (AT)
-            </button>
-
-            <button
-              type="button"
-              (click)="pincelAtivo.set(TipoAusencia.FolgaExtra)"
-              [class.ring-2]="pincelAtivo() === TipoAusencia.FolgaExtra"
-              [class.ring-purple-500]="pincelAtivo() === TipoAusencia.FolgaExtra"
-              [class.shadow-xs]="pincelAtivo() === TipoAusencia.FolgaExtra"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-100 text-purple-800
-                     transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">
-              Folga Extra (FE)
-            </button>
-
-            <button
-              type="button"
-              (click)="pincelAtivo.set(TipoAusencia.Falta)"
-              [class.ring-2]="pincelAtivo() === TipoAusencia.Falta"
-              [class.ring-red-600]="pincelAtivo() === TipoAusencia.Falta"
-              [class.shadow-xs]="pincelAtivo() === TipoAusencia.Falta"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-200 text-red-900
-                     transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
-              Falta (FLT)
-            </button>
-
-            <button
-              type="button"
-              (click)="pincelAtivo.set('LIMPAR')"
-              [class.ring-2]="pincelAtivo() === 'LIMPAR'"
-              [class.ring-slate-500]="pincelAtivo() === 'LIMPAR'"
-              [class.shadow-xs]="pincelAtivo() === 'LIMPAR'"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700
-                     transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
-              Limpar (Padrão)
-            </button>
-          </div>
-
-          <!-- Cabeçalho dos dias da semana -->
-          <div class="grid grid-cols-7 gap-1.5 text-center mb-1.5">
-            @for (diaSem of ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']; track diaSem) {
-              <div
-                class="text-[11px] font-bold uppercase tracking-wider py-1"
-                [class.text-rose-500]="diaSem === 'Dom'"
-                [class.text-slate-500]="diaSem !== 'Dom'">
-                {{ diaSem }}
-              </div>
-            }
-          </div>
-
-          <!-- Grade do calendário -->
-          <div class="grid grid-cols-7 gap-1.5 select-none touch-none">
-            @for (celula of celulasCalendario(); track $index) {
-              @if (celula; as d) {
-                @let status = statusIndividual(d.dataIso);
-                <div
-                  (pointerdown)="iniciarArraste(func.id, d.dataIso, $event)"
-                  (pointerenter)="atualizarArraste(func.id, d.dataIso, $event)"
-                  class="relative h-14 rounded-xl border border-blue-100/90 flex flex-col items-center justify-center
-                         cursor-crosshair transition-all select-none"
-                  [class]="estaSelecionadoNoArraste(func.id, d.dataIso)
-                    ? 'bg-[#0B5FFF] text-white ring-2 ring-[#0B5FFF] border-[#0B5FFF] shadow-sm'
-                    : status.classe"
-                  [class.ring-1]="d.dataIso === hojeIso && !estaSelecionadoNoArraste(func.id, d.dataIso)"
-                  [class.ring-[#0B5FFF]/50]="d.dataIso === hojeIso && !estaSelecionadoNoArraste(func.id, d.dataIso)"
-                  [title]="status.titulo">
-                  <span class="text-xs font-bold tabular-nums">{{ d.dia }}</span>
-                  <span class="text-[11px] font-bold">{{ status.sigla }}</span>
-                  @if (d.dataIso === hojeIso && !estaSelecionadoNoArraste(func.id, d.dataIso)) {
-                    <span
-                      class="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#22C55E]"
-                      aria-hidden="true">
-                    </span>
-                  }
-                </div>
-              } @else {
-                <div class="h-14 rounded-xl bg-blue-50/25"></div>
-              }
-            }
-          </div>
-        </div>
-
-        <!-- Rodapé -->
-        <div class="px-6 py-3.5 bg-slate-50/70 border-t border-blue-100 flex items-center justify-between gap-3 shrink-0 rounded-b-2xl">
-          <button
-            type="button"
-            (click)="removerFuncionario(func)"
-            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700
-                   transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-            Remover funcionário da unidade
-          </button>
-
-          <button
-            type="button"
-            (click)="fecharCalendario()"
-            class="px-5 py-2 text-sm font-semibold bg-linear-to-b from-[#3b82f6] to-[#0B5FFF]
-                   hover:brightness-105 text-white rounded-xl shadow-[0_6px_14px_rgba(11,95,255,0.28)]
-                   transition cursor-pointer min-h-10
-                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]">
-            Concluir
+          <button type="button" (click)="fecharCalendario()" class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white dark:hover:bg-slate-700
+                     border border-blue-200/70 text-slate-500 hover:text-slate-800 dark:hover:text-white
+                     grid place-items-center shrink-0 transition ease-smooth cursor-pointer
+                     focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]" aria-label="Fechar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
       </div>
+
+      <!-- Corpo -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0">
+
+        <!-- Barra de pincel -->
+        <div class="mb-4 p-3 rounded-xl bg-blue-50/45 border border-blue-200/70 flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1">
+            Clique ou arraste:
+          </span>
+
+          <button type="button" (click)="pincelAtivo.set(TipoAusencia.Ferias)"
+            [class.ring-2]="pincelAtivo() === TipoAusencia.Ferias"
+            [class.ring-amber-500]="pincelAtivo() === TipoAusencia.Ferias"
+            [class.shadow-xs]="pincelAtivo() === TipoAusencia.Ferias"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold
+                     bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300
+                     border border-transparent dark:border-amber-700/50
+                     transition ease-smooth cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+            Férias (FÉR)
+          </button>
+
+          <button type="button" (click)="pincelAtivo.set(TipoAusencia.Trabalho)"
+            [class.ring-2]="pincelAtivo() === TipoAusencia.Trabalho"
+            [class.ring-emerald-500]="pincelAtivo() === TipoAusencia.Trabalho"
+            [class.shadow-xs]="pincelAtivo() === TipoAusencia.Trabalho"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold
+                     bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300
+                     border border-transparent dark:border-emerald-700/50
+                     transition ease-smooth cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+            Trabalho (T)
+          </button>
+
+          <button type="button" (click)="pincelAtivo.set(TipoAusencia.Atestado)"
+            [class.ring-2]="pincelAtivo() === TipoAusencia.Atestado"
+            [class.ring-rose-500]="pincelAtivo() === TipoAusencia.Atestado"
+            [class.shadow-xs]="pincelAtivo() === TipoAusencia.Atestado"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold
+                     bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300
+                     border border-transparent dark:border-rose-700/50
+                     transition ease-smooth cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+            Atestado (AT)
+          </button>
+
+          <button type="button" (click)="pincelAtivo.set(TipoAusencia.FolgaExtra)"
+            [class.ring-2]="pincelAtivo() === TipoAusencia.FolgaExtra"
+            [class.ring-purple-500]="pincelAtivo() === TipoAusencia.FolgaExtra"
+            [class.shadow-xs]="pincelAtivo() === TipoAusencia.FolgaExtra"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold
+                     bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300
+                     border border-transparent dark:border-purple-700/50
+                     transition ease-smooth cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">
+            Folga Extra (FE)
+          </button>
+
+          <button type="button" (click)="pincelAtivo.set(TipoAusencia.Falta)"
+            [class.ring-2]="pincelAtivo() === TipoAusencia.Falta"
+            [class.ring-red-600]="pincelAtivo() === TipoAusencia.Falta"
+            [class.shadow-xs]="pincelAtivo() === TipoAusencia.Falta"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold
+                     bg-red-200 dark:bg-red-950/80 text-red-900 dark:text-red-300
+                     border border-transparent dark:border-red-700/50
+                     transition ease-smooth cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
+            Falta (FLT)
+          </button>
+
+          <button type="button" (click)="pincelAtivo.set('LIMPAR')" [class.ring-2]="pincelAtivo() === 'LIMPAR'"
+            [class.ring-slate-500]="pincelAtivo() === 'LIMPAR'" [class.shadow-xs]="pincelAtivo() === 'LIMPAR'"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold
+                     bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700
+                     text-slate-700 dark:text-slate-200
+                     transition ease-smooth cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
+            Limpar (Padrão)
+          </button>
+        </div>
+
+        <!-- Cabeçalho dos dias da semana -->
+        <div class="grid grid-cols-7 gap-1.5 text-center mb-1.5">
+          @for (diaSem of ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']; track diaSem) {
+          <div class="text-[11px] font-bold uppercase tracking-wider py-1" [class.text-rose-500]="diaSem === 'Dom'"
+            [class.dark:text-rose-400]="diaSem === 'Dom'" [class.text-slate-500]="diaSem !== 'Dom'">
+            {{ diaSem }}
+          </div>
+          }
+        </div>
+
+        <!-- Grade do calendário -->
+        <div class="escala-modal-grid grid grid-cols-7 gap-1.5 select-none touch-none">
+          @for (celula of celulasCalendario(); track $index) {
+          @if (celula; as d) {
+          @let status = statusIndividual(d.dataIso);
+          <div (pointerdown)="iniciarArraste(func.id, d.dataIso, $event)"
+            (pointerenter)="atualizarArraste(func.id, d.dataIso, $event)" class="relative h-14 rounded-xl border border-blue-100/90 flex flex-col items-center justify-center
+                         cursor-crosshair transition-all ease-smooth select-none" [class]="estaSelecionadoNoArraste(func.id, d.dataIso)
+                    ? 'celula-selecionada text-white shadow-sm'
+                    : status.classe"
+            [class.celula-hoje]="d.dataIso === hojeIso && !estaSelecionadoNoArraste(func.id, d.dataIso)"
+            [title]="status.titulo">
+            <span class="text-xs font-bold tabular-nums">{{ d.dia }}</span>
+            <span class="text-[11px] font-bold">{{ status.sigla }}</span>
+            @if (d.dataIso === hojeIso && !estaSelecionadoNoArraste(func.id, d.dataIso)) {
+            <span class="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#22C55E]"
+              aria-hidden="true">
+            </span>
+            }
+          </div>
+          } @else {
+          <div class="h-14 rounded-xl bg-blue-50/25"></div>
+          }
+          }
+        </div>
+      </div>
+
+      <!-- Rodapé -->
+      <div
+        class="px-6 py-3.5 bg-slate-50/70 border-t border-blue-100 flex items-center justify-between gap-3 shrink-0 rounded-b-2xl">
+        <button type="button" (click)="removerFuncionario(func)"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold
+                   text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50
+                   hover:text-rose-700 dark:hover:text-rose-300
+                   transition ease-smooth cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+          Remover funcionário da unidade
+        </button>
+
+        <button type="button" (click)="fecharCalendario()" class="px-5 py-2 text-sm font-semibold bg-linear-to-b from-[#3b82f6] to-[#0B5FFF]
+                   hover:brightness-105 text-white rounded-xl shadow-[0_6px_14px_var(--brand-glow)]
+                   transition ease-smooth cursor-pointer min-h-10
+                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]">
+          Concluir
+        </button>
+      </div>
     </div>
+  </div>
   }
 
   <!-- ============================================================
        MODAL: NOVO FUNCIONÁRIO (GLASSY)
        ============================================================ -->
   @if (modalFuncionarioAberto()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 dark:bg-slate-950/65 backdrop-blur-xs p-4"
+    (click)="modalFuncionarioAberto.set(false)" role="presentation">
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-xs p-4"
-      (click)="modalFuncionarioAberto.set(false)"
-      role="presentation">
-      <div
-        class="bg-white/95 backdrop-blur-xl rounded-2xl border border-blue-200/80
-               shadow-2xl shadow-blue-950/15 w-full max-w-md overflow-hidden max-h-[95vh] flex flex-col"
-        (click)="$event.stopPropagation()"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titulo-modal-funcionario">
+      class="bg-white/95 backdrop-blur-xl rounded-2xl border border-blue-200/80
+               shadow-2xl shadow-blue-950/15 dark:shadow-black/50 w-full max-w-md overflow-hidden max-h-[95vh] flex flex-col"
+      (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-funcionario">
 
-        <!-- Cabeçalho -->
-        <div
-          class="px-6 py-4 bg-linear-to-bl from-blue-400/20 via-blue-50/75 to-white
+      <!-- Cabeçalho -->
+      <div class="px-6 py-4 bg-[image:var(--header-bg)]
                  border-b border-blue-200/70 flex items-center justify-between shrink-0">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] text-white grid place-items-center shadow-xs">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 5v14M5 12h14" />
-              </svg>
-            </span>
-            <h2 id="titulo-modal-funcionario" class="text-base font-bold text-slate-900">
-              Novo Funcionário
-            </h2>
-          </div>
-
-          <button
-            type="button"
-            (click)="modalFuncionarioAberto.set(false)"
-            class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white border border-blue-200/70
-                   text-slate-500 hover:text-slate-800 grid place-items-center transition cursor-pointer
-                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]"
-            aria-label="Fechar">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-linear-to-b from-[#3b82f6] to-[#0B5FFF]
+                     text-white grid place-items-center shadow-[0_4px_12px_var(--brand-glow)]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 5v14M5 12h14" />
             </svg>
-          </button>
+          </span>
+          <h2 id="titulo-modal-funcionario" class="text-base font-bold text-slate-900">
+            Novo Funcionário
+          </h2>
         </div>
 
-        <!-- Formulário -->
-        <form
-          [formGroup]="formFuncionario"
-          (ngSubmit)="salvarFuncionario()"
-          novalidate
-          class="p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
-
-          <!-- Nome -->
-          <div>
-            <label for="func-nome" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-              Nome *
-            </label>
-            <input
-              id="func-nome"
-              type="text"
-              formControlName="nome"
-              autocomplete="off"
-              placeholder="Nome do colaborador"
-              [attr.aria-invalid]="campoFuncionarioInvalido('nome')"
-              class="w-full px-3.5 py-2.5 border rounded-xl bg-white/95 text-sm text-slate-900
-                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition"
-              [class.border-blue-200]="!campoFuncionarioInvalido('nome')"
-              [class.border-rose-400]="campoFuncionarioInvalido('nome')" />
-            @if (campoFuncionarioInvalido('nome')) {
-              <p class="text-xs font-medium text-rose-600 mt-1">Informe o nome.</p>
-            }
-          </div>
-
-          <!-- Cargo + Escala -->
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="func-cargo" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Cargo *
-              </label>
-              <input
-                id="func-cargo"
-                type="text"
-                formControlName="cargo"
-                placeholder="Ex: Operador"
-                class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
-                       focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
-            </div>
-
-            <div>
-              <label for="func-escala" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Escala *
-              </label>
-              <select
-                id="func-escala"
-                formControlName="tipoEscala"
-                class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
-                       focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition">
-                <option [ngValue]="TipoEscala.CincoPorDois">5x2</option>
-                <option [ngValue]="TipoEscala.DozePorTrintaESeis">12x36</option>
-                <option [ngValue]="TipoEscala.SeisPorUm">6x1</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Entrada + Saída -->
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="func-entrada" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Entrada *
-              </label>
-              <input
-                id="func-entrada"
-                type="time"
-                formControlName="horarioEntrada"
-                class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
-                       focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
-            </div>
-
-            <div>
-              <label for="func-saida" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Saída *
-              </label>
-              <input
-                id="func-saida"
-                type="time"
-                formControlName="horarioSaida"
-                class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
-                       focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
-            </div>
-          </div>
-
-          <!-- Início do ciclo + Folgas -->
-          <div class="grid grid-cols-2 gap-3">
-            <div [class.col-span-2]="tipoEscalaSelecionado() === TipoEscala.DozePorTrintaESeis">
-              <label for="func-inicio-ciclo" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Início do Ciclo *
-              </label>
-              <input
-                id="func-inicio-ciclo"
-                type="date"
-                formControlName="dataInicioCiclo"
-                class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
-                       focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
-            </div>
-
-            @if (tipoEscalaSelecionado() !== TipoEscala.DozePorTrintaESeis) {
-              <div>
-                <label for="func-folgas" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                  Folgas (0=Dom..6=Sáb)
-                </label>
-                <input
-                  id="func-folgas"
-                  type="text"
-                  formControlName="diasFolgaSemana"
-                  placeholder="Ex: 0,6"
-                  class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
-                         focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
-              </div>
-            }
-          </div>
-
-          <!-- Botões -->
-          <div class="flex justify-end gap-2.5 pt-4 border-t border-blue-100">
-            <button
-              type="button"
-              (click)="modalFuncionarioAberto.set(false)"
-              class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100/90 hover:bg-slate-200/80
-                     rounded-xl transition cursor-pointer min-h-10">
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              [disabled]="escalaStore.carregando()"
-              class="px-5 py-2 text-sm font-semibold bg-linear-to-b from-[#3b82f6] to-[#0B5FFF]
-                     hover:brightness-105 text-white rounded-xl shadow-[0_6px_14px_rgba(11,95,255,0.28)]
-                     transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer min-h-10">
-              {{ escalaStore.carregando() ? 'Salvando...' : 'Salvar' }}
-            </button>
-          </div>
-        </form>
+        <button type="button" (click)="modalFuncionarioAberto.set(false)" class="w-8 h-8 rounded-xl bg-white/75 hover:bg-white dark:hover:bg-slate-700
+                   border border-blue-200/70 text-slate-500 hover:text-slate-800 dark:hover:text-white
+                   grid place-items-center transition ease-smooth cursor-pointer
+                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]" aria-label="Fechar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
       </div>
+
+      <!-- Formulário -->
+      <form [formGroup]="formFuncionario" (ngSubmit)="salvarFuncionario()" novalidate
+        class="p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
+
+        <!-- Nome -->
+        <div>
+          <label for="func-nome" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Nome *
+          </label>
+          <input id="func-nome" type="text" formControlName="nome" autocomplete="off" placeholder="Nome do colaborador"
+            [attr.aria-invalid]="campoFuncionarioInvalido('nome')" class="w-full px-3.5 py-2.5 border rounded-xl bg-white/95 text-sm text-slate-900
+                     focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition"
+            [class.border-blue-200]="!campoFuncionarioInvalido('nome')"
+            [class.border-rose-400]="campoFuncionarioInvalido('nome')" />
+          @if (campoFuncionarioInvalido('nome')) {
+          <p class="text-xs font-medium text-rose-600 dark:text-rose-400 mt-1">Informe o nome.</p>
+          }
+        </div>
+
+        <!-- Cargo + Escala -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="func-cargo" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Cargo *
+            </label>
+            <input id="func-cargo" type="text" formControlName="cargo" placeholder="Ex: Operador" class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
+                       focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+
+          <div>
+            <label for="func-escala" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Escala *
+            </label>
+            <select id="func-escala" formControlName="tipoEscala" class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
+                       focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition">
+              <option [ngValue]="TipoEscala.CincoPorDois">5x2</option>
+              <option [ngValue]="TipoEscala.DozePorTrintaESeis">12x36</option>
+              <option [ngValue]="TipoEscala.SeisPorUm">6x1</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Entrada + Saída -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="func-entrada"
+              class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Entrada *
+            </label>
+            <input id="func-entrada" type="time" formControlName="horarioEntrada" class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
+                       focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+
+          <div>
+            <label for="func-saida" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Saída *
+            </label>
+            <input id="func-saida" type="time" formControlName="horarioSaida" class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
+                       focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+        </div>
+
+        <!-- Início do ciclo + Folgas -->
+        <div class="grid grid-cols-2 gap-3">
+          <div [class.col-span-2]="tipoEscalaSelecionado() === TipoEscala.DozePorTrintaESeis">
+            <label for="func-inicio-ciclo"
+              class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Início do Ciclo *
+            </label>
+            <input id="func-inicio-ciclo" type="date" formControlName="dataInicioCiclo" class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
+                       focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+
+          @if (tipoEscalaSelecionado() !== TipoEscala.DozePorTrintaESeis) {
+          <div>
+            <label for="func-folgas" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Folgas (0=Dom..6=Sáb)
+            </label>
+            <input id="func-folgas" type="text" formControlName="diasFolgaSemana" placeholder="Ex: 0,6" class="w-full px-3.5 py-2.5 border border-blue-200 rounded-xl bg-white/95 text-sm text-slate-900
+                         focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+          </div>
+          }
+        </div>
+
+        <!-- Botões -->
+        <div class="flex justify-end gap-2.5 pt-4 border-t border-blue-100">
+          <button type="button" (click)="modalFuncionarioAberto.set(false)" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100/90
+                     hover:bg-slate-200/80 dark:hover:bg-slate-700 rounded-xl
+                     transition ease-smooth cursor-pointer min-h-10">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="escalaStore.carregando()" class="px-5 py-2 text-sm font-semibold bg-linear-to-b from-[#3b82f6] to-[#0B5FFF]
+                     hover:brightness-105 text-white rounded-xl shadow-[0_6px_14px_var(--brand-glow)]
+                     transition ease-smooth disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer min-h-10">
+            {{ escalaStore.carregando() ? 'Salvando...' : 'Salvar' }}
+          </button>
+        </div>
+      </form>
     </div>
+  </div>
   }
 
   <!-- ============================================================
        MODAL: CONFIRMAÇÃO DE REMOÇÃO (GLASSY)
        ============================================================ -->
   @if (confirmacaoRemocao(); as f) {
-    <div
-      class="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4"
-      (click)="cancelarRemocao()"
-      role="presentation">
-      <div
-        class="bg-white/95 backdrop-blur-xl rounded-2xl border border-rose-200/80
-               shadow-2xl shadow-rose-950/15 w-full max-w-sm overflow-hidden"
-        (click)="$event.stopPropagation()"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titulo-confirmacao">
+  <div
+    class="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 dark:bg-slate-950/70 backdrop-blur-xs p-4"
+    (click)="cancelarRemocao()" role="presentation">
+    <div class="bg-white/95 backdrop-blur-xl rounded-2xl border border-rose-200/80 dark:border-rose-800/60
+               shadow-2xl shadow-rose-950/15 dark:shadow-black/50 w-full max-w-sm overflow-hidden"
+      (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmacao">
 
-        <div class="p-6">
-          <div class="flex items-start gap-3">
-            <span class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 grid place-items-center shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </span>
-            <div>
-              <h2 id="titulo-confirmacao" class="text-base font-bold text-slate-900 mb-1">
-                Remover funcionário?
-              </h2>
-              <p class="text-sm text-slate-600 leading-relaxed">
-                <strong class="text-slate-900">{{ f.nome }}</strong> será removido da escala desta unidade.
-                Você pode reativá-lo depois.
-              </p>
-            </div>
+      <div class="p-6">
+        <div class="flex items-start gap-3">
+          <span class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 dark:border-rose-800/60
+                     text-rose-600 dark:text-rose-400 grid place-items-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </span>
+          <div>
+            <h2 id="titulo-confirmacao" class="text-base font-bold text-slate-900 mb-1">
+              Remover funcionário?
+            </h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              <strong class="text-slate-900">{{ f.nome }}</strong> será removido da escala desta unidade.
+              Você pode reativá-lo depois.
+            </p>
           </div>
         </div>
+      </div>
 
-        <div class="px-6 py-3.5 bg-slate-50/70 border-t border-rose-100 flex justify-end gap-2.5">
-          <button
-            type="button"
-            (click)="cancelarRemocao()"
-            class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100/90 hover:bg-slate-200/80
-                   rounded-xl transition cursor-pointer min-h-10">
-            Cancelar
-          </button>
-          <button
-            type="button"
-            (click)="confirmarRemocao()"
-            class="px-4 py-2 text-sm font-semibold bg-linear-to-b from-rose-500 to-rose-600
-                   hover:brightness-105 text-white rounded-xl shadow-[0_6px_14px_rgba(225,29,72,0.26)]
-                   transition cursor-pointer min-h-10">
-            Remover
-          </button>
-        </div>
+      <div class="px-6 py-3.5 bg-slate-50/70 border-t border-rose-100 dark:border-rose-900/40 flex justify-end gap-2.5">
+        <button type="button" (click)="cancelarRemocao()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100/90
+                   hover:bg-slate-200/80 dark:hover:bg-slate-700 rounded-xl
+                   transition ease-smooth cursor-pointer min-h-10">
+          Cancelar
+        </button>
+        <button type="button" (click)="confirmarRemocao()" class="px-4 py-2 text-sm font-semibold bg-linear-to-b from-rose-500 to-rose-600
+                   hover:brightness-105 text-white rounded-xl shadow-[0_6px_14px_rgba(225,29,72,0.28)]
+                   transition ease-smooth cursor-pointer min-h-10">
+          Remover
+        </button>
       </div>
     </div>
+  </div>
   }
 
 </div>

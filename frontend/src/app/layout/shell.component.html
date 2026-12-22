@@ -1,52 +1,39 @@
 <!-- ============================================================
-     APP SHELL
-     - h-dvh: altura exata da janela (não rola a janela inteira)
-     - overflow-hidden: nada escapa
-     - flex-col: header em cima, corpo embaixo
+     APP SHELL — Fundo Glassy reativo ao tema e às 5 paletas
      ============================================================ -->
-<div class="h-dvh bg-slate-50 flex flex-col overflow-hidden">
+<div class="shell-root relative h-dvh flex flex-col overflow-hidden
+         bg-linear-to-br from-blue-100/60 via-slate-50 to-blue-50/80">
 
-  <!-- ============================================================
-       HEADER (altura fixa, não encolhe)
-       ============================================================ -->
-  <app-header class="shrink-0 z-40" />
+  <!-- Brilhos ambientais sutis (valorizam o vidro da sidebar e dos cards) -->
+  <div
+    class="shell-orb shell-orb-primary pointer-events-none fixed -top-24 -left-24 w-96 h-96 rounded-full blur-3xl z-0"
+    aria-hidden="true">
+  </div>
+  <div
+    class="shell-orb shell-orb-secondary pointer-events-none fixed -bottom-24 -right-24 w-96 h-96 rounded-full blur-3xl z-0"
+    aria-hidden="true">
+  </div>
 
-  <!-- ============================================================
-       CORPO: sidebar + main
-       - flex-1: ocupa o resto da tela
-       - min-h-0: OBRIGATÓRIO para os filhos poderem encolher e rolar
-       - overflow-hidden: nada escapa para fora
-       ============================================================ -->
-  <div class="flex flex-1 min-h-0 overflow-hidden relative">
+  <!-- HEADER -->
+  <app-header class="shrink-0 relative z-40" />
 
-    <!-- Overlay mobile (fica no shell, cobre tudo) -->
+  <!-- CORPO: sidebar + main -->
+  <div class="flex flex-1 min-h-0 overflow-hidden relative z-10">
+
+    <!-- Overlay mobile único -->
     @if (layoutStore.isSidebarOpen()) {
-      <div
-        (click)="layoutStore.closeSidebarMobile()"
-        class="lg:hidden fixed inset-0 top-16 bg-slate-900/40 z-30"
-        aria-hidden="true"
-      ></div>
+    <div (click)="layoutStore.closeSidebarMobile()"
+      class="shell-overlay lg:hidden fixed inset-0 top-16 bg-slate-900/25 dark:bg-slate-950/60 backdrop-blur-xs z-20 transition-opacity"
+      aria-hidden="true">
+    </div>
     }
 
-    <!-- ============================================================
-         SIDEBAR (altura do corpo, não encolhe)
-         - shrink-0: mantém a largura (w-64 / w-16) sem encolher
-         - z-30: fica abaixo do header (z-40)
-         ============================================================ -->
-    <app-sidebar class="shrink-0 z-30" />
+    <!-- SIDEBAR (z-30 garante popover do calendário acima do <main>) -->
+    <app-sidebar class="shrink-0 relative z-30" />
 
-    <!-- ============================================================
-         MAIN (ocupa o resto, rola internamente)
-         - flex-1: ocupa o espaço restante
-         - min-w-0: OBRIGATÓRIO para o conteúdo não empurrar o layout
-         - overflow-y-auto: scroll só aqui dentro
-         - tabindex="-1": permite foco programático (skip-link)
-         ============================================================ -->
-    <main
-      id="main-content"
-      class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden"
-      tabindex="-1"
-    >
+    <!-- MAIN (rola internamente com scrollbar discreta) -->
+    <main id="main-content" class="shell-main flex-1 min-w-0 relative z-10 overflow-y-auto overflow-x-hidden"
+      tabindex="-1">
       <router-outlet />
     </main>
   </div>

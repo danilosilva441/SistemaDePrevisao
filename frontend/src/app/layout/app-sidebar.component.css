@@ -1,149 +1,388 @@
 :host {
-  --rail-bg: #ffffff;
-  --brand-blue: #0b5fff;
   --ease-glass: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
   display: block;
   height: 100%;
+  overflow: visible;
 }
 
-/* Cápsula em vidro azul-gelo harmonizada com o degradê do Header */
+/* ============================================================
+   CÁPSULA DE VIDRO — reage a tema, cor e colapso
+   ============================================================ */
 .glass-sidebar {
   width: 276px;
-  border: 1px solid rgba(147, 197, 253, 0.55);
-  background: linear-gradient(
-    180deg,
-    rgba(214, 232, 255, 0.88) 0%,
-    rgba(233, 243, 255, 0.9) 52%,
-    rgba(241, 245, 249, 0.94) 100%
-  );
+  border: 1px solid var(--sidebar-border, rgba(147, 197, 253, 0.55));
+  background: var(--sidebar-bg);
   box-shadow:
-    0 14px 34px rgba(15, 42, 96, 0.09),
-    0 2px 8px rgba(15, 42, 96, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 14px 34px rgba(15, 42, 96, 0.1),
+    0 2px 8px rgba(15, 42, 96, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
   transition:
-    width 0.45s var(--ease-glass),
-    transform 0.3s var(--ease-glass);
+    width 0.55s var(--ease-glass),
+    transform 0.42s var(--ease-glass),
+    background 0.35s ease,
+    box-shadow 0.4s ease,
+    border-color 0.35s ease;
+  will-change: width, transform;
+  overflow: visible; /* Permite o popover do calendário flutuar fora da sidebar */
 }
 
-/* Estado recolhido apenas no desktop */
+:host-context([data-theme='dark']) .glass-sidebar {
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
 @media (min-width: 1024px) {
   .glass-sidebar.is-collapsed {
     width: 92px;
   }
 }
 
-/* Remove barra de scroll para o encaixe côncavo encostar sem folga no trilho */
+/* ============================================================
+   NAV — scrollbar invisível + fade de entrada
+   ============================================================ */
 .glass-nav {
   scrollbar-width: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 8px,
+    #000 calc(100% - 8px),
+    transparent 100%
+  );
 }
 
 .glass-nav::-webkit-scrollbar {
   display: none;
 }
 
-/* Itens de navegação */
+/* ============================================================
+   ITENS DE NAVEGAÇÃO — migração suave + indicador deslizante
+   ============================================================ */
 .glass-nav-item {
   position: relative;
   border-radius: 10px 0 0 10px;
+  transition:
+    background-color 0.28s var(--ease-smooth),
+    color 0.24s var(--ease-smooth),
+    padding 0.4s var(--ease-glass),
+    transform 0.24s var(--ease-spring),
+    opacity 0.3s ease;
+  transform-origin: left center;
 }
 
 .glass-nav-item:hover:not(.glass-nav-active) {
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.48);
+  transform: translateX(2px);
 }
 
-/* Item ativo fundido ao trilho branco */
+:host-context([data-theme='dark']) .glass-nav-item:hover:not(.glass-nav-active) {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+/* Ícone — leve rotação/escala ao hover */
+.glass-nav-item .glass-nav-icon {
+  transition:
+    transform 0.3s var(--ease-spring),
+    color 0.24s var(--ease-smooth);
+}
+
+.glass-nav-item:hover:not(.glass-nav-active) .glass-nav-icon {
+  transform: scale(1.12) rotate(-4deg);
+}
+
+/* Item ativo — fundido ao trilho claro com curvas côncavas */
 .glass-nav-active {
-  background: var(--rail-bg);
-  color: var(--brand-blue) !important;
+  background: var(--rail-bg, #ffffff) !important;
+  color: var(--brand-primary, #0b5fff) !important;
   font-weight: 600;
+  transform: translateX(2px);
+  animation: navItemActivate 0.45s var(--ease-spring);
+}
+
+@keyframes navItemActivate {
+  0% {
+    transform: translateX(-6px) scale(0.98);
+    opacity: 0.6;
+  }
+  60% {
+    transform: translateX(3px) scale(1.01);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(2px) scale(1);
+    opacity: 1;
+  }
 }
 
 .glass-nav-active .glass-nav-icon {
-  color: var(--brand-blue) !important;
+  color: var(--brand-primary, #0b5fff) !important;
+  transform: scale(1.08);
 }
 
-/* Curvas côncavas suaves conectando o item ativo ao trilho */
 .glass-nav-active::before,
 .glass-nav-active::after {
-  content: "";
+  content: '';
   position: absolute;
   right: 0;
   width: 10px;
   height: 10px;
   pointer-events: none;
+  transition: opacity 0.3s ease;
 }
 
 .glass-nav-active::before {
   top: -10px;
-  background: radial-gradient(circle at 0 0, transparent 9.5px, var(--rail-bg) 10px);
+  background: radial-gradient(circle at 0 0, transparent 9.5px, var(--rail-bg, #ffffff) 10px);
 }
 
 .glass-nav-active::after {
   bottom: -10px;
-  background: radial-gradient(circle at 0 100%, transparent 9.5px, var(--rail-bg) 10px);
+  background: radial-gradient(circle at 0 100%, transparent 9.5px, var(--rail-bg, #ffffff) 10px);
 }
 
-/* Chips coloridos das operações (alinhados ao azul e verde da marca DS) */
+/* ============================================================
+   CHIPS DAS OPERAÇÕES — micro-interação
+   ============================================================ */
 .chip-blue {
   background: linear-gradient(145deg, #3b82f6, #0b5fff);
 }
-
 .chip-green {
   background: linear-gradient(145deg, #34d399, #16a34a);
 }
-
 .chip-amber {
   background: linear-gradient(145deg, #fbbf24, #d97706);
 }
-
 .chip-indigo {
   background: linear-gradient(145deg, #818cf8, #4f46e5);
 }
 
-/* Trilho direito branco elevado (sem borda esquerda para fundir com o item ativo) */
+.glass-nav-item:hover .chip-blue,
+.glass-nav-item:hover .chip-green,
+.glass-nav-item:hover .chip-amber,
+.glass-nav-item:hover .chip-indigo {
+  transform: scale(1.1) rotate(-3deg);
+  transition: transform 0.3s var(--ease-spring);
+}
+
+/* ============================================================
+   TRILHO DIREITO — vidro claro com brilho reativo
+   ============================================================ */
 .glass-rail {
-  background: var(--rail-bg);
+  background: var(--rail-bg, #ffffff);
   box-shadow:
-    inset -1px 0 0 rgba(226, 232, 240, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 2px 10px rgba(15, 42, 96, 0.04);
+    inset -1px 0 0 rgba(255, 255, 255, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 10px rgba(15, 42, 96, 0.06);
+  transition:
+    box-shadow 0.4s ease,
+    background 0.35s ease,
+    width 0.55s var(--ease-glass);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Brilho deslizante sutil no trilho (migração de luz) */
+.glass-rail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease-glass);
+  pointer-events: none;
+}
+
+.glass-rail:hover::before {
+  transform: translateX(120%);
 }
 
 .glass-rail-primary {
-  background: linear-gradient(180deg, #3b82f6 0%, #0b5fff 100%);
+  background: linear-gradient(
+    180deg,
+    var(--brand-light, #3b82f6) 0%,
+    var(--brand-primary, #0b5fff) 100%
+  );
   box-shadow:
-    0 6px 14px rgba(11, 95, 255, 0.3),
+    0 6px 14px var(--brand-glow, rgba(11, 95, 255, 0.3)),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition:
+    transform 0.3s var(--ease-spring),
+    box-shadow 0.3s ease,
+    filter 0.3s ease;
+}
+
+.glass-rail-primary:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow:
+    0 10px 20px var(--brand-glow, rgba(11, 95, 255, 0.4)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  filter: brightness(1.06);
+}
+
+.glass-rail-primary:active {
+  transform: translateY(0) scale(0.97);
 }
 
 .glass-rail-label {
   writing-mode: vertical-rl;
   text-orientation: mixed;
+  transition:
+    opacity 0.4s ease,
+    letter-spacing 0.4s var(--ease-glass),
+    color 0.3s ease;
 }
 
+/* ============================================================
+   TRANSIÇÕES DE COLAPSO — "migração" de conteúdo
+   ============================================================ */
+@media (min-width: 1024px) {
+  /* Conteúdo textual some suavemente ao colapsar */
+  .glass-sidebar.is-collapsed .glass-nav-item span,
+  .glass-sidebar.is-collapsed .glass-rail-label {
+    animation: fadeCollapse 0.35s var(--ease-smooth) forwards;
+  }
 
-/* Popover Glassy do seletor de competência */
-.glass-popover {
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(147, 197, 253, 0.7);
-  box-shadow:
-    0 20px 48px rgba(15, 42, 96, 0.16),
-    0 4px 12px rgba(15, 42, 96, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  animation: glassPopoverIn 0.18s var(--ease-glass);
+  .glass-sidebar:not(.is-collapsed) .glass-nav-item span {
+    animation: fadeExpand 0.45s var(--ease-smooth) 0.08s both;
+  }
+
+  /* Itens migram para o centro ao colapsar */
+  .glass-sidebar.is-collapsed .glass-nav-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
 
-@keyframes glassPopoverIn {
+@keyframes fadeCollapse {
+  to {
+    opacity: 0;
+    transform: translateX(-8px);
+    max-width: 0;
+  }
+}
+
+@keyframes fadeExpand {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.97);
+    transform: translateX(-8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateX(0);
+  }
+}
+
+/* ============================================================
+   POPOVER DE MÊS — posicionamento + entrada com escala e slide
+   ============================================================ */
+.glass-popover {
+  position: absolute;
+  z-index: 60;
+  width: 240px;
+  left: 10px;
+  top: 116px;
+  animation: popoverIn 0.32s var(--ease-spring) both;
+  transform-origin: top left;
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--brand-soft-border, rgba(147, 197, 253, 0.55));
+  box-shadow:
+    0 18px 40px rgba(15, 42, 96, 0.16),
+    0 4px 12px rgba(15, 42, 96, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+@media (min-width: 1024px) {
+  .glass-popover {
+    left: calc(100% + 12px);
+    top: 56px;
+  }
+}
+
+:host-context([data-theme='dark']) .glass-popover {
+  background: rgba(17, 24, 39, 0.94);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 22px 50px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* Botões de mês — micro-pulso ao selecionar */
+.glass-popover .grid button {
+  transition:
+    transform 0.22s var(--ease-spring),
+    background-color 0.24s ease,
+    box-shadow 0.24s ease,
+    color 0.24s ease;
+}
+
+.glass-popover .grid button:hover {
+  transform: translateY(-1px) scale(1.04);
+}
+
+.glass-popover .grid button:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* ============================================================
+   OVERLAY MOBILE — fade suave
+   ============================================================ */
+.fixed.inset-0.top-16.z-30 {
+  animation: overlayIn 0.35s var(--ease-smooth) both;
+}
+
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(4px);
+  }
+}
+
+/* ============================================================
+   ACESSIBILIDADE — respeita preferências de movimento
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .glass-sidebar,
+  .glass-nav-item,
+  .glass-rail,
+  .glass-rail-primary,
+  .glass-popover,
+  .glass-nav-active,
+  .glass-nav-item .glass-nav-icon,
+  .glass-popover .grid button,
+  .glass-rail::before,
+  .fixed.inset-0.top-16.z-30 {
+    animation: none !important;
+    transition: none !important;
   }
 }

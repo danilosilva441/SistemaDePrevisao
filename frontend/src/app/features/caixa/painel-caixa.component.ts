@@ -1,11 +1,13 @@
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import {
   Component,
   DestroyRef,
+  computed,
   effect,
   inject,
   signal,
-  computed,
 } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -13,13 +15,11 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { CurrencyPipe, DatePipe } from '@angular/common';
-import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { switchMap, catchError, of, tap } from 'rxjs';
-import { UnidadeStore } from '../../core/unidades/unidade.store';
+import { catchError, of, switchMap } from 'rxjs';
 import { FaturamentoStore } from '../../core/faturamentos/faturamento.store';
+import { UnidadeStore } from '../../core/unidades/unidade.store';
 
-/** Valida que horaFim > horaInicio (aceita virada de dia: 22:00 → 02:00) */
+/** Valida que horaFim !== horaInicio (aceita virada de dia: 22:00 → 02:00) */
 function periodoValido(group: AbstractControl): ValidationErrors | null {
   const ini = group.get('horaInicio')?.value as string;
   const fim = group.get('horaFim')?.value as string;
@@ -27,14 +27,11 @@ function periodoValido(group: AbstractControl): ValidationErrors | null {
 
   const [hi, mi] = ini.split(':').map(Number);
   const [hf, mf] = fim.split(':').map(Number);
-  const minutosIni = hi * 60 + mi;
-  const minutosFim = hf * 60 + mf;
 
-  // Mesmo horário = inválido
-  if (minutosIni === minutosFim) return { periodoInvalido: true };
+  if (hi * 60 + mi === hf * 60 + mf) {
+    return { periodoInvalido: true };
+  }
 
-  // Se fim > início, ok. Se fim < início, assume virada de dia (turno noturno) — ok também.
-  // Só bloqueia se a diferença for absurda (> 24h é impossível).
   return null;
 }
 
@@ -68,7 +65,7 @@ export class PainelCaixaComponent {
     { validators: periodoValido },
   );
 
-  /** Soma local — se o backend manda `totalParciais`, usa direto */
+  /** Usa o total calculado pelo backend quando disponível */
   readonly totalExibido = computed(() => {
     const f = this.faturamentoStore.faturamento();
     if (!f) return 0;
@@ -77,7 +74,6 @@ export class PainelCaixaComponent {
   });
 
   constructor() {
-    // Carrega ao mudar unidade ou data
     toObservable(
       computed(() => ({
         unidadeId: this.unidadeStore.unidadeAtiva()?.id,
@@ -103,7 +99,6 @@ export class PainelCaixaComponent {
       )
       .subscribe();
 
-    // Auto-limpa mensagens
     effect((onCleanup) => {
       if (!this.mensagemSucesso()) return;
       const t = setTimeout(() => this.mensagemSucesso.set(null), 4000);
@@ -122,25 +117,37 @@ export class PainelCaixaComponent {
     if (input.value) this.dataSelecionada.set(input.value);
   }
 
-  adicionarParcial(): void {
-    // ✅ Marca todos como touched para mostrar erros, mas NÃO desabilita o botão
-    this.formParcial.markAllAsTouched();
+  navegarDia(delta: number): void {
+    const [ano, mes, dia] = this.dataSelecionada().split('-').map(Number);
+    if (!ano || !mes || !dia) return;
+    const novaData = new Date(ano, mes - 1, dia + delta);
+    this.dataSelecionada.set(novaData.toLocaleDateString('en-CA'));
+  }
 
+  adicionarParcial(): void {
+    this.formParcial.markAllAsTouched();
     if (this.formParcial.invalid) return;
 
     const unidadeId = this.unidadeStore.unidadeAtiva()?.id;
     if (!unidadeId) return;
 
     const raw = this.formParcial.getRawValue();
-    const data = this.dataSelecionada();
+    const valorNumerico = Number(String(raw.valor).replace(',', '.'));
+    if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) return;
 
-    // Envia como ISO — se o backend espera UTC, mantém.
-    // Se espera local (YYYY-MM-DDTHH:mm:ss), troque por:
-    //   new Date(`${data}T${raw.horaInicio}:00`).toLocaleString('sv-SE').replace(' ', 'T')
+    const data = this.dataSelecionada();
+    const inicio = new Date(`${data}T${raw.horaInicio}:00`);
+    const fim = new Date(`${data}T${raw.horaFim}:00`);
+
+    // Turno noturno com virada de dia (ex.: 22:00 → 02:00)
+    if (fim.getTime() <= inicio.getTime()) {
+      fim.setDate(fim.getDate() + 1);
+    }
+
     const payload = {
-      valor: Number(raw.valor),
-      horaInicio: new Date(`${data}T${raw.horaInicio}:00`).toISOString(),
-      horaFim: new Date(`${data}T${raw.horaFim}:00`).toISOString(),
+      valor: valorNumerico,
+      horaInicio: inicio.toISOString(),
+      horaFim: fim.toISOString(),
       origem: raw.origem.trim(),
     };
 
@@ -164,7 +171,6 @@ export class PainelCaixaComponent {
       });
   }
 
-  /** Helper para o template */
   isCampoInvalido(campo: string): boolean {
     const c = this.formParcial.get(campo);
     return !!c && c.invalid && (c.dirty || c.touched);

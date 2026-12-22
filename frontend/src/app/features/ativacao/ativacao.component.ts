@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LicencaService } from '../../core/licenca/licenca.service';
@@ -21,11 +21,11 @@ export class AtivacaoComponent implements OnInit {
   readonly copiado = signal(false);
   readonly sucesso = signal(false);
 
-  chave = '';
+  /** Signal para reatividade imediata em chaveNormalizada() e podeAtivar() */
+  readonly chave = signal('');
 
-  /** ✅ Chave em uppercase, sem espaços — sempre */
   readonly chaveNormalizada = computed(() =>
-    this.chave.trim().toUpperCase(),
+    this.chave().trim().toUpperCase(),
   );
 
   readonly podeAtivar = computed(() => {
@@ -52,9 +52,9 @@ export class AtivacaoComponent implements OnInit {
     });
   }
 
-  /** ✅ Normaliza a chave enquanto digita (uppercase + remove espaços) */
+  /** Normaliza a chave enquanto digita (uppercase + apenas letras, números e hífen) */
   aoDigitarChave(valor: string): void {
-    this.chave = valor.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    this.chave.set(valor.toUpperCase().replace(/[^A-Z0-9-]/g, ''));
     this.erro.set(null);
   }
 
@@ -67,7 +67,6 @@ export class AtivacaoComponent implements OnInit {
       this.copiado.set(true);
       setTimeout(() => this.copiado.set(false), 2000);
     } catch {
-      // Fallback para navegadores/Electron sem clipboard API
       const ta = document.createElement('textarea');
       ta.value = cod;
       ta.style.position = 'fixed';
@@ -97,7 +96,6 @@ export class AtivacaoComponent implements OnInit {
       next: () => {
         this.carregando.set(false);
         this.sucesso.set(true);
-        // Pequeno delay para o usuário ver o feedback
         setTimeout(() => this.router.navigate(['/login']), 800);
       },
       error: (err) => {

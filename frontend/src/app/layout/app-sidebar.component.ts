@@ -15,7 +15,7 @@ const MESES_CURTOS = [
   imports: [RouterLink, RouterLinkActive],
   host: {
     '(window:keydown)': 'onKeydown($event)',
-    '(document:click)': 'onDocumentClick()',
+    '(document:click)': 'onDocumentClick($event)',
   },
   templateUrl: './app-sidebar.component.html',
   styleUrl: './app-sidebar.component.css',
@@ -119,10 +119,11 @@ export class AppSidebarComponent {
     }
   }
 
-  onDocumentClick(): void {
-    if (this.seletorMesAberto()) {
-      this.seletorMesAberto.set(false);
-    }
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.seletorMesAberto()) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('[data-mes-picker]')) return;
+    this.seletorMesAberto.set(false);
   }
 
   onKeydown(event: KeyboardEvent): void {

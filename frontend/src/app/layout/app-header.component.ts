@@ -12,6 +12,7 @@ import { filter, map, startWith } from 'rxjs';
 import { AuthStore } from '../core/auth/auth.store';
 import { LayoutStore } from './layout.store';
 import { SistemaService } from '../core/sistema/sistema.service';
+import { ThemeStore } from '../core/theme/theme.store';
 
 @Component({
   selector: 'app-header',
@@ -32,6 +33,7 @@ export class AppHeaderComponent {
 
   readonly showUserMenu = signal(false);
   readonly baixandoBackup = signal(false);
+  readonly themeStore = inject(ThemeStore);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(

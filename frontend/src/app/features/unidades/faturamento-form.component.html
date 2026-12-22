@@ -1,13 +1,12 @@
-<form
-  [formGroup]="form"
-  (ngSubmit)="onSubmit()"
-  novalidate
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate
   class="rounded-xl bg-blue-50/45 border border-blue-200/70 p-3.5">
 
   <!-- Cabeçalho compacto -->
   <div class="flex items-center justify-between gap-2 mb-2.5">
     <div class="flex items-center gap-2">
-      <span class="w-6 h-6 rounded-lg bg-emerald-100/90 border border-emerald-200/80 text-emerald-600 grid place-items-center shrink-0">
+      <span class="w-6 h-6 rounded-lg bg-emerald-100/90 dark:bg-emerald-950/60
+               border border-emerald-200/80 dark:border-emerald-800/60
+               text-emerald-600 dark:text-emerald-400 grid place-items-center shrink-0">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 5v14M5 12h14" />
         </svg>
@@ -20,59 +19,144 @@
   </div>
 
   <!-- Campos + Botão alinhados -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[1fr_1fr_auto] gap-2.5 items-end">
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[1fr_auto_auto] gap-2.5 items-end">
     <!-- Valor -->
     <div>
-      <label
-        for="f-valor"
-        class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+      <label for="f-valor" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
         Valor *
       </label>
       <div class="relative">
-        <span
-          class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none"
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none"
           aria-hidden="true">
           R$
         </span>
-        <input
-          id="f-valor"
-          type="number"
-          step="0.01"
-          min="0.01"
-          inputmode="decimal"
-          formControlName="valor"
-          placeholder="0,00"
-          class="w-full h-9.5 pl-9 pr-3 text-sm tabular-nums bg-white/95 text-slate-900
+        <input id="f-valor" type="number" step="0.01" min="0.01" inputmode="decimal" formControlName="valor"
+          placeholder="0,00" class="w-full h-9.5 pl-9 pr-3 text-sm tabular-nums bg-white/95 text-slate-900
                  border border-blue-200 rounded-xl shadow-2xs placeholder:text-slate-400
                  focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
       </div>
     </div>
 
-    <!-- Data -->
-    <div>
-      <label
-        for="f-data"
-        class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+    <!-- Data (Pílula + Popover Glassy) -->
+    <div class="relative select-none">
+      <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
         Data *
-      </label>
-      <input
-        id="f-data"
-        type="date"
-        formControlName="data"
-        [max]="hojeIso"
-        class="w-full h-9.5 px-3 text-sm tabular-nums bg-white/95 text-slate-900
-               border border-blue-200 rounded-xl shadow-2xs
-               focus:outline-none focus:ring-2 focus:ring-[#0B5FFF] focus:border-[#0B5FFF] transition" />
+      </span>
+
+      <div class="inline-flex w-full md:w-auto items-center justify-between gap-1 h-9.5 p-1 rounded-xl
+               bg-white/95 border border-blue-200 shadow-2xs">
+        <button type="button" (click)="navegarDia(-1, $event)" class="w-7 h-7 rounded-lg grid place-items-center text-slate-500
+                 hover:bg-blue-50 hover:text-[#0B5FFF] transition cursor-pointer shrink-0" title="Dia anterior"
+          aria-label="Dia anterior">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <button type="button" (click)="toggleCalendario($event)" [attr.aria-expanded]="calendarioAberto()"
+          aria-haspopup="dialog" class="inline-flex items-center justify-center gap-1.5 h-7 px-2 rounded-lg
+                 text-xs font-bold tabular-nums transition cursor-pointer whitespace-nowrap" [class]="calendarioAberto()
+            ? 'bg-[var(--brand-soft-bg)] dark:bg-slate-800 text-[#0B5FFF]'
+            : 'text-slate-700 hover:bg-blue-50/80 hover:text-[#0B5FFF]'" title="Escolher data">
+          <svg class="w-3.5 h-3.5 text-[#0B5FFF] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="2" stroke-width="2" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+          <span>{{ dataFormatada() }}</span>
+        </button>
+
+        <button type="button" (click)="navegarDia(1, $event)" [disabled]="!podeAvancarDia()" class="w-7 h-7 rounded-lg grid place-items-center text-slate-500
+                 hover:bg-blue-50 hover:text-[#0B5FFF] transition cursor-pointer shrink-0
+                 disabled:opacity-35 disabled:cursor-not-allowed" title="Próximo dia" aria-label="Próximo dia">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Popover de Dias (abre para cima) -->
+      @if (calendarioAberto()) {
+      <div (click)="$event.stopPropagation()" role="dialog" aria-label="Selecionar data do faturamento"
+        class="glass-date-popover w-64 rounded-2xl overflow-hidden">
+
+        <!-- Cabeçalho Mês/Ano -->
+        <div class="flex items-center justify-between px-3 py-2.5
+                   bg-[image:var(--header-bg)] border-b border-blue-200/70">
+          <button type="button" (click)="alterarMes(-1)" class="w-7 h-7 rounded-lg bg-white/75 hover:bg-white dark:hover:bg-slate-700
+                     border border-blue-200/70 grid place-items-center
+                     text-slate-600 hover:text-[#0B5FFF] transition cursor-pointer" aria-label="Mês anterior">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <span class="text-xs font-bold text-slate-800 uppercase tracking-wider tabular-nums">
+            {{ tituloMesAno() }}
+          </span>
+
+          <button type="button" (click)="alterarMes(1)" class="w-7 h-7 rounded-lg bg-white/75 hover:bg-white dark:hover:bg-slate-700
+                     border border-blue-200/70 grid place-items-center
+                     text-slate-600 hover:text-[#0B5FFF] transition cursor-pointer" aria-label="Próximo mês">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Dias da semana -->
+        <div class="grid grid-cols-7 gap-1 px-2.5 pt-2.5 pb-1 text-center">
+          @for (sem of ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']; track $index) {
+          <span class="text-[10px] font-bold text-slate-400">{{ sem }}</span>
+          }
+        </div>
+
+        <!-- Grade de dias -->
+        <div class="grid grid-cols-7 gap-1 px-2.5 pb-2.5">
+          @for (celula of celulasCalendario(); track $index) {
+          @if (celula; as d) {
+          <button type="button" [disabled]="d.futuro" (click)="selecionarDia(d)" class="relative h-8 rounded-lg text-[11px] font-semibold tabular-nums transition
+                         focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]" [class]="d.dataIso === dataSelecionada()
+                    ? 'bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] text-white cursor-pointer'
+                    : d.futuro
+                      ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed'
+                      : d.dataIso === hojeIso
+                        ? 'bg-[var(--brand-soft-bg)] dark:bg-slate-800/90 text-[#0B5FFF] ring-1 ring-[var(--brand-primary)]/40 hover:brightness-95 dark:hover:bg-slate-700 cursor-pointer'
+                        : 'text-slate-700 hover:bg-blue-50/80 hover:text-[#0B5FFF] cursor-pointer'">
+            {{ d.dia }}
+            @if (d.dataIso === hojeIso && d.dataIso !== dataSelecionada()) {
+            <span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#22C55E]"
+              aria-hidden="true">
+            </span>
+            }
+          </button>
+          } @else {
+          <div class="h-8"></div>
+          }
+          }
+        </div>
+
+        <!-- Rodapé -->
+        <div class="flex items-center justify-between px-3 py-2 border-t border-blue-100 bg-slate-50/70">
+          <button type="button" (click)="irParaHoje()"
+            class="text-[11px] font-semibold text-[#0B5FFF] hover:opacity-80 hover:underline cursor-pointer">
+            Ir para hoje
+          </button>
+
+          <button type="button" (click)="fecharCalendario()"
+            class="text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
+            Fechar
+          </button>
+        </div>
+      </div>
+      }
     </div>
 
     <!-- Botão Registrar -->
-    <button
-      type="submit"
-      [disabled]="form.invalid || carregando()"
-      class="sm:col-span-2 md:col-span-1 h-9.5 px-4 inline-flex items-center justify-center gap-1.5
+    <button type="submit" [disabled]="form.invalid || carregando()" class="sm:col-span-2 md:col-span-1 h-9.5 px-4 inline-flex items-center justify-center gap-1.5
              bg-linear-to-b from-emerald-500 to-emerald-600 hover:brightness-105
              text-white text-sm font-semibold rounded-xl
-             shadow-[0_6px_14px_rgba(16,185,129,0.26)] transition
+             shadow-[0_6px_14px_rgba(16,185,129,0.28)] transition
              disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer
              active:scale-[0.98]
              focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
@@ -90,10 +174,8 @@
 
   <!-- Alerta de erro -->
   @if (errorMessage(); as erro) {
-  <div
-    class="mt-2.5 p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-medium"
-    role="alert"
-    aria-live="assertive">
+  <div class="mt-2.5 p-2.5 bg-rose-50 border border-rose-200 dark:border-rose-800/60
+           text-rose-700 rounded-xl text-xs font-medium" role="alert" aria-live="assertive">
     <strong>Erro:</strong> {{ erro }}
   </div>
   }

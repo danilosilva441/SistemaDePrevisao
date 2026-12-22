@@ -1,22 +1,41 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
 
-    <!-- Título e SEO básico -->
-    <title>Previsão de Faturamento — DS SysTech</title>
-    <meta name="description" content="Painel de controle de metas, faturamentos e previsões por unidade." />
-    <meta name="theme-color" content="#0F172A" />
+<head>
+  <meta charset="utf-8" />
 
-    <!-- Base e viewport -->
-    <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Título e SEO básico -->
+  <title>Previsão de Faturamento — DS SysTech</title>
+  <meta name="description" content="Painel de controle de metas, faturamentos e previsões por unidade." />
+  <meta name="theme-color" content="#0F172A" />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="apple-touch-icon" href="favicon.svg" />
-  </head>
-  <body>
-    <app-root></app-root>
-  </body>
+  <!-- Base e viewport -->
+  <base href="/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
+
+  <script>
+    (function () {
+      try {
+        const modo = localStorage.getItem('pf_theme_mode') || 'light';
+        const paleta = localStorage.getItem('pf_theme_accent') || 'blue';
+        const sistemaEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const dark = modo === 'dark' || (modo === 'system' && sistemaEscuro);
+        const root = document.documentElement;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.dataset.accent = paleta;
+        root.classList.toggle('dark', dark);
+      } catch { }
+    })();
+  </script>
+
+</head>
+
+<body>
+  <app-root></app-root>
+</body>
+
 </html>

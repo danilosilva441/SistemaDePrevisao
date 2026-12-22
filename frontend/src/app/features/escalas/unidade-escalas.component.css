@@ -1,0 +1,57 @@
+/* Seleção por arraste e destaque do dia atual sincronizados com as 5 paletas */
+.celula-selecionada {
+  background: linear-gradient(180deg, var(--brand-light, #3b82f6), var(--brand-primary, #0b5fff)) !important;
+  border-color: var(--brand-primary, #0b5fff) !important;
+  box-shadow: 0 0 0 2px var(--brand-glow, rgba(11, 95, 255, 0.3));
+}
+
+.celula-hoje {
+  box-shadow: inset 0 0 0 1.5px var(--brand-primary, #0b5fff);
+}
+
+/* ============================================================
+   PROTEÇÃO DO PRINT (#areaPrint) NO DARK MODE
+   Mantém as siglas sempre com contraste de folha branca no PNG
+   ============================================================ */
+:host-context([data-theme="dark"]) .preserve-light .bg-emerald-50 {
+  background-color: #ecfdf5 !important;
+}
+:host-context([data-theme="dark"]) .preserve-light .text-emerald-700 {
+  color: #047857 !important;
+}
+:host-context([data-theme="dark"]) .preserve-light .text-emerald-800 {
+  color: #065f46 !important;
+}
+:host-context([data-theme="dark"]) .preserve-light .text-amber-800 {
+  color: #92400e !important;
+}
+:host-context([data-theme="dark"]) .preserve-light .text-rose-800 {
+  color: #9f1239 !important;
+}
+
+/* ============================================================
+   CÉLULAS DE STATUS DO MODAL CALENDÁRIO INDIVIDUAL NO DARK MODE
+   ============================================================ */
+:host-context([data-theme="dark"]) .escala-modal-grid .bg-amber-100 {
+  background-color: rgba(120, 53, 15, 0.5) !important;
+  border-color: rgba(217, 119, 6, 0.45) !important;
+  color: #fcd34d !important;
+}
+
+:host-context([data-theme="dark"]) .escala-modal-grid .bg-rose-100 {
+  background-color: rgba(136, 19, 55, 0.5) !important;
+  border-color: rgba(225, 29, 72, 0.45) !important;
+  color: #fda4af !important;
+}
+
+:host-context([data-theme="dark"]) .escala-modal-grid .bg-purple-100 {
+  background-color: rgba(88, 28, 135, 0.5) !important;
+  border-color: rgba(168, 85, 247, 0.45) !important;
+  color: #d8b4fe !important;
+}
+
+:host-context([data-theme="dark"]) .escala-modal-grid .bg-red-200 {
+  background-color: rgba(153, 27, 27, 0.62) !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
+  color: #fecaca !important;
+}

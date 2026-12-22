@@ -25,6 +25,7 @@ import { FaturamentoStore } from '../../core/faturamentos/faturamento.store';
 import { UnidadeResponse } from '../../core/unidades/unidade.models';
 import { UnidadeStore } from '../../core/unidades/unidade.store';
 import { LayoutStore } from '../../layout/layout.store';
+import { OpcaoPaleta, ThemeStore } from '../../core/theme/theme.store';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
@@ -45,22 +46,22 @@ const FAIXAS_STATUS: FaixaStatus[] = [
   { min: 150, cor: 'bg-purple-100 text-purple-800', corTexto: 'text-purple-700', corPonto: 'bg-purple-400', texto: 'Excelente' },
   { min: 120, cor: 'bg-indigo-100 text-indigo-800', corTexto: 'text-indigo-700', corPonto: 'bg-indigo-400', texto: 'Ótimo' },
   { min: 100, cor: 'bg-green-100 text-green-800', corTexto: 'text-green-700', corPonto: 'bg-green-400', texto: 'Meta Batida' },
-  { min: 80,  cor: 'bg-blue-100 text-blue-800', corTexto: 'text-blue-600', corPonto: 'bg-blue-400', texto: 'Quase Lá' },
-  { min: 60,  cor: 'bg-yellow-100 text-yellow-800', corTexto: 'text-yellow-600', corPonto: 'bg-yellow-400', texto: 'Em Andamento' },
-  { min: 40,  cor: 'bg-orange-100 text-orange-800', corTexto: 'text-orange-600', corPonto: 'bg-orange-400', texto: 'Atenção' },
-  { min: 20,  cor: 'bg-red-100 text-red-800', corTexto: 'text-red-600', corPonto: 'bg-red-400', texto: 'Crítico' },
-  { min: 0,   cor: 'bg-slate-100 text-slate-600', corTexto: 'text-slate-500', corPonto: 'bg-slate-400', texto: 'Iniciando' },
+  { min: 80, cor: 'bg-blue-100 text-blue-800', corTexto: 'text-blue-600', corPonto: 'bg-blue-400', texto: 'Quase Lá' },
+  { min: 60, cor: 'bg-yellow-100 text-yellow-800', corTexto: 'text-yellow-600', corPonto: 'bg-yellow-400', texto: 'Em Andamento' },
+  { min: 40, cor: 'bg-orange-100 text-orange-800', corTexto: 'text-orange-600', corPonto: 'bg-orange-400', texto: 'Atenção' },
+  { min: 20, cor: 'bg-red-100 text-red-800', corTexto: 'text-red-600', corPonto: 'bg-red-400', texto: 'Crítico' },
+  { min: 0, cor: 'bg-slate-100 text-slate-600', corTexto: 'text-slate-500', corPonto: 'bg-slate-400', texto: 'Iniciando' },
 ];
 
 const FAIXAS_PROGRESSO: { min: number; cor: string }[] = [
   { min: 150, cor: 'bg-purple-600' },
   { min: 120, cor: 'bg-indigo-600' },
   { min: 100, cor: 'bg-green-600' },
-  { min: 80,  cor: 'bg-green-500' },
-  { min: 60,  cor: 'bg-yellow-500' },
-  { min: 40,  cor: 'bg-orange-500' },
-  { min: 20,  cor: 'bg-red-500' },
-  { min: 0,   cor: 'bg-red-600' },
+  { min: 80, cor: 'bg-green-500' },
+  { min: 60, cor: 'bg-yellow-500' },
+  { min: 40, cor: 'bg-orange-500' },
+  { min: 20, cor: 'bg-red-500' },
+  { min: 0, cor: 'bg-red-600' },
 ];
 
 @Component({
@@ -76,6 +77,8 @@ export class DashboardComponent implements OnDestroy {
   readonly unidadeStore = inject(UnidadeStore);
   readonly faturamentoStore = inject(FaturamentoStore);
   readonly layoutStore = inject(LayoutStore);
+
+  readonly themeStore = inject(ThemeStore);
 
   /** ✅ `Math` exposto como propriedade (sem usar `Math.min` no template) */
   readonly Math = Math;
@@ -131,19 +134,21 @@ export class DashboardComponent implements OnDestroy {
   });
 
   readonly mesCompetenciaLabel = computed(() => {
-  const [ano, mes] = this.mesSelecionado().split('-').map(Number);
-  if (!ano || !mes) return this.mesSelecionado();
-  return new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', {
-    month: 'long',
-    year: 'numeric',
+    const [ano, mes] = this.mesSelecionado().split('-').map(Number);
+    if (!ano || !mes) return this.mesSelecionado();
+    return new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', {
+      month: 'long',
+      year: 'numeric',
+    });
   });
-});
 
   constructor() {
-    // ✅ Gráfico: só re-renderiza se o canvas ou a lista de ATIVAS mudar
+    // Gráfico: reage às unidades ativas, ao modo Claro/Escuro e à variação de cor
     effect(() => {
       const ativas = this.unidadesAtivas();
       const canvas = this.comparativoCanvas()?.nativeElement;
+      const dark = this.themeStore.isDark();
+      const paleta = this.themeStore.paletaAtual();
 
       if (!canvas || ativas.length === 0) {
         this.comparativoChart?.destroy();
@@ -151,28 +156,27 @@ export class DashboardComponent implements OnDestroy {
         return;
       }
 
-      // `untracked` para não re-disparar o effect quando o chart mudar
-      untracked(() => this.renderComparativoChart(canvas, ativas));
+      untracked(() => this.renderComparativoChart(canvas, ativas, dark, paleta));
     });
 
     effect(() => {
-  const mes = this.mesSelecionado();
-  untracked(() => this.carregarDados(mes));
-});
+      const mes = this.mesSelecionado();
+      untracked(() => this.carregarDados(mes));
+    });
 
-effect(() => {
-  const acao = this.layoutStore.acaoDashboard();
-  if (!acao) return;
+    effect(() => {
+      const acao = this.layoutStore.acaoDashboard();
+      if (!acao) return;
 
-  untracked(() => {
-    if (acao === 'NOVA_OPERACAO') {
-      this.modalAberto.set(true);
-    } else if (acao === 'LANCAR_FATURAMENTO') {
-      this.abrirModalLancamentoRapido();
-    }
-    this.layoutStore.limparAcao();
-  });
-});
+      untracked(() => {
+        if (acao === 'NOVA_OPERACAO') {
+          this.modalAberto.set(true);
+        } else if (acao === 'LANCAR_FATURAMENTO') {
+          this.abrirModalLancamentoRapido();
+        }
+        this.layoutStore.limparAcao();
+      });
+    });
   }
 
   ngOnDestroy(): void {
@@ -181,8 +185,8 @@ effect(() => {
 
   carregarDados(mesRef = this.mesSelecionado()): void {
     const [ano, mes] = mesRef.split('-').map(Number);
-    this.unidadeStore.listar(ano, mes).subscribe({ error: () => {} });
-    this.unidadeStore.obterResumoGeral(ano, mes).subscribe({ error: () => {} });
+    this.unidadeStore.listar(ano, mes).subscribe({ error: () => { } });
+    this.unidadeStore.obterResumoGeral(ano, mes).subscribe({ error: () => { } });
   }
 
 
@@ -367,8 +371,24 @@ effect(() => {
   // Chart.js
   // ============================================================
 
-  private renderComparativoChart(canvas: HTMLCanvasElement, ativas: UnidadeResponse[]): void {
+  private renderComparativoChart(
+    canvas: HTMLCanvasElement,
+    ativas: UnidadeResponse[],
+    dark: boolean,
+    paleta: OpcaoPaleta,
+  ): void {
     this.comparativoChart?.destroy();
+
+    const corTexto = dark ? '#cbd5e1' : '#475569';
+    const corTicksY = dark ? '#94a3b8' : '#64748b';
+    const corGrade = dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.18)';
+
+    // Acumulado usa a cor escolhida pelo usuário; Projeção troca para azul-celeste se a paleta já for Esmeralda
+    const corAcumulado = dark ? paleta.corClara : paleta.corPrincipal;
+    const corProjecao =
+      paleta.id === 'emerald'
+        ? dark ? '#38bdf8' : '#0284c7'
+        : dark ? '#34d399' : '#16a34a';
 
     this.comparativoChart = new Chart(canvas, {
       type: 'bar',
@@ -378,24 +398,24 @@ effect(() => {
           {
             label: 'Meta Mensal',
             data: ativas.map((u) => u.metaMensal),
-            backgroundColor: 'rgba(148, 163, 184, 0.45)',
-            borderColor: '#94a3b8',
+            backgroundColor: dark ? 'rgba(148, 163, 184, 0.28)' : 'rgba(148, 163, 184, 0.45)',
+            borderColor: dark ? '#64748b' : '#94a3b8',
             borderWidth: 1,
             borderRadius: 6,
           },
           {
             label: 'Acumulado',
             data: ativas.map((u) => u.faturamentoAcumuladoMes),
-            backgroundColor: 'rgba(11, 95, 255, 0.85)',
-            borderColor: '#0b5fff',
+            backgroundColor: `${corAcumulado}D9`,
+            borderColor: corAcumulado,
             borderWidth: 1,
             borderRadius: 6,
           },
           {
             label: 'Projeção',
             data: ativas.map((u) => u.projecaoFaturamento),
-            backgroundColor: 'rgba(34, 197, 94, 0.82)',
-            borderColor: '#16a34a',
+            backgroundColor: `${corProjecao}CC`,
+            borderColor: corProjecao,
             borderWidth: 1,
             borderRadius: 6,
           },
@@ -404,7 +424,7 @@ effect(() => {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: false,
+        animation: { duration: 600, easing: 'easeOutQuart' },
         plugins: {
           legend: {
             position: 'bottom',
@@ -412,11 +432,15 @@ effect(() => {
               usePointStyle: true,
               pointStyle: 'circle',
               padding: 16,
-              color: '#475569',
+              color: corTexto,
             },
           },
           tooltip: {
-            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+            backgroundColor: dark ? 'rgba(2, 6, 23, 0.95)' : 'rgba(15, 23, 42, 0.92)',
+            borderColor: dark ? 'rgba(148, 163, 184, 0.25)' : 'transparent',
+            borderWidth: dark ? 1 : 0,
+            titleColor: '#f8fafc',
+            bodyColor: '#e2e8f0',
             padding: 10,
             cornerRadius: 10,
             callbacks: {
@@ -433,13 +457,13 @@ effect(() => {
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: '#475569' },
+            ticks: { color: corTexto },
           },
           y: {
             beginAtZero: true,
-            grid: { color: 'rgba(148, 163, 184, 0.16)' },
+            grid: { color: corGrade },
             ticks: {
-              color: '#64748b',
+              color: corTicksY,
               callback: (value) =>
                 Number(value).toLocaleString('pt-BR', {
                   style: 'currency',

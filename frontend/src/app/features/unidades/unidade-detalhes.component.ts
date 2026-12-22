@@ -36,6 +36,7 @@ import { VagasService } from '../../core/vagas/vagas.service';
 import { LayoutStore } from '../../layout/layout.store';
 import { UnidadeVagasComponent } from '../vagas/unidade-vagas.component';
 import { FaturamentoFormComponent, NovoFaturamentoEvent } from './faturamento-form.component';
+import { OpcaoPaleta, ThemeStore } from '../../core/theme/theme.store';
 
 Chart.register(
   BarController,
@@ -64,6 +65,8 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
   readonly unidadeStore = inject(UnidadeStore);
   readonly faturamentoStore = inject(FaturamentoStore);
   readonly layoutStore = inject(LayoutStore);
+
+  readonly themeStore = inject(ThemeStore);
 
   readonly lineCanvas = viewChild<ElementRef<HTMLCanvasElement>>('lineCanvas');
   readonly barCanvas = viewChild<ElementRef<HTMLCanvasElement>>('barCanvas');
@@ -134,24 +137,28 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
       untracked(() => this.carregarDetalhes(id, mes));
     });
 
-    // Atualiza gráficos quando os detalhes ou os canvas mudam
+    // Atualiza gráficos quando mudam os detalhes, os canvas, o modo Dark ou a paleta
     effect(() => {
       const detalhes = this.unidadeStore.detalhes();
       const lCanvas = this.lineCanvas()?.nativeElement;
       const bCanvas = this.barCanvas()?.nativeElement;
+      const dark = this.themeStore.isDark();
+      const paleta = this.themeStore.paletaAtual();
 
       if (!detalhes || !lCanvas) {
         this.lineChart?.destroy();
         this.lineChart = undefined;
       } else {
-        untracked(() => this.renderLineChart(lCanvas, detalhes.serieGrafico, detalhes.metaMensal));
+        untracked(() =>
+          this.renderLineChart(lCanvas, detalhes.serieGrafico, detalhes.metaMensal, dark, paleta),
+        );
       }
 
       if (!detalhes || !bCanvas) {
         this.barChart?.destroy();
         this.barChart = undefined;
       } else {
-        untracked(() => this.renderBarChart(bCanvas, detalhes.serieGrafico));
+        untracked(() => this.renderBarChart(bCanvas, detalhes.serieGrafico, dark, paleta));
       }
     });
   }
@@ -191,10 +198,21 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
   private renderLineChart(
     canvas: HTMLCanvasElement,
     serie: PontoGraficoDiarioDto[],
-    meta: number
+    meta: number,
+    dark: boolean,
+    paleta: OpcaoPaleta,
   ): void {
     this.lineChart?.destroy();
     if (serie.length === 0) return;
+
+    const corTexto = dark ? '#cbd5e1' : '#475569';
+    const corTicks = dark ? '#94a3b8' : '#64748b';
+    const corGrade = dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.18)';
+
+    const corLinha = dark ? '#34d399' : '#22c55e';
+    const corMeta = paleta.id === 'rose'
+      ? dark ? '#fbbf24' : '#d97706'
+      : dark ? '#fb7185' : '#f43f5e';
 
     this.lineChart = new Chart(canvas, {
       type: 'line',
@@ -204,18 +222,18 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
           {
             label: 'Progresso Acumulado',
             data: serie.map((p) => p.valorAcumulado),
-            borderColor: '#22c55e',
-            backgroundColor: 'rgba(34, 197, 94, 0.12)',
+            borderColor: corLinha,
+            backgroundColor: dark ? 'rgba(52, 211, 153, 0.16)' : 'rgba(34, 197, 94, 0.12)',
             borderWidth: 2.5,
             pointRadius: 3,
-            pointBackgroundColor: '#16a34a',
+            pointBackgroundColor: corLinha,
             fill: true,
             tension: 0.35,
           },
           {
             label: 'Meta Mensal',
             data: serie.map(() => meta),
-            borderColor: '#f43f5e',
+            borderColor: corMeta,
             borderWidth: 2,
             borderDash: [5, 5],
             fill: false,
@@ -226,7 +244,7 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: false,
+        animation: { duration: 600, easing: 'easeOutQuart' },
         plugins: {
           legend: {
             position: 'bottom',
@@ -234,11 +252,15 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
               usePointStyle: true,
               pointStyle: 'circle',
               padding: 14,
-              color: '#475569',
+              color: corTexto,
             },
           },
           tooltip: {
-            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+            backgroundColor: dark ? 'rgba(2, 6, 23, 0.95)' : 'rgba(15, 23, 42, 0.92)',
+            borderColor: dark ? 'rgba(148, 163, 184, 0.25)' : 'transparent',
+            borderWidth: dark ? 1 : 0,
+            titleColor: '#f8fafc',
+            bodyColor: '#e2e8f0',
             padding: 10,
             cornerRadius: 10,
             callbacks: {
@@ -255,13 +277,13 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: '#64748b' },
+            ticks: { color: corTicks },
           },
           y: {
             beginAtZero: true,
-            grid: { color: 'rgba(148, 163, 184, 0.16)' },
+            grid: { color: corGrade },
             ticks: {
-              color: '#64748b',
+              color: corTicks,
               callback: (value) =>
                 Number(value).toLocaleString('pt-BR', {
                   style: 'currency',
@@ -277,10 +299,17 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
 
   private renderBarChart(
     canvas: HTMLCanvasElement,
-    serie: PontoGraficoDiarioDto[]
+    serie: PontoGraficoDiarioDto[],
+    dark: boolean,
+    paleta: OpcaoPaleta,
   ): void {
     this.barChart?.destroy();
     if (serie.length === 0) return;
+
+    const corTexto = dark ? '#cbd5e1' : '#475569';
+    const corTicks = dark ? '#94a3b8' : '#64748b';
+    const corGrade = dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.18)';
+    const corBarra = dark ? paleta.corClara : paleta.corPrincipal;
 
     this.barChart = new Chart(canvas, {
       type: 'bar',
@@ -290,8 +319,8 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
           {
             label: 'Faturamento Diário',
             data: serie.map((p) => p.valorDia),
-            backgroundColor: 'rgba(11, 95, 255, 0.82)',
-            borderColor: '#0b5fff',
+            backgroundColor: `${corBarra}D1`,
+            borderColor: corBarra,
             borderWidth: 1,
             borderRadius: 6,
           },
@@ -308,11 +337,15 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
               usePointStyle: true,
               pointStyle: 'circle',
               padding: 14,
-              color: '#475569',
+              color: corTexto,
             },
           },
           tooltip: {
-            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+            backgroundColor: dark ? 'rgba(2, 6, 23, 0.95)' : 'rgba(15, 23, 42, 0.92)',
+            borderColor: dark ? 'rgba(148, 163, 184, 0.25)' : 'transparent',
+            borderWidth: dark ? 1 : 0,
+            titleColor: '#f8fafc',
+            bodyColor: '#e2e8f0',
             padding: 10,
             cornerRadius: 10,
             callbacks: {
@@ -329,13 +362,13 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: '#64748b' },
+            ticks: { color: corTicks },
           },
           y: {
             beginAtZero: true,
-            grid: { color: 'rgba(148, 163, 184, 0.16)' },
+            grid: { color: corGrade },
             ticks: {
-              color: '#64748b',
+              color: corTicks,
               callback: (value) =>
                 Number(value).toLocaleString('pt-BR', {
                   style: 'currency',
@@ -399,14 +432,14 @@ export class UnidadeDetalhesComponent implements OnInit, OnDestroy {
       planosMensalistas:
         op.planosMensalistas.length > 0
           ? op.planosMensalistas.map((p) => ({
-              nome: p.nome,
-              valorMensal: p.valorMensal,
-              quantidadeAtivos: p.quantidadeAtivos,
-              ativo: p.ativo,
-            }))
+            nome: p.nome,
+            valorMensal: p.valorMensal,
+            quantidadeAtivos: p.quantidadeAtivos,
+            ativo: p.ativo,
+          }))
           : [
-              { nome: 'Mensalista Padrão', valorMensal: 190, quantidadeAtivos: 0, ativo: true },
-            ],
+            { nome: 'Mensalista Padrão', valorMensal: 190, quantidadeAtivos: 0, ativo: true },
+          ],
     };
 
     this.modalTarifarioAberto.set(true);

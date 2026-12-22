@@ -1,30 +1,12 @@
-<!-- OVERLAY MOBILE -->
-@if (layoutStore.isSidebarOpen()) {
-<div
-  (click)="layoutStore.closeSidebarMobile()"
-  class="fixed inset-0 top-16 z-30 bg-slate-900/25 backdrop-blur-xs lg:hidden"
-  aria-hidden="true">
-</div>
-}
-
 <!-- SIDEBAR GLASSY V12 -->
-<aside
-  id="sidebar-menu"
-  role="navigation"
-  aria-label="Menu principal"
-  class="glass-sidebar flex items-stretch
+<aside id="sidebar-menu" role="navigation" aria-label="Menu principal" class="glass-sidebar flex items-stretch z-40
          lg:relative lg:top-auto lg:bottom-auto lg:left-auto
          lg:h-[calc(100%-1rem)] lg:my-2 lg:ml-2
          rounded-r-[22px] lg:rounded-[22px] p-1.5 text-slate-700 select-none"
-  [class.is-collapsed]="layoutStore.isSidebarCollapsed()"
-  [class.fixed]="layoutStore.isSidebarOpen()"
-  [class.top-16]="layoutStore.isSidebarOpen()"
-  [class.bottom-0]="layoutStore.isSidebarOpen()"
-  [class.left-0]="layoutStore.isSidebarOpen()"
-  [class.z-40]="layoutStore.isSidebarOpen()"
-  [class.translate-x-0]="layoutStore.isSidebarOpen()"
-  [class.-translate-x-full]="!layoutStore.isSidebarOpen()"
-  [class.lg:translate-x-0]="true">
+  [class.is-collapsed]="layoutStore.isSidebarCollapsed()" [class.fixed]="layoutStore.isSidebarOpen()"
+  [class.top-16]="layoutStore.isSidebarOpen()" [class.bottom-0]="layoutStore.isSidebarOpen()"
+  [class.left-0]="layoutStore.isSidebarOpen()" [class.translate-x-0]="layoutStore.isSidebarOpen()"
+  [class.-translate-x-full]="!layoutStore.isSidebarOpen()" [class.lg:translate-x-0]="true">
 
   <!-- PAINEL ESQUERDO (DOCK) -->
   <div class="flex-1 min-w-0 flex flex-col overflow-hidden">
@@ -32,20 +14,19 @@
     <!-- Cabeçalho Mobile -->
     <div class="lg:hidden flex items-center justify-between h-11 px-3 border-b border-blue-200/70 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
-        <span class="w-6 h-6 rounded-lg bg-[#0B5FFF]/12 border border-[#0B5FFF]/20 grid place-items-center text-[#0B5FFF] shrink-0">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <span class="w-6 h-6 rounded-lg bg-[var(--brand-soft-bg)] dark:bg-slate-800/90
+                 border border-blue-200/70 grid place-items-center text-[#0B5FFF] shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round">
             <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" />
           </svg>
         </span>
         <span class="text-xs font-bold uppercase tracking-wider text-slate-700 truncate">Navegação</span>
       </div>
 
-      <button
-        type="button"
-        (click)="layoutStore.closeSidebarMobile()"
-        class="p-1.5 rounded-lg text-slate-500 hover:bg-white/70 hover:text-slate-900 cursor-pointer
-               focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]"
-        aria-label="Fechar menu">
+      <button type="button" (click)="layoutStore.closeSidebarMobile()" class="p-1.5 rounded-lg text-slate-500 hover:bg-white/70 dark:hover:bg-slate-800
+               hover:text-slate-900 dark:hover:text-white cursor-pointer
+               focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" aria-label="Fechar menu">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
@@ -53,40 +34,32 @@
     </div>
 
     <!-- Cabeçalho Desktop -->
-    <div
-      class="hidden lg:flex items-center gap-2 h-11 px-2.5 shrink-0"
-      [class.justify-center]="layoutStore.isSidebarCollapsed()"
-      [class.px-0]="layoutStore.isSidebarCollapsed()">
+    <div class="hidden lg:flex items-center gap-2 h-11 px-2.5 shrink-0"
+      [class.justify-center]="layoutStore.isSidebarCollapsed()" [class.px-0]="layoutStore.isSidebarCollapsed()">
 
-      <button
-        type="button"
-        (click)="layoutStore.toggleSidebarCollapse()"
-        class="w-7 h-7 rounded-[9px] bg-white/75 hover:bg-white border border-blue-200/80
-               grid place-items-center text-[#0B5FFF] shrink-0 shadow-xs transition cursor-pointer
+      <button type="button" (click)="layoutStore.toggleSidebarCollapse()" class="w-7 h-7 rounded-[9px] bg-white/75 hover:bg-white dark:hover:bg-slate-700
+               border border-blue-200/80 grid place-items-center text-[#0B5FFF] shrink-0
+               shadow-xs transition cursor-pointer
                focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]"
         [title]="layoutStore.isSidebarCollapsed() ? 'Expandir menu (Ctrl+B)' : 'Recolher menu (Ctrl+B)'"
         [attr.aria-label]="layoutStore.isSidebarCollapsed() ? 'Expandir menu' : 'Recolher menu'"
         [attr.aria-expanded]="!layoutStore.isSidebarCollapsed()">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+          stroke-linecap="round">
           <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" />
         </svg>
       </button>
 
-      <span
-        class="text-xs font-bold uppercase tracking-[0.1em] text-slate-600 truncate flex-1"
+      <span class="text-xs font-bold uppercase tracking-[0.1em] text-slate-600 truncate flex-1"
         [class.lg:hidden]="layoutStore.isSidebarCollapsed()">
         Navegação
       </span>
 
-      <button
-        type="button"
-        (click)="layoutStore.toggleSidebarCollapse()"
-        class="w-6 h-6 rounded-full bg-white/65 hover:bg-white border border-blue-200/75
-               grid place-items-center text-slate-500 hover:text-[#0B5FFF] shrink-0 transition cursor-pointer
+      <button type="button" (click)="layoutStore.toggleSidebarCollapse()" class="w-6 h-6 rounded-full bg-white/65 hover:bg-white dark:hover:bg-slate-700
+               border border-blue-200/75 grid place-items-center text-slate-500 hover:text-[#0B5FFF]
+               shrink-0 transition cursor-pointer
                focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]"
-        [class.lg:hidden]="layoutStore.isSidebarCollapsed()"
-        title="Recolher menu (Ctrl+B)"
-        aria-label="Recolher menu">
+        [class.lg:hidden]="layoutStore.isSidebarCollapsed()" title="Recolher menu (Ctrl+B)" aria-label="Recolher menu">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5 5-5M18 17l-5-5 5-5" />
         </svg>
@@ -96,8 +69,7 @@
     <!-- ============================================================
          SELETOR GLASSY DE COMPETÊNCIA + ATALHOS RÁPIDOS
          ============================================================ -->
-    <div
-      class="px-2 pt-1 pb-2.5 space-y-2 border-b border-blue-200/70 shrink-0"
+    <div class="px-2 pt-1 pb-2.5 space-y-2 border-b border-blue-200/70 shrink-0"
       [class.lg:hidden]="layoutStore.isSidebarCollapsed()">
 
       <span class="block px-1 text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500">
@@ -105,45 +77,31 @@
       </span>
 
       <!-- Pílula de mês com navegação rápida (‹ Dez 2026 ›) -->
-      <div
-        class="flex items-center justify-between gap-1 p-1 rounded-xl
+      <div class="flex items-center justify-between gap-1 p-1 rounded-xl
                bg-white/80 border border-blue-200/80 shadow-2xs">
-        <button
-          type="button"
-          (click)="navegarMes(-1, $event)"
-          class="w-7 h-7 rounded-lg grid place-items-center text-slate-500
-                 hover:bg-blue-50 hover:text-[#0B5FFF] transition cursor-pointer"
-          title="Mês anterior"
+        <button type="button" (click)="navegarMes(-1, $event)" class="w-7 h-7 rounded-lg grid place-items-center text-slate-500
+                 hover:bg-blue-50 hover:text-[#0B5FFF] transition cursor-pointer" title="Mês anterior"
           aria-label="Mês anterior">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
 
-        <button
-          type="button"
-          (click)="toggleSeletorMes($event)"
-          [attr.aria-expanded]="seletorMesAberto()"
-          aria-haspopup="dialog"
-          class="flex-1 flex items-center justify-center gap-1.5 h-7 px-1.5 rounded-lg
-                 text-xs font-bold text-slate-700 hover:bg-blue-50/80 hover:text-[#0B5FFF]
-                 transition cursor-pointer"
-          [class.bg-blue-50]="seletorMesAberto()"
-          [class.text-[#0B5FFF]]="seletorMesAberto()"
-          title="Escolher mês e ano">
-          <svg class="w-3.5 h-3.5 text-[#0B5FFF] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <button type="button" data-mes-picker (click)="toggleSeletorMes($event)"
+          [attr.aria-expanded]="seletorMesAberto()" aria-haspopup="dialog" class="flex-1 flex items-center justify-center gap-1.5 h-7 px-1.5 rounded-lg
+                 text-xs font-bold transition cursor-pointer" [class]="seletorMesAberto()
+            ? 'bg-[var(--brand-soft-bg)] dark:bg-slate-800 text-[#0B5FFF]'
+            : 'text-slate-700 hover:bg-blue-50/80 hover:text-[#0B5FFF]'" title="Escolher mês e ano">
+          <svg class="w-3.5 h-3.5 text-[#0B5FFF] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            aria-hidden="true">
             <rect x="3" y="4" width="18" height="17" rx="2" stroke-width="2" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 2v4M8 2v4M3 10h18" />
           </svg>
           <span class="truncate">{{ mesFormatadoDock() }}</span>
         </button>
 
-        <button
-          type="button"
-          (click)="navegarMes(1, $event)"
-          class="w-7 h-7 rounded-lg grid place-items-center text-slate-500
-                 hover:bg-blue-50 hover:text-[#0B5FFF] transition cursor-pointer"
-          title="Próximo mês"
+        <button type="button" (click)="navegarMes(1, $event)" class="w-7 h-7 rounded-lg grid place-items-center text-slate-500
+                 hover:bg-blue-50 hover:text-[#0B5FFF] transition cursor-pointer" title="Próximo mês"
           aria-label="Próximo mês">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" />
@@ -153,16 +111,11 @@
 
       <!-- Botões Rápidos no Dock -->
       <div class="grid grid-cols-2 gap-1.5">
-        <button
-          type="button"
-          (click)="acionar('LANCAR_FATURAMENTO')"
-          [disabled]="!temOperacoesAtivas()"
-          class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl
-                 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold
-                 shadow-2xs transition cursor-pointer
+        <button type="button" (click)="acionar('LANCAR_FATURAMENTO')" [disabled]="!temOperacoesAtivas()" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl
+                 bg-linear-to-b from-emerald-500 to-emerald-600 hover:brightness-105
+                 text-white text-[11px] font-semibold shadow-2xs transition cursor-pointer
                  disabled:opacity-50 disabled:cursor-not-allowed
-                 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-          title="Lançar Faturamento">
+                 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" title="Lançar Faturamento">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -170,14 +123,11 @@
           <span class="truncate">Lançar</span>
         </button>
 
-        <button
-          type="button"
-          (click)="acionar('NOVA_OPERACAO')"
-          class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl
-                 bg-[#0B5FFF] hover:bg-blue-700 text-white text-[11px] font-semibold
-                 shadow-2xs transition cursor-pointer
-                 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]"
-          title="Nova Operação">
+        <button type="button" (click)="acionar('NOVA_OPERACAO')" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl
+                 bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] hover:brightness-105
+                 text-white text-[11px] font-semibold shadow-[0_4px_12px_var(--brand-glow)]
+                 transition cursor-pointer
+                 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]" title="Nova Operação">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" />
           </svg>
@@ -190,26 +140,15 @@
     <nav class="glass-nav flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-3 pl-1 pr-0 space-y-1">
 
       <!-- Dashboard -->
-      <a
-        routerLink="/dashboard"
-        routerLinkActive="glass-nav-active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        (click)="layoutStore.closeSidebarMobile()"
-        class="glass-nav-item flex items-center gap-2.5 h-9 pl-3 pr-3 text-[13px] font-medium
-               text-slate-700 hover:text-slate-950 transition-colors group"
-        [class.lg:justify-center]="layoutStore.isSidebarCollapsed()"
-        [class.lg:px-0]="layoutStore.isSidebarCollapsed()"
+      <a routerLink="/dashboard" routerLinkActive="glass-nav-active" [routerLinkActiveOptions]="{ exact: true }"
+        (click)="layoutStore.closeSidebarMobile()" class="glass-nav-item flex items-center gap-2.5 h-9 pl-3 pr-3 text-[13px] font-medium
+               text-slate-700 hover:text-slate-950 dark:hover:text-white transition-colors group"
+        [class.lg:justify-center]="layoutStore.isSidebarCollapsed()" [class.lg:px-0]="layoutStore.isSidebarCollapsed()"
         [title]="layoutStore.isSidebarCollapsed() ? 'Dashboard' : ''">
         <svg
           class="w-[17px] h-[17px] shrink-0 text-slate-500 group-hover:text-[#0B5FFF] glass-nav-icon transition-colors"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.9"
+          fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
             d="M3 10.5L12 3l9 7.5M5 9.5V19a1 1 0 001 1h12a1 1 0 001-1V9.5" />
         </svg>
 
@@ -219,43 +158,32 @@
       </a>
 
       <!-- Divisor -->
-      <div
-        class="my-2.5 border-t border-blue-200/70"
-        [class.mx-1.5]="layoutStore.isSidebarCollapsed()"
-        [class.mx-3]="!layoutStore.isSidebarCollapsed()"
-        role="separator">
+      <div class="my-2.5 border-t border-blue-200/70" [class.mx-1.5]="layoutStore.isSidebarCollapsed()"
+        [class.mx-3]="!layoutStore.isSidebarCollapsed()" role="separator">
       </div>
 
       <!-- Título Operações Ativas -->
-      <div
-        class="px-3 pt-1 pb-1 flex items-center justify-between"
+      <div class="px-3 pt-1 pb-1 flex items-center justify-between"
         [class.lg:hidden]="layoutStore.isSidebarCollapsed()">
         <span class="text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500">
           Operações Ativas
         </span>
-        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/80 text-[#0B5FFF] border border-blue-200/70">
+        <span
+          class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/80 text-[#0B5FFF] border border-blue-200/70">
           {{ unidadesAtivas().length }}
         </span>
       </div>
 
       <!-- Lista de Operações Ativas -->
       @for (u of unidadesAtivas(); track u.id; let idx = $index) {
-      <a
-        [routerLink]="['/unidades', u.id]"
-        routerLinkActive="glass-nav-active"
-        (click)="layoutStore.closeSidebarMobile()"
-        class="glass-nav-item flex items-center gap-2.5 h-9 pl-3 pr-3 text-[13px] font-medium
-               text-slate-700 hover:text-slate-950 transition-colors group"
-        [class.lg:justify-center]="layoutStore.isSidebarCollapsed()"
-        [class.lg:px-0]="layoutStore.isSidebarCollapsed()"
+      <a [routerLink]="['/unidades', u.id]" routerLinkActive="glass-nav-active"
+        (click)="layoutStore.closeSidebarMobile()" class="glass-nav-item flex items-center gap-2.5 h-9 pl-3 pr-3 text-[13px] font-medium
+               text-slate-700 hover:text-slate-950 dark:hover:text-white transition-colors group"
+        [class.lg:justify-center]="layoutStore.isSidebarCollapsed()" [class.lg:px-0]="layoutStore.isSidebarCollapsed()"
         [title]="layoutStore.isSidebarCollapsed() ? u.nome : ''">
-        <div
-          class="w-[21px] h-[21px] rounded-[6px] text-white flex items-center justify-center
-                 text-[11px] font-bold shrink-0 shadow-xs"
-          [class.chip-blue]="idx % 4 === 0"
-          [class.chip-green]="idx % 4 === 1"
-          [class.chip-amber]="idx % 4 === 2"
-          [class.chip-indigo]="idx % 4 === 3"
+        <div class="w-[21px] h-[21px] rounded-[6px] text-white flex items-center justify-center
+                 text-[11px] font-bold shrink-0 shadow-xs" [class.chip-blue]="idx % 4 === 0"
+          [class.chip-green]="idx % 4 === 1" [class.chip-amber]="idx % 4 === 2" [class.chip-indigo]="idx % 4 === 3"
           aria-hidden="true">
           {{ u.nome.charAt(0).toUpperCase() }}
         </div>
@@ -265,9 +193,7 @@
         </span>
       </a>
       } @empty {
-      <p
-        class="px-3 py-2 text-xs text-slate-500"
-        [class.lg:hidden]="layoutStore.isSidebarCollapsed()">
+      <p class="px-3 py-2 text-xs text-slate-500" [class.lg:hidden]="layoutStore.isSidebarCollapsed()">
         Nenhuma operação ativa
       </p>
       }
@@ -275,37 +201,28 @@
 
     <!-- RODAPÉ: Perfil + DS SysTech -->
     <div class="shrink-0 pt-2 pb-1 px-1.5 space-y-2 border-t border-blue-200/70">
-      <div
-        class="flex items-center gap-2.5 p-1.5 rounded-xl bg-white/65 border border-white/90 shadow-2xs"
-        [class.lg:justify-center]="layoutStore.isSidebarCollapsed()"
+      <div class="flex items-center gap-2.5 p-1.5 rounded-xl bg-white/65 border border-white/90
+               dark:border-slate-700/60 shadow-2xs" [class.lg:justify-center]="layoutStore.isSidebarCollapsed()"
         [class.lg:bg-transparent]="layoutStore.isSidebarCollapsed()"
         [class.lg:border-transparent]="layoutStore.isSidebarCollapsed()"
-        [class.lg:shadow-none]="layoutStore.isSidebarCollapsed()"
-        [class.lg:p-0.5]="layoutStore.isSidebarCollapsed()">
+        [class.lg:shadow-none]="layoutStore.isSidebarCollapsed()" [class.lg:p-0.5]="layoutStore.isSidebarCollapsed()">
         <div class="relative shrink-0">
-          <div
-            class="w-8 h-8 rounded-full bg-linear-to-br from-[#0B5FFF] to-blue-700
-                   border-2 border-white flex items-center justify-center shadow-xs">
+          <div class="w-8 h-8 rounded-full bg-linear-to-b from-[#3b82f6] to-[#0B5FFF]
+                   border-2 border-white dark:border-slate-800 flex items-center justify-center shadow-xs">
             <span class="text-[11px] font-bold text-white">{{ userInitials() }}</span>
           </div>
-          <span
-            class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#22C55E]
-                   border-2 border-white rounded-full"
-            aria-hidden="true">
+          <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#22C55E]
+                   border-2 border-white dark:border-slate-800 rounded-full" aria-hidden="true">
           </span>
         </div>
 
         <div class="flex-1 min-w-0 leading-tight" [class.lg:hidden]="layoutStore.isSidebarCollapsed()">
           <p class="text-xs font-semibold text-slate-800 truncate">{{ userName() }}</p>
-          <p class="text-[10px] font-medium text-emerald-600 truncate">Online</p>
+          <p class="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 truncate">Online</p>
         </div>
       </div>
 
-      <a
-        href="https://www.dssystech.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="block text-center text-[10px] text-slate-500 hover:text-[#0B5FFF]
+      <a href="https://www.dssystech.com" target="_blank" rel="noopener noreferrer" class="block text-center text-[10px] text-slate-500 hover:text-[#0B5FFF]
                transition-colors pt-1 border-t border-blue-200/60"
         [class.lg:hidden]="layoutStore.isSidebarCollapsed()">
         Desenvolvido por <strong class="text-slate-700 font-semibold">DS SysTech</strong>
@@ -313,18 +230,13 @@
     </div>
   </div>
 
-  <!-- TRILHO DIREITO BRANCO -->
+  <!-- TRILHO DIREITO CLARO -->
   <div class="glass-rail w-[40px] shrink-0 rounded-[16px] flex flex-col items-center py-1.5 pb-5">
 
-    <!-- 1. Botão azul "+" — Nova Operação -->
-    <button
-      type="button"
-      (click)="acionar('NOVA_OPERACAO')"
-      class="glass-rail-primary w-8 h-8 rounded-[10px] grid place-items-center text-white
+    <!-- 1. Botão "+" — Nova Operação -->
+    <button type="button" (click)="acionar('NOVA_OPERACAO')" class="glass-rail-primary w-8 h-8 rounded-[10px] grid place-items-center text-white
              transition hover:-translate-y-0.5 cursor-pointer
-             focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]"
-      title="Nova Operação"
-      aria-label="Nova Operação">
+             focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" title="Nova Operação" aria-label="Nova Operação">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 5v14M5 12h14" />
       </svg>
@@ -333,15 +245,10 @@
     <!-- 2. Ações Rápidas -->
     <div class="flex flex-col items-center gap-2 mt-5">
       <!-- Lançar Faturamento -->
-      <button
-        type="button"
-        (click)="acionar('LANCAR_FATURAMENTO')"
-        [disabled]="!temOperacoesAtivas()"
-        class="w-7 h-7 rounded-lg grid place-items-center text-emerald-600
+      <button type="button" (click)="acionar('LANCAR_FATURAMENTO')" [disabled]="!temOperacoesAtivas()" class="w-7 h-7 rounded-lg grid place-items-center text-emerald-600
                hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer
                disabled:opacity-40 disabled:cursor-not-allowed
-               focus:outline-none focus:ring-2 focus:ring-emerald-500"
-        title="Lançar Faturamento"
+               focus:outline-none focus:ring-2 focus:ring-emerald-500" title="Lançar Faturamento"
         aria-label="Lançar Faturamento">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -350,17 +257,11 @@
       </button>
 
       <!-- Seletor de Mês (Calendário Glassy) -->
-      <button
-        type="button"
-        (click)="toggleSeletorMes($event)"
-        [attr.aria-expanded]="seletorMesAberto()"
-        aria-haspopup="dialog"
-        class="w-7 h-7 rounded-lg grid place-items-center transition cursor-pointer
-               focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]"
-        [class]="seletorMesAberto()
+      <button type="button" data-mes-picker (click)="toggleSeletorMes($event)" [attr.aria-expanded]="seletorMesAberto()"
+        aria-haspopup="dialog" class="w-7 h-7 rounded-lg grid place-items-center transition cursor-pointer
+               focus:outline-none focus:ring-2 focus:ring-[#0B5FFF]" [class]="seletorMesAberto()
           ? 'bg-[#0B5FFF] text-white shadow-xs'
-          : 'text-slate-600 hover:bg-blue-50 hover:text-[#0B5FFF]'"
-        [title]="'Competência: ' + mesFormatadoDock()"
+          : 'text-slate-600 hover:bg-blue-50 hover:text-[#0B5FFF]'" [title]="'Competência: ' + mesFormatadoDock()"
         aria-label="Selecionar mês de competência">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="4" width="18" height="17" rx="2" stroke-width="1.9" />
@@ -369,20 +270,12 @@
       </button>
 
       <!-- Recolher / Expandir -->
-      <button
-        type="button"
-        (click)="layoutStore.toggleSidebarCollapse()"
-        class="hidden lg:grid w-7 h-7 rounded-lg place-items-center text-slate-500
+      <button type="button" (click)="layoutStore.toggleSidebarCollapse()" class="hidden lg:grid w-7 h-7 rounded-lg place-items-center text-slate-500
                hover:bg-blue-50 hover:text-[#0B5FFF] transition cursor-pointer"
         [title]="layoutStore.isSidebarCollapsed() ? 'Expandir menu (Ctrl+B)' : 'Recolher menu (Ctrl+B)'"
         [attr.aria-label]="layoutStore.isSidebarCollapsed() ? 'Expandir menu' : 'Recolher menu'">
-        <svg
-          class="w-4 h-4 transition-transform duration-300"
-          [class.rotate-180]="layoutStore.isSidebarCollapsed()"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true">
+        <svg class="w-4 h-4 transition-transform duration-300" [class.rotate-180]="layoutStore.isSidebarCollapsed()"
+          fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
       </button>
@@ -396,29 +289,16 @@
 
   <!-- ============================================================
        POPOVER GLASSY MONTH PICKER
-       No desktop: flutua ao lado direito da sidebar (aberta ou recolhida).
-       No mobile: encaixa abaixo da pílula dentro da largura do drawer.
        ============================================================ -->
   @if (seletorMesAberto()) {
-  <div
-    (click)="$event.stopPropagation()"
-    role="dialog"
-    aria-label="Selecionar mês de competência"
-    class="glass-popover absolute z-50 w-60 rounded-2xl overflow-hidden
-           left-2.5 top-[116px]
-           lg:left-[calc(100%+12px)] lg:top-14">
+  <div data-mes-picker (click)="$event.stopPropagation()" role="dialog" aria-label="Selecionar mês de competência"
+    class="glass-popover rounded-2xl overflow-hidden">
 
     <!-- Cabeçalho do Ano -->
-    <div
-      class="flex items-center justify-between px-3 py-2.5
-             bg-linear-to-bl from-blue-400/25 via-blue-50/80 to-white/90
-             border-b border-blue-200/70">
-      <button
-        type="button"
-        (click)="alterarAno(-1)"
-        class="w-7 h-7 rounded-lg bg-white/75 hover:bg-white border border-blue-200/70
-               grid place-items-center text-slate-600 hover:text-[#0B5FFF] transition cursor-pointer"
-        aria-label="Ano anterior">
+    <div class="flex items-center justify-between px-3 py-2.5 bg-[image:var(--header-bg)] border-b border-blue-200/70">
+      <button type="button" (click)="alterarAno(-1)" class="w-7 h-7 rounded-lg bg-white/75 hover:bg-white dark:hover:bg-slate-700
+               border border-blue-200/70 grid place-items-center text-slate-600 hover:text-[#0B5FFF]
+               transition cursor-pointer" aria-label="Ano anterior">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
         </svg>
@@ -428,12 +308,9 @@
         {{ anoVisualizado() }}
       </span>
 
-      <button
-        type="button"
-        (click)="alterarAno(1)"
-        class="w-7 h-7 rounded-lg bg-white/75 hover:bg-white border border-blue-200/70
-               grid place-items-center text-slate-600 hover:text-[#0B5FFF] transition cursor-pointer"
-        aria-label="Próximo ano">
+      <button type="button" (click)="alterarAno(1)" class="w-7 h-7 rounded-lg bg-white/75 hover:bg-white dark:hover:bg-slate-700
+               border border-blue-200/70 grid place-items-center text-slate-600 hover:text-[#0B5FFF]
+               transition cursor-pointer" aria-label="Próximo ano">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" />
         </svg>
@@ -443,21 +320,15 @@
     <!-- Grade 3x4 de Meses -->
     <div class="grid grid-cols-3 gap-1.5 p-3">
       @for (nomeMes of meses; track nomeMes; let i = $index) {
-      <button
-        type="button"
-        (click)="selecionarMes(i)"
-        class="relative h-9 rounded-xl text-xs font-semibold transition-all cursor-pointer
-               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]"
-        [class]="isMesSelecionado(i)
-          ? 'bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] text-white shadow-sm shadow-blue-600/30'
+      <button type="button" (click)="selecionarMes(i)" class="relative h-9 rounded-xl text-xs font-semibold transition-all cursor-pointer
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]" [class]="isMesSelecionado(i)
+          ? 'bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] text-white shadow-[0_4px_12px_var(--brand-glow)]'
           : isMesAtual(i)
-            ? 'bg-blue-50/90 text-[#0B5FFF] ring-1 ring-[#0B5FFF]/35 hover:bg-blue-100/70'
+            ? 'bg-[var(--brand-soft-bg)] dark:bg-slate-800/90 text-[#0B5FFF] ring-1 ring-[var(--brand-primary)]/40 hover:brightness-95 dark:hover:bg-slate-700'
             : 'text-slate-700 hover:bg-blue-50/80 hover:text-[#0B5FFF]'">
         {{ nomeMes }}
         @if (isMesAtual(i) && !isMesSelecionado(i)) {
-        <span
-          class="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#22C55E]"
-          aria-hidden="true">
+        <span class="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#22C55E]" aria-hidden="true">
         </span>
         }
       </button>
@@ -466,18 +337,13 @@
 
     <!-- Rodapé: Atalho Mês Atual -->
     <div class="flex items-center justify-between px-3 py-2 border-t border-blue-100 bg-slate-50/70">
-      <button
-        type="button"
-        (click)="irParaMesAtual()"
-        class="text-[11px] font-semibold text-[#0B5FFF] hover:text-blue-700
-               hover:underline cursor-pointer">
+      <button type="button" (click)="irParaMesAtual()"
+        class="text-[11px] font-semibold text-[#0B5FFF] hover:opacity-80 hover:underline cursor-pointer">
         Ir para mês atual
       </button>
 
-      <button
-        type="button"
-        (click)="seletorMesAberto.set(false)"
-        class="text-[11px] font-medium text-slate-500 hover:text-slate-700 cursor-pointer">
+      <button type="button" (click)="seletorMesAberto.set(false)"
+        class="text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
         Fechar
       </button>
     </div>

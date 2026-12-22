@@ -1,0 +1,309 @@
+:host {
+  --ease-glass: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  display: block;
+}
+
+/* ============================================================
+   HEADER — barra superior com vidro reativo
+   ============================================================ */
+header {
+  transition:
+    background 0.4s ease,
+    border-color 0.35s ease,
+    box-shadow 0.45s ease,
+    backdrop-filter 0.4s ease;
+  will-change: box-shadow, background;
+}
+
+/* Linha de brilho que reage à paleta ativa */
+header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--brand-primary, #0b5fff) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: center;
+  transition:
+    opacity 0.45s var(--ease-smooth),
+    transform 0.55s var(--ease-glass);
+  pointer-events: none;
+}
+
+header:hover::after {
+  opacity: 0.65;
+  transform: scaleX(1);
+}
+
+/* ============================================================
+   LOGO — micro-interação (ring + leve rotação do SVG)
+   ============================================================ */
+header a[routerLink='/dashboard'] > div {
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.35s ease,
+    ring-color 0.35s ease;
+}
+
+header a[routerLink='/dashboard']:hover > div {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow:
+    0 6px 16px var(--brand-glow, rgba(11, 95, 255, 0.22)),
+    0 2px 6px rgba(15, 42, 96, 0.08);
+}
+
+header a[routerLink='/dashboard'] svg {
+  transition: transform 0.5s var(--ease-spring);
+}
+
+header a[routerLink='/dashboard']:hover svg {
+  transform: rotate(-3deg);
+}
+
+/* ============================================================
+   TÍTULO DA PÁGINA — entrada suave a cada navegação
+   ============================================================ */
+header h1 {
+  animation: titleIn 0.45s var(--ease-smooth) both;
+}
+
+header h1 + p {
+  animation: titleIn 0.45s var(--ease-smooth) 0.08s both;
+}
+
+@keyframes titleIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ============================================================
+   BOTÕES DE AÇÃO (voltar, tema, menu mobile)
+   ============================================================ */
+header button[aria-label='Voltar'],
+header button[aria-label='Abrir menu de navegação'],
+header button[title*='modo'] {
+  transition:
+    transform 0.28s var(--ease-spring),
+    background-color 0.28s ease,
+    color 0.24s ease,
+    border-color 0.28s ease,
+    box-shadow 0.3s ease;
+}
+
+header button[aria-label='Voltar']:hover,
+header button[aria-label='Abrir menu de navegação']:hover,
+header button[title*='modo']:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 14px rgba(15, 42, 96, 0.1),
+    0 2px 4px rgba(15, 42, 96, 0.06);
+}
+
+header button[aria-label='Voltar']:active,
+header button[aria-label='Abrir menu de navegação']:active,
+header button[title*='modo']:active {
+  transform: translateY(0) scale(0.96);
+}
+
+header button[title*='modo'] svg {
+  transition: transform 0.5s var(--ease-spring);
+}
+
+header button[title*='modo']:hover svg {
+  transform: rotate(20deg) scale(1.08);
+}
+
+/* ============================================================
+   BOTÃO DO USUÁRIO — avatar + chevron
+   ============================================================ */
+header button[aria-label='Menu do usuário'] {
+  transition:
+    transform 0.28s var(--ease-spring),
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.3s ease;
+}
+
+header button[aria-label='Menu do usuário']:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 8px 18px rgba(15, 42, 96, 0.12),
+    0 2px 6px rgba(15, 42, 96, 0.06);
+}
+
+header button[aria-label='Menu do usuário']:active {
+  transform: translateY(0) scale(0.97);
+}
+
+header button[aria-label='Menu do usuário'] > div:first-child {
+  transition: transform 0.35s var(--ease-spring);
+}
+
+header button[aria-label='Menu do usuário']:hover > div:first-child {
+  transform: scale(1.06);
+}
+
+/* ============================================================
+   DROPDOWN DO USUÁRIO — entrada com escala + slide
+   ============================================================ */
+header [role='menu'] {
+  animation: dropdownIn 0.32s var(--ease-spring) both;
+  transform-origin: top right;
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+header [role='menu'] [role='menuitem'] {
+  position: relative;
+  transition:
+    background-color 0.24s ease,
+    color 0.24s ease,
+    padding-left 0.28s var(--ease-glass);
+}
+
+header [role='menu'] [role='menuitem']:hover {
+  padding-left: 1.25rem;
+}
+
+header [role='menu'] [role='menuitem'] svg {
+  transition:
+    transform 0.3s var(--ease-spring),
+    color 0.24s ease;
+}
+
+header [role='menu'] [role='menuitem']:hover svg {
+  transform: translateX(2px) scale(1.08);
+  color: var(--brand-primary, #0b5fff);
+}
+
+/* ============================================================
+   SELETOR DE MODO (Claro / Escuro / Auto)
+   ============================================================ */
+header [role='menu'] .grid button {
+  transition:
+    background-color 0.28s var(--ease-smooth),
+    color 0.24s ease,
+    transform 0.24s var(--ease-spring),
+    box-shadow 0.28s ease;
+}
+
+header [role='menu'] .grid button:hover {
+  transform: translateY(-1px);
+}
+
+header [role='menu'] .grid button:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* ============================================================
+   PALETAS DE COR — escala + anel animado
+   ============================================================ */
+header [role='menu'] button[aria-pressed] {
+  transition:
+    transform 0.3s var(--ease-spring),
+    box-shadow 0.3s ease,
+    filter 0.3s ease;
+}
+
+header [role='menu'] button[aria-pressed]:hover {
+  transform: scale(1.15) rotate(-4deg);
+  filter: brightness(1.08);
+}
+
+header [role='menu'] button[aria-pressed]:active {
+  transform: scale(0.95);
+}
+
+header [role='menu'] button[aria-pressed='true'] svg {
+  animation: checkPop 0.4s var(--ease-spring) both;
+}
+
+@keyframes checkPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-45deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+header button[aria-label='Abrir menu de navegação'] svg {
+  transition: transform 0.35s var(--ease-spring);
+}
+
+header button[aria-label='Abrir menu de navegação']:hover svg {
+  transform: rotate(90deg);
+}
+
+/* ============================================================
+   TEMA ESCURO — ajustes de contraste nas animações
+   ============================================================ */
+:host-context([data-theme='dark']) header::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--brand-light, #3b82f6) 50%,
+    transparent 100%
+  );
+}
+
+:host-context([data-theme='dark']) header [role='menu'] [role='menuitem']:hover {
+  background: color-mix(in srgb, var(--brand-light, #3b82f6) 16%, transparent);
+}
+
+:host-context([data-theme='dark']) header [role='menu'] [role='menuitem']:hover svg {
+  color: var(--brand-light, #3b82f6);
+}
+
+/* ============================================================
+   ACESSIBILIDADE — respeita preferências de movimento
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  header,
+  header::after,
+  header h1,
+  header h1 + p,
+  header a[routerLink='/dashboard'] > div,
+  header a[routerLink='/dashboard'] svg,
+  header button,
+  header button svg,
+  header [role='menu'],
+  header [role='menu'] [role='menuitem'],
+  header [role='menu'] [role='menuitem'] svg,
+  header [role='menu'] .grid button,
+  header [role='menu'] button[aria-pressed] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

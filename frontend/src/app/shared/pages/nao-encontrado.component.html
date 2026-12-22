@@ -1,57 +1,101 @@
-<div class="min-h-dvh flex flex-col items-center justify-center bg-slate-50 px-4 py-8 text-center">
+<div class="nao-encontrado-root relative min-h-dvh flex flex-col items-center justify-center overflow-hidden
+         bg-linear-to-br from-blue-100/75 via-slate-50 to-blue-50/90 px-4 py-8 text-center">
 
-  <!-- Ícone -->
-  <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mb-6">
-    <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
+  <!-- Brilhos ambientais sutis -->
+  <div
+    class="nao-encontrado-orb nao-encontrado-orb-primary pointer-events-none fixed -top-24 -left-24 w-96 h-96 rounded-full blur-3xl z-0"
+    aria-hidden="true">
+  </div>
+  <div
+    class="nao-encontrado-orb nao-encontrado-orb-secondary pointer-events-none fixed -bottom-24 -right-24 w-96 h-96 rounded-full blur-3xl z-0"
+    aria-hidden="true">
   </div>
 
-  <!-- Código do erro -->
-  <p class="text-6xl font-black text-slate-300 leading-none">404</p>
+  <!-- Card Glassy -->
+  <div class="nao-encontrado-card relative z-10 w-full max-w-md rounded-[24px]
+           bg-white/85 backdrop-blur-xl border border-blue-200/80
+           shadow-[0_24px_60px_rgba(15,42,96,0.1)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.5)]
+           overflow-hidden">
 
-  <!-- Título -->
-  <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-4">
-    Página não encontrada
-  </h1>
+    <!-- Cabeçalho harmonizado com Login / Cadastro / Ativação -->
+    <div class="px-6 sm:px-8 pt-7 pb-5 bg-[image:var(--header-bg)] border-b border-blue-200/70">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl
+               shadow-sm ring-1 ring-blue-200/80 dark:ring-slate-700 bg-white mb-3 overflow-hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
+          <rect width="64" height="64" rx="12" fill="#FFFFFF" />
+          <text x="32" y="38" text-anchor="middle" font-family="'Space Grotesk', system-ui, sans-serif"
+            font-weight="700" font-size="26" letter-spacing="-1" fill="var(--brand-primary, #0B5FFF)">DS</text>
+          <g fill="#22C55E">
+            <rect x="16" y="48" width="6" height="6" rx="1" opacity="0.5" />
+            <rect x="26" y="44" width="6" height="10" rx="1" opacity="0.75" />
+            <rect x="36" y="40" width="6" height="14" rx="1" />
+          </g>
+        </svg>
+      </div>
 
-  <!-- Mensagem -->
-  <p class="text-sm sm:text-base text-slate-500 mt-2 max-w-sm">
-    O endereço que você tentou acessar não existe ou foi movido.
-  </p>
+      <div>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full
+                 bg-[var(--brand-soft-bg)] dark:bg-slate-800/90 border border-blue-200/80
+                 text-[10px] font-bold uppercase tracking-[0.1em] text-[#0B5FFF]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#0B5FFF]" aria-hidden="true"></span>
+          Erro de Navegação
+        </span>
+      </div>
 
-  <!-- Ações -->
-  <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 mt-6 w-full max-w-sm">
-    <button
-      type="button"
-      (click)="voltar()"
-      class="flex-1 px-4 py-2.5 min-h-[44px]
-             bg-white border border-slate-300 text-slate-700
-             font-medium text-sm rounded-lg
-             hover:bg-slate-50 transition-colors cursor-pointer
-             focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
-             flex items-center justify-center gap-2"
-    >
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-      </svg>
-      Voltar
-    </button>
+      <p class="nao-encontrado-code text-6xl font-black tracking-tight leading-none mt-3 tabular-nums">
+        404
+      </p>
+    </div>
 
-    <a
-      routerLink="/dashboard"
-      class="flex-1 px-4 py-2.5 min-h-[44px]
-             bg-blue-600 hover:bg-blue-700 text-white
-             font-medium text-sm rounded-lg transition-colors
-             focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
-             flex items-center justify-center gap-2"
-    >
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+    <!-- Corpo -->
+    <div class="p-6 sm:p-8">
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+        Página não encontrada
+      </h1>
+
+      <p class="text-sm text-slate-500 mt-2 max-w-sm mx-auto leading-relaxed">
+        O endereço que você tentou acessar não existe ou foi movido.
+      </p>
+
+      <!-- Ações -->
+      <div class="flex flex-col sm:flex-row gap-2.5 mt-6">
+        <button type="button" (click)="voltar()" class="flex-1 px-4 py-2.5 min-h-[44px]
+                 bg-white/90 hover:bg-white dark:hover:bg-slate-800
+                 border border-blue-200/80 hover:border-[var(--brand-primary)]/50
+                 text-slate-700 hover:text-[#0B5FFF]
+                 font-semibold text-sm rounded-xl shadow-2xs
+                 transition ease-smooth cursor-pointer
+                 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF]
+                 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Voltar</span>
+        </button>
+
+        <a routerLink="/dashboard" class="nao-encontrado-cta flex-1 px-4 py-2.5 min-h-[44px]
+                 bg-linear-to-b from-[#3b82f6] to-[#0B5FFF] hover:brightness-105
+                 text-white font-semibold text-sm rounded-xl
+                 shadow-[0_8px_18px_var(--brand-glow)]
+                 transition ease-smooth active:scale-[0.98]
+                 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FFF] focus-visible:ring-offset-2
+                 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-      </svg>
-      Ir para o início
-    </a>
+          </svg>
+          <span>Ir para o início</span>
+        </a>
+      </div>
+    </div>
   </div>
+
+  <!-- Rodapé DS SysTech -->
+  <p class="relative z-10 mt-5 text-xs text-slate-500">
+    Desenvolvido por
+    <a href="https://www.dssystech.com" target="_blank" rel="noopener noreferrer"
+      class="font-semibold text-slate-700 hover:text-[#0B5FFF] transition-colors">
+      DS SysTech
+    </a>
+  </p>
 </div>
